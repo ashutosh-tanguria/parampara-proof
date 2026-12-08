@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { ArtFormCard } from '../components/ArtFormCard'
 import { Chip, EmptyState, ErrorState, LinkButton, SectionHeader, Skeleton } from '../components/ui/basic'
@@ -30,7 +30,24 @@ export default function ArtFormsPage() {
   }, [forms, filter, query])
 
   return (
-    <div className="container-page py-8">
+    <>
+      <div className="border-b border-forest/15 bg-forest/5">
+        <div className="container-page flex items-center gap-1 overflow-x-auto py-2" role="navigation" aria-label="Visual Arts navigation">
+          <Link to="/art-forms" className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-control bg-forest px-3 py-1.5 text-sm font-medium text-white">
+            Art Forms (6)
+          </Link>
+          <Link to="/learn" className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-control px-3 py-1.5 text-sm font-medium text-forest hover:bg-forest/10">
+            Visual Art Lessons
+          </Link>
+          <Link to="/interactive-studio" className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-control px-3 py-1.5 text-sm font-medium text-forest hover:bg-forest/10">
+            Interactive Art Studio
+          </Link>
+          <Link to="/analyse" className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-control px-3 py-1.5 text-sm font-medium text-forest hover:bg-forest/10">
+            Analyse Painting
+          </Link>
+        </div>
+      </div>
+      <div className="container-page py-8">
       <SectionHeader as="h1" title="Explore Indian Art Forms" subtitle="Discover the heritage, stories and techniques behind traditional Indian art." />
       <div className="relative mb-4 max-w-2xl">
         <label htmlFor="art-search" className="sr-only">
@@ -84,5 +101,6 @@ export default function ArtFormsPage() {
         </ul>
       )}
     </div>
+    </>
   )
 }

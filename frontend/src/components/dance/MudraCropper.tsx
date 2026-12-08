@@ -173,70 +173,90 @@ export function MudraCropper({
         </div>
       )}
 
-      {/* Interactive Image + SVG Overlay */}
-      <div
-        ref={containerRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        className={cn(
-          'relative mx-auto overflow-hidden rounded-card border border-parchment-400 bg-ink/5 select-none',
-          inputMode === 'manual_hand_crop' && 'cursor-crosshair touch-none',
-        )}
-      >
-        <img
-          src={imageUrl}
-          alt="Uploaded or captured mudra photograph"
-          draggable={false}
-          className="block max-h-[420px] w-full object-contain"
-        />
-
-        {/* Landmarks & Crop Box Overlay */}
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          aria-hidden="true"
-        >
-          {/* Optional accurate hand landmark visualization (never claims finger mistakes) */}
-          {showLandmarks &&
-            localization?.hands.map((hand) => (
-              <g key={hand.index}>
-                {hand.landmarks.length >= 21 &&
-                  HAND_CONNECTIONS.map(([a, b]) => (
-                    <line
-                      key={`${a}-${b}`}
-                      x1={hand.landmarks[a].x * 100}
-                      y1={hand.landmarks[a].y * 100}
-                      x2={hand.landmarks[b].x * 100}
-                      y2={hand.landmarks[b].y * 100}
-                      stroke="#D4A373"
-                      strokeWidth="0.45"
-                      strokeOpacity="0.9"
-                    />
-                  ))}
-                {hand.landmarks.map((pt, idx) => (
-                  <circle key={idx} cx={pt.x * 100} cy={pt.y * 100} r="0.8" fill="#6B1D2C" stroke="#FFFFFF" strokeWidth="0.25" />
-                ))}
-              </g>
-            ))}
-
-          {/* Active Crop Rectangle */}
-          {showCropRect && (
-            <>
-              <rect
-                x={cropBox.x * 100}
-                y={cropBox.y * 100}
-                width={cropBox.w * 100}
-                height={cropBox.h * 100}
-                fill="rgba(107, 29, 44, 0.12)"
-                stroke="#6B1D2C"
-                strokeWidth="0.8"
-                strokeDasharray={inputMode === 'manual_hand_crop' ? '2 1' : undefined}
-              />
-            </>
+      {/* Interactive Image + SVG Overlay (inline-block matches exact rendered bitmap bounds for portrait & landscape photos) */}
+      <div className="flex justify-center rounded-card border border-parchment-400 bg-ink/5 p-1">
+        <div
+          ref={containerRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          className={cn(
+            'relative inline-block max-w-full overflow-hidden rounded select-none',
+            inputMode === 'manual_hand_crop' && 'cursor-crosshair touch-none',
           )}
-        </svg>
+        >
+          <img
+            src={imageUrl}
+            alt="Uploaded or captured mudra photograph"
+            draggable={false}
+            className="block max-h-[420px] w-auto max-w-full"
+          />
+
+          {/* Landmarks & Crop Box Overlay */}
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          >
+            {/* Dimmed outside-crop mask for crystal-clear hand region preview */}
+            {showCropRect && (
+              <path
+                fill="rgba(20, 14, 16, 0.36)"
+                fillRule="evenodd"
+                d={`M0,0 H100 V100 H0 Z M${cropBox.x * 100},${cropBox.y * 100} H${(cropBox.x + cropBox.w) * 100} V${(cropBox.y + cropBox.h) * 100} H${cropBox.x * 100} Z`}
+              />
+            )}
+
+            {/* Optional accurate hand landmark visualization (never claims finger mistakes) */}
+            {showLandmarks &&
+              localization?.hands.map((hand) => (
+                <g key={hand.index}>
+                  {hand.landmarks.length >= 21 &&
+                    HAND_CONNECTIONS.map(([a, b]) => (
+                      <line
+                        key={`${a}-${b}`}
+                        x1={hand.landmarks[a].x * 100}
+                        y1={hand.landmarks[a].y * 100}
+                        x2={hand.landmarks[b].x * 100}
+                        y2={hand.landmarks[b].y * 100}
+                        stroke="#D4A373"
+                        strokeWidth="0.5"
+                        strokeOpacity="0.95"
+                      />
+                    ))}
+                  {hand.landmarks.map((pt, idx) => (
+                    <circle key={idx} cx={pt.x * 100} cy={pt.y * 100} r="0.85" fill="#6B1D2C" stroke="#FFFFFF" strokeWidth="0.25" />
+                  ))}
+                </g>
+              ))}
+
+            {/* Active Crop Rectangle with corner markers */}
+            {showCropRect && (
+              <>
+                <rect
+                  x={cropBox.x * 100}
+                  y={cropBox.y * 100}
+                  width={cropBox.w * 100}
+                  height={cropBox.h * 100}
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="0.9"
+                />
+                <rect
+                  x={cropBox.x * 100}
+                  y={cropBox.y * 100}
+                  width={cropBox.w * 100}
+                  height={cropBox.h * 100}
+                  fill="none"
+                  stroke="#6B1D2C"
+                  strokeWidth="0.6"
+                  strokeDasharray={inputMode === 'manual_hand_crop' ? '2 1' : undefined}
+                />
+              </>
+            )}
+          </svg>
+        </div>
       </div>
 
       {/* Accessible Manual Crop Controls (works with keyboard + screen readers + touch!) */}

@@ -783,10 +783,45 @@ def create_mudra_router() -> APIRouter:
             "next_lesson": {"id": next_lesson["id"], "title": next_lesson["title"], "module_title": next_lesson["module_title"]},
         }
 
+    @router.get("/api/mudra/coach/history")
+    def mudra_coach_history(request: Request, response: Response, limit: int = Query(default=20, ge=1, le=50)):
+        owner, _ = _owner_info(request)
+        response.headers.update(PRIVATE_HEADERS)
+        if not owner:
+            return {"turns": []}
+        with request.app.state.db.connect() as conn:
+            rows = conn.execute(
+                """SELECT id, gesture_slug, lesson_id, attempt_id, question, reply_json, created_at
+                   FROM dance_coach_turns WHERE owner=? ORDER BY created_at DESC LIMIT ?""",
+                (owner, limit),
+            ).fetchall()
+        turns = [
+            {
+                "id": r["id"],
+                "gesture_slug": r["gesture_slug"],
+                "lesson_id": r["lesson_id"],
+                "attempt_id": r["attempt_id"],
+                "question": r["question"],
+                "reply": json.loads(r["reply_json"]),
+                "created_at": r["created_at"],
+            }
+            for r in reversed(rows)
+        ]
+        return {"turns": turns}
+
+    @router.delete("/api/mudra/coach/history", status_code=204)
+    def clear_mudra_coach_history(request: Request):
+        auth._check_origin(request)
+        owner, _ = _owner_info(request)
+        if owner:
+            with request.app.state.db.connect() as conn:
+                conn.execute("DELETE FROM dance_coach_turns WHERE owner=?", (owner,))
+        return Response(status_code=204, headers=PRIVATE_HEADERS)
+
     @router.post("/api/mudra/coach")
     def mudra_coach(body: DanceCoachRequest, request: Request, response: Response, _rl: None = Depends(_rate_limit)):
         auth._check_origin(request)
-        owner, _ = _owner_info(request, response)
+        owner, user_id = _owner_info(request, response)
         attempt_record = None
         studied_slugs: list[str] = []
         if owner:
@@ -816,6 +851,14 @@ def create_mudra_router() -> APIRouter:
             index=get_dance_index(),
             allow_external=body.allow_external,
         )
+        if owner:
+            turn_id = uuid.uuid4().hex
+            with request.app.state.db.connect() as conn:
+                conn.execute(
+                    """INSERT INTO dance_coach_turns (id, owner, user_id, gesture_slug, lesson_id, attempt_id, question, reply_json)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (turn_id, owner, user_id, body.gesture_slug, body.lesson_id, body.attempt_id, body.message.strip(), json.dumps(reply)),
+                )
         response.headers.update(PRIVATE_HEADERS)
         return reply
 

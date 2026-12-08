@@ -139,6 +139,7 @@ export default function ChatPage() {
             </p>
           </header>
           <DanceCoachWidget
+            persistHistory
             gestureSlug={params.get('gesture') ?? undefined}
             lessonId={params.get('lesson') ?? undefined}
           />

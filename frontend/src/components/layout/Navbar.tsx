@@ -40,14 +40,14 @@ export function Navbar() {
     <header className="no-print sticky top-0 z-40 border-b border-parchment-300 bg-parchment-100/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-1 sm:gap-2">
         <Logo />
-        <nav aria-label="Main" lang={language} className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" lang={language} className="hidden items-center gap-0.5 md:flex lg:gap-1">
           {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[44px] items-center whitespace-nowrap rounded-control px-2 text-sm font-medium transition-colors lg:px-3',
+                  'flex min-h-[44px] items-center whitespace-nowrap rounded-control px-1.5 text-[13px] font-medium transition-colors lg:px-3 lg:text-sm',
                   isActive ? 'bg-forest/10 font-semibold text-forest' : 'text-ink/80 hover:bg-parchment-300/60',
                 )
               }

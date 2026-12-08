@@ -23,6 +23,7 @@ export default function CreditsPage() {
           <li>Warli artwork photograph · <ArtCredit slug="warli-reference" /></li>
           <li>Gond painting · <ArtCredit slug="gond" /></li>
           <li>Odisha Pattachitra artwork photograph · <ArtCredit slug="pattachitra" /></li>
+          <li>Bharatanatyam temple veranda hero, ghungroo still life & stone motif banners · Decorative AI-generated editorial artwork (no instructional mudra hands)</li>
         </ul>
         <p className="mt-3 text-sm text-muted">Photographs are resized and recompressed for the web. Lesson diagrams are original teaching visuals. Other labelled illustrations supplied by the team are AI-generated.</p>
       </Card>
@@ -33,11 +34,38 @@ export default function CreditsPage() {
       </Card>
 
       <Card className="mb-6 p-5">
-        <h2 className="text-xl font-semibold">Model and software</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
+        <h2 className="text-xl font-semibold">Bharatanatyam dataset, models & localization provenance</h2>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6">
+          <li>
+            <strong>Bharatanatyam Mudra Dataset:</strong> Original source{' '}
+            <a className="text-burgundy underline" href="https://github.com/jisharajr/Bharatanatyam-Mudra-Dataset" target="_blank" rel="noopener noreferrer">
+              jisharajr/Bharatanatyam-Mudra-Dataset
+            </a>{' '}
+            and Hugging Face mirror{' '}
+            <a className="text-burgundy underline" href="https://huggingface.co/datasets/Samarth0710/bharatanatyam-mudra-dataset" target="_blank" rel="noopener noreferrer">
+              Samarth0710/bharatanatyam-mudra-dataset
+            </a>{' '}
+            (pinned revision <code>df184043775efa6539360780646fe5b7cd20ed4e</code>; 28,431 publisher-reported images across 50 gesture labels and 15 volunteers).
+            <strong> Licence notice:</strong> Original repository identifies CC BY-SA 4.0 while the Hugging Face mirror lists MIT; rights review is required before redistribution or commercial deployment.
+          </li>
+          <li>
+            <strong>V2 Mudra Ensemble:</strong> ConvNeXt-Tiny (<code>convnext_tiny.fb_in22k_ft_in1k</code>) and EfficientNetV2-S (<code>tf_efficientnetv2_s.in21k_ft_in1k</code>) via PyTorch &amp; timm (Apache-2.0).
+          </li>
+          <li>
+            <strong>Hand Localization:</strong> Google MediaPipe Hand Landmarker &amp; Pose Landmarker Lite (Apache-2.0), used strictly for independent hand-region framing and cropping.
+          </li>
+          <li>
+            <strong>Bharatanatyam Educational Sources:</strong> Nandikeshvara’s <em>Abhinaya Darpana</em> (trans. Coomaraswamy &amp; Duggirala, 1917, public domain), CCRT India, and Sangeet Natak Akademi. Instructional notes await practitioner review; licensed hand photography is pending.
+          </li>
+        </ul>
+      </Card>
+
+      <Card className="mb-6 p-5">
+        <h2 className="text-xl font-semibold">Visual Arts model and software</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           <li>CLIP ViT-B/32 by OpenAI (MIT licence), loaded through Hugging Face Transformers.</li>
           <li>scikit-learn (BSD) for the logistic regression classifier; PyTorch (BSD).</li>
-          <li>FastAPI, React, Vite and Tailwind CSS (MIT); fonts Playfair Display and Plus Jakarta Sans (SIL OFL).</li>
+          <li>FastAPI, React, Vite and Tailwind CSS (MIT); fonts Playfair Display, Plus Jakarta Sans and Noto Sans Devanagari (SIL OFL).</li>
         </ul>
       </Card>
 

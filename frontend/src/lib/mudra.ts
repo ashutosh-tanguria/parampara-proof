@@ -362,5 +362,5 @@ export async function askDanceCoach(payload: {
   attempt_id?: string
   allow_external?: boolean
 }): Promise<DanceCoachResponse> {
-  return apiFetch<DanceCoachResponse>('/api/mudra/coach', jsonInit('POST', payload), 35000)
+  return apiFetch<DanceCoachResponse>('/api/mudra/coach', jsonInit('POST', payload), 45000)
 }

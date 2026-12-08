@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Send, Sparkles, BookOpen } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Send, Sparkles, BookOpen, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { apiFetch } from '../../lib/api'
 import { askDanceCoach, type DanceCoachResponse } from '../../lib/mudra'
 import { cn } from '../../lib/cn'
 
@@ -11,12 +12,19 @@ interface Message {
   data?: DanceCoachResponse
 }
 
+interface StoredTurn {
+  id: string
+  question: string
+  reply: DanceCoachResponse
+}
+
 export function DanceCoachWidget({
   gestureSlug,
   gestureName,
   lessonId,
   attemptId,
   compact = false,
+  persistHistory = false,
   className,
 }: {
   gestureSlug?: string
@@ -24,12 +32,32 @@ export function DanceCoachWidget({
   lessonId?: string
   attemptId?: string
   compact?: boolean
+  persistHistory?: boolean
   className?: string
 }) {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!persistHistory) return
+    let active = true
+    apiFetch<{ turns: StoredTurn[] }>('/api/mudra/coach/history')
+      .then((res) => {
+        if (!active || !res.turns?.length) return
+        setMessages(
+          res.turns.flatMap((t): Message[] => [
+            { id: t.id, role: 'user', text: t.question },
+            { id: t.id + 'r', role: 'assistant', text: t.reply.response, data: t.reply },
+          ]),
+        )
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [persistHistory])
 
   const starters = gestureName
     ? [
@@ -67,6 +95,16 @@ export function DanceCoachWidget({
     }
   }
 
+  async function clearHistory() {
+    setMessages([])
+    setError('')
+    try {
+      await apiFetch('/api/mudra/coach/history', { method: 'DELETE' })
+    } catch {
+      /* ignore */
+    }
+  }
+
   return (
     <section
       aria-label="AI Dance Coach"
@@ -81,14 +119,25 @@ export function DanceCoachWidget({
             Grounded in curated Abhinaya Darpana notes & model evidence. Raw photos are never sent externally.
           </p>
         </div>
-        {!compact && (
-          <Link to="/chat?domain=dance" className="text-xs font-semibold text-burgundy underline-offset-4 hover:underline">
-            Open full Coach
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void clearHistory()}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded border border-parchment-400 bg-white px-2.5 text-xs font-medium text-muted hover:text-ink"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Clear
+            </button>
+          )}
+          {!compact && !persistHistory && (
+            <Link to="/chat?domain=dance" className="text-xs font-semibold text-burgundy underline-offset-4 hover:underline">
+              Open full Coach
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className={cn('mt-3 space-y-3 overflow-y-auto', compact ? 'max-h-72' : 'max-h-96')} aria-live="polite">
+      <div className={cn('mt-3 space-y-3 overflow-y-auto', compact ? 'max-h-72' : 'max-h-[420px]')} aria-live="polite">
         {messages.length === 0 ? (
           <div className="space-y-2 py-2">
             <p className="text-sm text-muted">Ask a question or pick a prompt to begin:</p>
