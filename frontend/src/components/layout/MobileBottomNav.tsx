@@ -1,14 +1,14 @@
 import { NavLink } from 'react-router-dom'
-import { BookOpen, Compass, MessageCircle, ScanSearch, User } from 'lucide-react'
+import { Compass, Hand, MessageCircle, Palette, User } from 'lucide-react'
 import { useLanguage } from '../../lib/language'
 import { cn } from '../../lib/cn'
 
 const items = [
-  { to: '/art-forms', label: 'Explore', icon: Compass, centre: false },
-  { to: '/learn', label: 'Learn', icon: BookOpen, centre: false },
-  { to: '/analyse', label: 'Analyse', icon: ScanSearch, centre: true },
-  { to: '/chat', label: 'Art Coach', icon: MessageCircle, centre: false },
-  { to: '/portfolio', label: 'Portfolio', icon: User, centre: false },
+  { to: '/art-forms', label: 'Visual Arts', icon: Palette, centre: false },
+  { to: '/dance/bharatanatyam', label: 'Dance', icon: Compass, centre: false },
+  { to: '/dance/bharatanatyam/studio', label: 'Mudra Studio', icon: Hand, centre: true },
+  { to: '/chat', label: 'AI Coach', icon: MessageCircle, centre: false },
+  { to: '/portfolio', label: 'Learning', icon: User, centre: false },
 ] as const
 
 export function MobileBottomNav() {

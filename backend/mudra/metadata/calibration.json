@@ -1,0 +1,20 @@
+{
+  "archs": [
+    "convnext_tiny",
+    "efficientnetv2_s"
+  ],
+  "tta": false,
+  "split_sha256": "8eccde0c125dcb97a7ee9109a348a560b848afa8650a3b1d545c480972c13a76",
+  "weights_sha256": {
+    "convnext_tiny": "7b431de18101dedc0a49554a1bb333f7d6d994deec64faf7163ff17e92bfbc5d",
+    "efficientnetv2_s": "a643817a82b58ee5c8324d6e0fb182a256c5dec615d8a4828d90d64d4b382f16"
+  },
+  "temperature": 0.7777745361605828,
+  "threshold": 0.62,
+  "calibration_coverage": 0.9765886287625418,
+  "calibration_accepted_accuracy": 0.9511986301369864,
+  "accepted": 4672,
+  "target": 0.95,
+  "ece_before": 0.09000133665085436,
+  "ece_after": 0.01584823779064079
+}

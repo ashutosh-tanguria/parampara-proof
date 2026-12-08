@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from .content import CATALOGUE
+from .domains import ALL_TRADITIONS
 from .errors import AppError
 from .stores import RateLimiter
 
@@ -26,7 +26,7 @@ SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**14, 8, 1
 USERNAME_RE = re.compile(r"^[a-z0-9._+-]{1,64}@[a-z0-9.-]{1,120}\.[a-z]{2,24}$")
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 ROLES = ("learner", "craftsperson")
-ART_FORMS = tuple(CATALOGUE)
+ART_FORMS = ALL_TRADITIONS
 PROFILE_NOTE = "Profiles are not verified in this demo."
 
 

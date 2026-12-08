@@ -1,0 +1,21 @@
+{
+  "sha256": "8eccde0c125dcb97a7ee9109a348a560b848afa8650a3b1d545c480972c13a76",
+  "seed": 42,
+  "k": 10,
+  "subject_independent": false,
+  "policy": "volunteer_proxy_appearance_clusters (approximation, verify visually)",
+  "partition_clusters": {
+    "test": [
+      "c07",
+      "c06"
+    ],
+    "cal": [
+      "c01",
+      "c09"
+    ],
+    "val": [
+      "c00",
+      "c04"
+    ]
+  }
+}

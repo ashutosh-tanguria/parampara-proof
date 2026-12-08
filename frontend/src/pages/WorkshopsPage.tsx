@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ReportContent } from '../components/ReportContent'
-import { Arts, Languages, ProductAccount, ProductData, ProductPage } from '../components/ProductUI'
+import { Arts, DomainOptions, Languages, ProductAccount, ProductData, ProductPage } from '../components/ProductUI'
 import { MessageButton } from '../components/MessageButton'
 import { Button } from '../components/ui/basic'
 import { useAuth } from '../lib/auth'
@@ -110,6 +110,7 @@ export default function WorkshopsPage() {
       setQuery(filters.toString())
     }}>
       <label>Search<input className={field} name="q" maxLength={80} /></label>
+      <label>Domain<select className={field} name="domain"><DomainOptions /></select></label>
       <label>Tradition<select className={field} name="art"><option value="">All traditions</option><Arts /></select></label>
       <label>Language<select className={field} name="language"><option value="">All languages</option><Languages /></select></label>
       <label>Level<select className={field} name="skill"><option value="">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select></label>

@@ -82,6 +82,7 @@ export const ART_FORM_OPTIONS = [
   ['pattachitra', 'Pattachitra'],
   ['kalamkari', 'Kalamkari'],
   ['pottery', 'Pottery'],
+  ['bharatanatyam', 'Bharatanatyam'],
 ] as const
 
 /** Art form slug -> image manifest slug for card pictures (Pattachitra has none yet). */
@@ -92,4 +93,5 @@ export const ART_IMAGE: Record<string, string | null> = {
   pattachitra: 'pattachitra',
   kalamkari: 'kalamkari',
   pottery: 'pottery',
+  bharatanatyam: null,
 }

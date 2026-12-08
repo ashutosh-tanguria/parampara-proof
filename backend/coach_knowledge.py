@@ -75,7 +75,7 @@ class Source(BaseModel):
     @field_validator("url")
     @classmethod
     def source_url(cls, value: str) -> str:
-        if not (value.startswith("/learn/") or value.startswith("/art-forms/")):
+        if not (value.startswith("/learn/") or value.startswith("/art-forms/") or value.startswith("/dance/")):
             parsed = HttpUrl(value)
             if parsed.scheme != "https":
                 raise ValueError("Institutional sources require HTTPS")
@@ -105,7 +105,7 @@ class Document(BaseModel):
     @field_validator("art_form")
     @classmethod
     def art_slug(cls, value: str) -> str:
-        if value not in CATALOGUE:
+        if value not in CATALOGUE and value != "bharatanatyam":
             raise ValueError("Unknown art form")
         return value
 

@@ -31,6 +31,13 @@ export default {
           light: '#E9C46A',
           50: '#FBF3E4',
         },
+        burgundy: {
+          DEFAULT: '#6B1D2C',
+          dark: '#4A121D',
+          light: '#8E2A3D',
+          50: '#FAF1F3',
+          100: '#F3DFE3',
+        },
         ink: '#292524',
         muted: '#6B5E55', // 5.8:1 on parchment
       },

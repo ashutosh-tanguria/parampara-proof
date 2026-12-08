@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ErrorState, LinkButton, Skeleton } from './ui/basic'
 import type { ApiState } from '../lib/hooks'
 import { useAuth } from '../lib/auth'
-import { arts, languages } from '../lib/product'
+import { artLabel, arts, languages } from '../lib/product'
 
 export function ProductPage({ title, children }: { title: string; children: ReactNode }) {
   return <div className="container-page space-y-6 py-9">
@@ -22,4 +22,11 @@ export function ProductData<T>({ result, children }: { result: ApiState<T>; chil
   return <Skeleton className="h-24" />
 }
 export const Languages = () => Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)
-export const Arts = () => arts.map((art) => <option key={art} value={art}>{art[0].toUpperCase() + art.slice(1)}</option>)
+export const Arts = () => arts.map((art) => <option key={art} value={art}>{artLabel(art)}</option>)
+export const DomainOptions = () => (
+  <>
+    <option value="">All domains</option>
+    <option value="visual_arts">Traditional Visual Arts</option>
+    <option value="dance">Classical Dance (Bharatanatyam)</option>
+  </>
+)

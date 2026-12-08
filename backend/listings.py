@@ -56,7 +56,7 @@ router = APIRouter(prefix="/api/listings")
 
 
 @router.get("")
-def list_listings(request: Request, q: str = "", art_form: str = "", min_price: int = 0, max_price: int = 0, limit: int = 30, offset: int = 0):
+def list_listings(request: Request, q: str = "", art_form: str = "", domain: str = "", min_price: int = 0, max_price: int = 0, limit: int = 30, offset: int = 0):
     where, args = [VISIBLE], []
     if q.strip():
         where.append("(l.title LIKE ? ESCAPE '\\' OR l.description LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')")
@@ -64,6 +64,10 @@ def list_listings(request: Request, q: str = "", art_form: str = "", min_price: 
     if art_form.strip():
         where.append("l.art_form = ?")
         args.append(art_form.lower().strip())
+    elif domain.strip().lower() == "dance":
+        where.append("l.art_form = 'bharatanatyam'")
+    elif domain.strip().lower() == "visual_arts":
+        where.append("l.art_form != 'bharatanatyam'")
     if min_price > 0:
         where.append("l.price_inr >= ?")
         args.append(min_price)

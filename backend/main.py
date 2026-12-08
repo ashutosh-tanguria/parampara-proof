@@ -45,6 +45,10 @@ from .db import Database
 from .errors import AppError, error_response, install_error_handlers
 from .lessons import CONTEXT, LESSON_BY_ID, LESSONS, sources
 from .model_service import Knowledge, ModelService, friendly_model_error
+from .mudra.hand_detection import HandLocalizer
+from .mudra.knowledge import ensure_corpus_file
+from .mudra.model_service import MudraModelService
+from .mudra.routes import create_mudra_router
 from .observability import request_id_var
 from .research import participation, reporting, reviews
 from .research import store as research
@@ -122,7 +126,9 @@ def clean_text(value: str | None, limit: int) -> str:
 
 
 def create_app(settings: Settings | None = None, service: ModelService | None = None, load_model: bool = True,
-               coach_semantic: SemanticSearch | None = None) -> FastAPI:
+               coach_semantic: SemanticSearch | None = None,
+               mudra_service: MudraModelService | None = None,
+               hand_localizer: HandLocalizer | None = None) -> FastAPI:
     """service: use an already-loaded model (tests). load_model=False: start without a model (503 on analyze)."""
     settings = settings or load_settings()
     if settings.production and (len(settings.session_secret) < 32 or settings.session_secret in {DEV_SECRET, "change-me-to-a-long-random-string"} or not settings.cookie_secure):
@@ -218,6 +224,11 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
     install_error_handlers(app)
     app.state.settings = settings
     app.state.analyses = analyses
+    app.state.mudra_model = mudra_service if mudra_service is not None else MudraModelService(
+        settings.mudra_archive_path, settings.mudra_runtime_dir, enabled=settings.mudra_enabled,
+    )
+    app.state.hand_localizer = hand_localizer if hand_localizer is not None else HandLocalizer(settings.mediapipe_models_dir)
+    ensure_corpus_file()
     app.state.db = Database(settings.data_dir / "app.db")
     posts = community_tools.PostStore(app.state.db, SAMPLE_POSTS)
     app.state.posts = posts
@@ -258,7 +269,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             else:
                 response = await call_next(request)
             h = response.headers
-            if coach_request or research_request or path.startswith(("/api/auth", "/api/shop", "/api/studio", "/api/guided-projects/", "/api/courses", "/api/classrooms", "/api/activity", "/api/trust", "/api/conversations", "/api/community", "/api/analysis")):
+            if coach_request or research_request or path.startswith(("/api/auth", "/api/shop", "/api/studio", "/api/guided-projects/", "/api/courses", "/api/classrooms", "/api/activity", "/api/trust", "/api/conversations", "/api/community", "/api/analysis", "/api/mudra/practice", "/api/mudra/progress", "/api/mudra/coach", "/api/mudra/analyze", "/api/mudra/localize", "/api/mudra/crops")):
                 h["Cache-Control"] = "private, no-store"
             h["X-Request-ID"] = rid
             h["X-Content-Type-Options"] = "nosniff"
@@ -266,7 +277,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             h["Permissions-Policy"] = "camera=(self), geolocation=(), microphone=(self)"
             h["Content-Security-Policy"] = (
                 "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
-                f"font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors {settings.frame_ancestors}"
+                f"font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors {settings.frame_ancestors}"
             )
             log_path = "/api/analysis/{id}" if path.startswith("/api/analysis/") else "/uploads/{file}" if path.startswith("/uploads/") else path
             if path.startswith("/api/coach/threads/"):
@@ -850,6 +861,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
     app.include_router(videos.router)
     app.include_router(listings.router)
     app.include_router(messaging.router)
+    app.include_router(create_mudra_router())
     (settings.data_dir / "uploads").mkdir(parents=True, exist_ok=True)
     app.mount("/media", StaticFiles(directory=settings.data_dir / "uploads"), name="media")  # videos and listing images
     _mount_spa(app, settings.dist_dir)

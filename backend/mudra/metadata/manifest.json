@@ -1,0 +1,115 @@
+{
+  "schema_version": 2,
+  "domain": "bharatanatyam_static_mudra",
+  "models": [
+    {
+      "arch": "convnext_tiny",
+      "timm": "convnext_tiny.fb_in22k_ft_in1k",
+      "file": "convnext_tiny.pt",
+      "sha256": "5b37ac96de6d60cefd094498887959c56416e0f07a7f02ec98a5601ebeacf722",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    {
+      "arch": "efficientnetv2_s",
+      "timm": "tf_efficientnetv2_s.in21k_ft_in1k",
+      "file": "efficientnetv2_s.pt",
+      "sha256": "12d355cfac976f937313c97221df165f3376b14f24b2a7f20787a9fc297aabb0",
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "input_size": 256,
+  "letterbox_gray": 127,
+  "class_order": [
+    "Alapadmam",
+    "Anjali",
+    "Aralam",
+    "Ardhachandran",
+    "Ardhapathaka",
+    "Berunda",
+    "Bramaram",
+    "Chakra",
+    "Chandrakala",
+    "Chaturam",
+    "Garuda",
+    "Hamsapaksha",
+    "Hamsasyam",
+    "Kangulam",
+    "Kapith",
+    "Kapotham",
+    "Karkatta",
+    "Kartariswastika",
+    "Katakamukha_1",
+    "Katakamukha_2",
+    "Katakamukha_3",
+    "Katakavardhana",
+    "Katrimukha",
+    "Khatva",
+    "Kilaka",
+    "Kurma",
+    "Matsya",
+    "Mayura",
+    "Mrigasirsha",
+    "Mukulam",
+    "Mushti",
+    "Nagabandha",
+    "Padmakosha",
+    "Pasha",
+    "Pathaka",
+    "Pushpaputa",
+    "Sakata",
+    "Samputa",
+    "Sarpasirsha",
+    "Shanka",
+    "Shivalinga",
+    "Shukatundam",
+    "Sikharam",
+    "Simhamukham",
+    "Suchi",
+    "Swastikam",
+    "Tamarachudam",
+    "Tripathaka",
+    "Trishulam",
+    "Varaha"
+  ],
+  "temperature": 0.7777745361605828,
+  "threshold": 0.62,
+  "tta": false,
+  "split_sha256": "8eccde0c125dcb97a7ee9109a348a560b848afa8650a3b1d545c480972c13a76",
+  "metrics": {
+    "accuracy": 0.9434194341943419,
+    "balanced_accuracy": 0.966991281876355,
+    "macro_f1": 0.9589117703268927,
+    "top3_accuracy": 0.9820769636267791,
+    "family_accuracy": 0.9434194341943419,
+    "coverage": 0.9701282727112985,
+    "accepted_accuracy": 0.9574352472378193,
+    "ece": 0.014867602723634799,
+    "n": 5691
+  },
+  "evaluation_scope": "volunteer-proxy appearance clusters; not verified participant-independent",
+  "source": {
+    "repo": "Samarth0710/bharatanatyam-mudra-dataset",
+    "revision": "df184043775efa6539360780646fe5b7cd20ed4e",
+    "original_license": "CC BY-SA 4.0; mirror says MIT; review before redistribution",
+    "split_mode": "volunteer_proxy"
+  },
+  "status": "experimental candidate; not production approved"
+}

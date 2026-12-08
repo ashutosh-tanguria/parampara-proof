@@ -15,10 +15,12 @@ export function Logo({ light }: { light?: boolean }) {
 }
 
 const links = [
-  { to: '/art-forms', label: 'Explore' },
-  { to: '/analyse', label: 'Analyse' },
-  { to: '/learn', label: 'Learn' },
-  { to: '/chat', label: 'Art Coach' },
+  { to: '/art-forms', label: 'Visual Arts' },
+  { to: '/dance/bharatanatyam', label: 'Dance' },
+  { to: '/courses', label: 'Courses' },
+  { to: '/artisans', label: 'Practitioners' },
+  { to: '/chat', label: 'AI Coach' },
+  { to: '/portfolio', label: 'My Learning' },
 ] as const
 
 function Badge({ n }: { n: number }) {
@@ -59,18 +61,23 @@ export function Navbar() {
             <Search className="h-5 w-5" aria-hidden="true" />
           </Link>
           <Menu label={unread ? `${t('Menu')}, ${unread} unread messages` : t('Menu')} button={<><Grid2x2 className="h-5 w-5" aria-hidden="true" /><span lang={language} className="hidden lg:inline">{t('Menu')}</span><Badge n={unread} /></>}>
+            <Link to="/dance/bharatanatyam/studio" role="menuitem" className={menuItem}>Mudra Studio</Link>
+            <Link to="/dance/bharatanatyam/mudras" role="menuitem" className={menuItem}>Mudra Encyclopedia (50)</Link>
+            <Link to="/dance/bharatanatyam/practice" role="menuitem" className={menuItem}>Dance Practice Challenges</Link>
+            <Link to="/analyse" role="menuitem" className={menuItem}>Analyse Painting</Link>
+            <Link to="/learn" role="menuitem" className={menuItem}>Visual Arts Lessons</Link>
             <Link to="/interactive-studio" role="menuitem" className={menuItem} lang={language}>{t('Interactive Art Studio')}</Link>
             <Link to="/courses" role="menuitem" className={menuItem} lang={language}>{t('Courses')}</Link>
             <Link to="/teachers" role="menuitem" className={menuItem} lang={language}>{t('Artisans')}</Link>
-            <Link to="/artisans" role="menuitem" className={menuItem}>Approved artisan directory</Link>
+            <Link to="/artisans" role="menuitem" className={menuItem}>Approved practitioner directory</Link>
             <Link to="/workshops" role="menuitem" className={menuItem} lang={language}>{t('Workshops')}</Link>
             <Link to="/marketplace" role="menuitem" className={menuItem} lang={language}>{t('Marketplace')}</Link>
             <Link to="/messages" role="menuitem" className={menuItem}>
               {t('Messages')} {unread > 0 && <span className="rounded-full bg-terracotta px-2 py-0.5 text-xs font-bold text-white">{unread}</span>}
             </Link>
             <Link to="/community" role="menuitem" className={menuItem} lang={language}>{t('Community')}</Link>
-            <Link to="/portfolio" role="menuitem" className={menuItem} lang={language}>{t('Portfolio')}</Link>
-            <Link to="/about" role="menuitem" className={menuItem} lang={language}>{t('About')}</Link>
+            <Link to="/portfolio" role="menuitem" className={menuItem}>My Learning</Link>
+            <Link to="/about" role="menuitem" className={menuItem}>About & AI Models</Link>
             <Link to="/credits" role="menuitem" className={menuItem} lang={language}>{t('Credits')}</Link>
             <Link to="/language" role="menuitem" className={menuItem}>{t('Interface language')} · {languages[language]}</Link>
             <button type="button" role="menuitem" className={menuItem} onClick={toggle}>{language === 'en' ? 'हिन्दी इंटरफ़ेस' : 'English interface'}</button>

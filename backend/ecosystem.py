@@ -121,18 +121,28 @@ def apply(scope: Literal["artisan", "seller"], req: Application, request: Reques
 
 
 @router.get("/artisans")
-def artisans(request: Request, art: str | None = None):
+def artisans(request: Request, art: str | None = None, domain: Literal["visual_arts", "dance"] | None = None):
     if art:
         art = auth.validate_art_form(art)
+    domain_clause = (
+        " AND EXISTS(SELECT 1 FROM json_each(p.specialties) WHERE value='bharatanatyam')" if domain == "dance"
+        else " AND EXISTS(SELECT 1 FROM json_each(p.specialties) WHERE value!='bharatanatyam')" if domain == "visual_arts"
+        else ""
+    )
     with request.app.state.db.connect() as conn:
-        rows = conn.execute("""SELECT p.user_id,p.language,p.specialties,u.display_name,u.region
+        rows = conn.execute(f"""SELECT p.user_id,p.language,p.specialties,u.display_name,u.region
               FROM artisan_profiles p JOIN users u ON u.id=p.user_id
               JOIN product_reviews r ON r.user_id=p.user_id AND r.scope='artisan' AND r.subject='' AND r.status='approved'
-              WHERE p.publication=1 AND u.is_demo=0 AND (? IS NULL OR EXISTS(
+              WHERE p.publication=1 AND u.is_demo=0{domain_clause} AND (? IS NULL OR EXISTS(
                 SELECT 1 FROM json_each(p.specialties) WHERE value=?))
               AND NOT EXISTS(SELECT 1 FROM hidden_resources h WHERE h.resource_type='artisan'
                  AND h.resource_id=CAST(p.user_id AS TEXT)) ORDER BY u.display_name LIMIT 100""", (art, art))
-        return {"artisans": [dict(row) | {"specialties": json.loads(row["specialties"])} for row in rows]}
+        out = []
+        for row in rows:
+            specs = json.loads(row["specialties"])
+            category = "Classical Dance Instructor" if "bharatanatyam" in specs else "Traditional Art Practitioner"
+            out.append(dict(row) | {"specialties": specs, "practitioner_category": category})
+        return {"artisans": out}
 
 
 @router.get("/artisans/{uid}")
@@ -206,11 +216,17 @@ PUBLIC_WORKSHOPS = """SELECT w.id,w.artisan_id,w.kind,w.title,w.art_form,w.descr
 
 
 @router.get("/workshops")
-def workshops(request: Request, art: str | None = None, language: LANGUAGES | None = None, skill: Skill | None = None,
+def workshops(request: Request, art: str | None = None, domain: Literal["visual_arts", "dance"] | None = None,
+              language: LANGUAGES | None = None, skill: Skill | None = None,
               q: str = Query(default="", max_length=80), max_price: int | None = Query(default=None, ge=0),
               artisan_id: int | None = None):
+    domain_clause = (
+        " AND w.art_form='bharatanatyam'" if domain == "dance"
+        else " AND w.art_form!='bharatanatyam'" if domain == "visual_arts"
+        else ""
+    )
     with request.app.state.db.connect() as conn:
-        rows = conn.execute(PUBLIC_WORKSHOPS + """
+        rows = conn.execute(PUBLIC_WORKSHOPS + f"""{domain_clause}
             AND w.starts_at>? AND (? IS NULL OR w.art_form=?) AND (? IS NULL OR w.language=?)
             AND (? IS NULL OR w.skill=?) AND (? IS NULL OR w.price_minor<=?) AND (? IS NULL OR w.artisan_id=?)
             AND (w.title LIKE ? ESCAPE '\\' OR w.description LIKE ? ESCAPE '\\') ORDER BY w.starts_at LIMIT 100""",

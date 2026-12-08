@@ -1,0 +1,41 @@
+{
+  "verified_at_utc": "2026-12-08T19:29:23.972693+00:00",
+  "archive_name": "Mudra_Candidate_v2.zip",
+  "archive_size_bytes": 179382212,
+  "archive_sha256": "857150ec1656c294ba223c591abf3919d2e5430ab7ac9a3416ef65227636b0cc",
+  "sha256sums_verified": true,
+  "file_hashes": {
+    "convnext_tiny.pt": "5b37ac96de6d60cefd094498887959c56416e0f07a7f02ec98a5601ebeacf722",
+    "efficientnetv2_s.pt": "12d355cfac976f937313c97221df165f3376b14f24b2a7f20787a9fc297aabb0",
+    "manifest.json": "8687e66e4093d749c6898fa9a3014c0da235353fdab23e93ad5b0f86aedb935c",
+    "classes.json": "e0c976614a70ef3fa7eec6f53095ea26edc1d2ca0ef61303e2db4295e45c3986",
+    "calibration.json": "516d0ddc54afa67e7f848c61dd193f22b505fe798eaebed0a0078dc1035e6b34",
+    "final_test.json": "277265982a3d91ba293b602ce35c16ac302427c070260f048f279e86570ca79a",
+    "split_info.json": "89aa38b9bcb31ec9cddd1d38fc0c43ad7bbf7d1ecd63d98b60789d9b6c4027a7"
+  },
+  "num_classes": 50,
+  "class_order_matches_manifest": true,
+  "manifest_weight_hashes": {
+    "convnext_tiny": "5b37ac96de6d60cefd094498887959c56416e0f07a7f02ec98a5601ebeacf722",
+    "efficientnetv2_s": "12d355cfac976f937313c97221df165f3376b14f24b2a7f20787a9fc297aabb0"
+  },
+  "calibration_weight_hashes": {
+    "convnext_tiny": "7b431de18101dedc0a49554a1bb333f7d6d994deec64faf7163ff17e92bfbc5d",
+    "efficientnetv2_s": "a643817a82b58ee5c8324d6e0fb182a256c5dec615d8a4828d90d64d4b382f16"
+  },
+  "final_test_weight_hashes": {
+    "convnext_tiny": "7b431de18101dedc0a49554a1bb333f7d6d994deec64faf7163ff17e92bfbc5d",
+    "efficientnetv2_s": "a643817a82b58ee5c8324d6e0fb182a256c5dec615d8a4828d90d64d4b382f16"
+  },
+  "weight_hash_parity_verified": false,
+  "original_training_inference_code_found": false,
+  "calibration_verified": false,
+  "fusion_rule_provenance": "provisional_research_equal_logit_average",
+  "deployment_status": "experimental_candidate_local_demo",
+  "production_promotion_blockers": [
+    "Exported weight file SHA256 hashes in manifest.json differ from weights_sha256 recorded in calibration.json and final_test.json (possible checkpoint repackaging; unverified because pre-export checkpoints are unavailable).",
+    "Original training notebook/inference script was not included in the repository or archive, so ensemble fusion order (logit vs probability averaging) and exact interpolation cannot be proven identical to the historical evaluation.",
+    "Historical evaluation used volunteer-proxy appearance clusters (k=10, subject_independent=false), not verified participant-independent splits.",
+    "Dataset license ambiguity between original CC BY-SA 4.0 and Hugging Face mirror MIT requires rights review prior to commercial deployment."
+  ]
+}

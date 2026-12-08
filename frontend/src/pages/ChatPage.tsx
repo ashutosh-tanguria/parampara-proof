@@ -5,6 +5,7 @@ import { Button, Chip, Skeleton } from '../components/ui/basic'
 import { ArtCredit } from '../components/ArtCredit'
 import { ResponsiveImage } from '../components/ResponsiveImage'
 import { RichText } from '../components/RichText'
+import { DanceCoachWidget } from '../components/dance/DanceCoachWidget'
 import { apiFetch, ApiError } from '../lib/api'
 import { useArtForms } from '../lib/artForms'
 import { useAuth } from '../lib/auth'
@@ -69,18 +70,85 @@ const threadConversation = (thread: Thread, messages?: ChatMessage[]): Conversat
 })
 
 export default function ChatPage() {
-  usePageTitle('Art Coach')
+  usePageTitle('AI Cultural Coach · Visual Arts & Bharatanatyam')
   const { user, loading } = useAuth()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const location = useLocation()
   const entry = location.state as Partial<CoachContext> | null
+  const [domain, setDomain] = useState<'visual_arts' | 'dance'>(
+    params.get('domain') === 'dance' || entry?.art_form === 'bharatanatyam' ? 'dance' : 'visual_arts',
+  )
   const context = { art_form: entry?.art_form ?? params.get('art_form') ?? '',
     lesson_id: entry?.lesson_id ?? params.get('lesson'), analysis_id: entry?.analysis_id ?? params.get('analysis'),
     previous_analysis_id: entry?.previous_analysis_id ?? params.get('previous'), practice: entry?.practice }
   const identity = user?.id ?? 0
   if (loading) return <div className="container-page py-8"><Skeleton className="h-80" /></div>
-  return <Coach key={`${identity}:${location.key}`} account={identity} entryKey={location.key}
-    storageKey={user ? `${KEYS.chats}:${user.id}` : KEYS.chats} context={context} />
+  return (
+    <>
+      <div className="border-b border-parchment-300 bg-parchment-50">
+        <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">Shared Multi-Domain AI Coach</p>
+          <div className="flex gap-2" role="tablist" aria-label="AI Coach domain">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={domain === 'visual_arts'}
+              onClick={() => {
+                setDomain('visual_arts')
+                const p = new URLSearchParams(params)
+                p.delete('domain')
+                setParams(p, { replace: true })
+              }}
+              className={`min-h-[38px] rounded-control px-3.5 text-xs font-semibold transition-colors ${
+                domain === 'visual_arts'
+                  ? 'bg-forest text-white'
+                  : 'border border-parchment-400 bg-white text-ink hover:bg-parchment-200'
+              }`}
+            >
+              Visual Arts Coach
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={domain === 'dance'}
+              onClick={() => {
+                setDomain('dance')
+                const p = new URLSearchParams(params)
+                p.set('domain', 'dance')
+                setParams(p, { replace: true })
+              }}
+              className={`min-h-[38px] rounded-control px-3.5 text-xs font-semibold transition-colors ${
+                domain === 'dance'
+                  ? 'bg-burgundy text-white'
+                  : 'border border-parchment-400 bg-white text-ink hover:bg-burgundy-50'
+              }`}
+            >
+              Bharatanatyam Dance Coach
+            </button>
+          </div>
+        </div>
+      </div>
+      {domain === 'dance' ? (
+        <div className="container-page py-8 space-y-5">
+          <header className="border-b border-ochre pb-4">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-burgundy">Classical Dance · Bharatanatyam</p>
+            <h1 className="mt-1 font-serif text-3xl font-semibold text-burgundy-dark sm:text-4xl">Bharatanatyam AI Dance Coach</h1>
+            <p className="mt-1 max-w-2xl text-sm text-muted">
+              Ask about any of the 50 supported mudras, compare similar gestures, get a 5-minute practice routine, or
+              troubleshoot photo framing and model uncertainty.
+            </p>
+          </header>
+          <DanceCoachWidget
+            gestureSlug={params.get('gesture') ?? undefined}
+            lessonId={params.get('lesson') ?? undefined}
+          />
+        </div>
+      ) : (
+        <Coach key={`${identity}:${location.key}`} account={identity} entryKey={location.key}
+          storageKey={user ? `${KEYS.chats}:${user.id}` : KEYS.chats} context={context} />
+      )}
+    </>
+  )
 }
 
 function Coach({ storageKey, context, account, entryKey }: {

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Arts, Languages, ProductData, ProductPage } from '../components/ProductUI'
+import { Arts, DomainOptions, Languages, ProductData, ProductPage } from '../components/ProductUI'
 import { MessageButton } from '../components/MessageButton'
 import { CourseVideo } from '../components/CourseVideo'
 import { Button, LinkButton } from '../components/ui/basic'
@@ -34,6 +34,7 @@ function Catalogue() {
   return <ProductPage title={t('Courses')}>
     <div className="flex flex-wrap gap-3">
       <LinkButton to="/learn" variant="outline">Curated learning paths</LinkButton>
+      <LinkButton to="/dance/bharatanatyam/courses" variant="outline">Bharatanatyam courses</LinkButton>
       <LinkButton to="/interactive-studio" variant="outline">{t('Interactive Art Studio')}</LinkButton>
       {user && <LinkButton to="/classrooms" variant="outline">Institutional learning</LinkButton>}
       {user?.role === 'craftsperson' && <LinkButton to="/creator-studio">Creator Studio</LinkButton>}
@@ -50,6 +51,7 @@ function Catalogue() {
       setFilters(values.toString())
     }}>
       <label>Search courses<input className={field} name="q" maxLength={120} type="search" /></label>
+      <label>Domain<select name="domain" className={field}><DomainOptions /></select></label>
       <label>Tradition<select name="art_form" className={field}><option value="">All traditions</option><Arts /></select></label>
       <label>Language<select name="language" className={field}><option value="">All languages</option><Languages /></select></label>
       <label>Difficulty<select name="level" className={field}><option value="">All levels</option>{levels.map((level) => <option key={level}>{level}</option>)}</select></label>

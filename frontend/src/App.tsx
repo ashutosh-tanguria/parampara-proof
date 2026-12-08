@@ -47,6 +47,14 @@ const OrdersPage = lazy(() => import('./pages/OrdersPage'))
 const OperationsPage = lazy(() => import('./pages/OperationsPage'))
 const RecordsPage = lazy(() => import('./pages/RecordsPage'))
 const VerifyPage = lazy(() => import('./pages/VerifyPage'))
+const DanceLandingPage = lazy(() => import('./pages/dance/DanceLandingPage'))
+const DanceLearnPage = lazy(() => import('./pages/dance/DanceLearnPage'))
+const MudraEncyclopediaPage = lazy(() => import('./pages/dance/MudraEncyclopediaPage'))
+const MudraDetailPage = lazy(() => import('./pages/dance/MudraDetailPage'))
+const MudraStudioPage = lazy(() => import('./pages/dance/MudraStudioPage'))
+const DancePracticePage = lazy(() => import('./pages/dance/DancePracticePage'))
+const DanceProgressPage = lazy(() => import('./pages/dance/DanceProgressPage'))
+const DanceCoursesPage = lazy(() => import('./pages/dance/DanceCoursesPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function ScrollToTop() {
@@ -127,6 +135,15 @@ export function App() {
                 <Route path="/operations" element={<OperationsPage />} />
                 <Route path="/records" element={<RecordsPage />} />
                 <Route path="/verify/:id" element={<VerifyPage />} />
+                <Route path="/dance" element={<DanceLandingPage />} />
+                <Route path="/dance/bharatanatyam" element={<DanceLandingPage />} />
+                <Route path="/dance/bharatanatyam/learn" element={<DanceLearnPage />} />
+                <Route path="/dance/bharatanatyam/mudras" element={<MudraEncyclopediaPage />} />
+                <Route path="/dance/bharatanatyam/mudras/:slug" element={<MudraDetailPage />} />
+                <Route path="/dance/bharatanatyam/studio" element={<MudraStudioPage />} />
+                <Route path="/dance/bharatanatyam/practice" element={<DancePracticePage />} />
+                <Route path="/dance/bharatanatyam/progress" element={<DanceProgressPage />} />
+                <Route path="/dance/bharatanatyam/courses" element={<DanceCoursesPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

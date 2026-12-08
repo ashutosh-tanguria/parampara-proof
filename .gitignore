@@ -24,7 +24,9 @@ data/
 .hf-cache/
 e2e_run.log
 *.log
-backend/data/
+backend/data/*
+!backend/data/knowledge/
+!backend/data/knowledge/**
 
 # Phase 2A research image bytes, caches, and local experiment outputs
 /ml/datasets/raw/
@@ -37,3 +39,4 @@ backend/data/
 
 # Private research artifacts and unverified dataset provenance
 /research_artifacts/
+/model_imports/

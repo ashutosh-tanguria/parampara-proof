@@ -27,6 +27,8 @@ const hindi = {
     'इस अनुरोध के लिए कला परंपरा, आकलन की स्थिति और अनिश्चितता की जानकारी एआई सेवा से साझा करें। सेवा को सार्वजनिक पाठ और उनके अंश भी भेजे जाते हैं।',
   'Interactive Art Studio': 'इंटरैक्टिव कला कार्यशाला', Courses: 'पाठ्यक्रम', Workshops: 'कार्यशालाएँ', 'Artisan studio': 'कलाकार का कार्यस्थल', Orders: 'ऑर्डर', Operations: 'संचालन',
   'Offline lessons': 'ऑफ़लाइन पाठ', 'You are offline': 'आप ऑफ़लाइन हैं', 'Interface language': 'इंटरफ़ेस की भाषा',
+  'Visual Arts': 'दृश्य कला', Dance: 'नृत्य', Practitioners: 'कलाकार एवं गुरु', 'AI Coach': 'एआई मार्गदर्शक',
+  'My Learning': 'मेरा अध्ययन', 'Mudra Studio': 'मुद्रा स्टूडियो', Learning: 'अध्ययन',
   'Regional navigation is a draft. Some pages and lessons use English.': 'क्षेत्रीय नेविगेशन का प्रारूप है। कुछ पृष्ठ और पाठ अंग्रेज़ी में हैं।',
 }
 type Label = keyof typeof hindi

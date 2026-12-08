@@ -84,7 +84,11 @@ class Settings:
     vision_shadow: bool = False
     vision_review_token: str = field(default="", repr=False)
     v4_artifact_dir: Path = field(default_factory=lambda: ROOT / "research_artifacts" / "v4")
-    version: str = "1.1.0"
+    mudra_archive_path: Path = field(default_factory=lambda: ROOT / "model_imports" / "mudra" / "Mudra_Candidate_v2.zip")
+    mudra_runtime_dir: Path = field(default_factory=lambda: ROOT / "backend" / "data" / "models" / "mudra_v2")
+    mediapipe_models_dir: Path = field(default_factory=lambda: ROOT / "backend" / "data" / "models" / "mediapipe")
+    mudra_enabled: bool = True
+    version: str = "1.2.0"
 
     @property
     def max_upload_bytes(self) -> int:

@@ -121,13 +121,19 @@ def lesson_content(row):
 
 @router.get("")
 def catalogue(request: Request, q: str = Query(default="", max_length=120), art_form: str = "",
+              domain: Literal["visual_arts", "dance"] | None = None,
               language: LANGUAGES | None = None, level: Level | None = None,
               price: Literal["free", "paid"] | None = None, offset: int = Query(default=0, ge=0, le=10000)):
     pattern = like_pattern(q.strip())
     if art_form:
         auth.validate_art_form(art_form)
+    domain_clause = (
+        " AND c.art_form='bharatanatyam'" if domain == "dance"
+        else " AND c.art_form!='bharatanatyam'" if domain == "visual_arts"
+        else ""
+    )
     with request.app.state.db.connect() as conn:
-        rows = conn.execute(COURSES + """ WHERE c.state='published'
+        rows = conn.execute(COURSES + f""" WHERE c.state='published'{domain_clause}
             AND (c.title LIKE ? ESCAPE '\\' OR c.summary LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')
             AND (?='' OR c.art_form=?) AND (? IS NULL OR c.language=?) AND (? IS NULL OR c.level=?)
             AND (? IS NULL OR (c.price_minor=0 AND ?='free') OR (c.price_minor>0 AND ?='paid'))
@@ -398,7 +404,11 @@ def coach(cid: str, lid: str, req: Question, request: Request):
     course = payload["course"]
     lesson = payload["lesson"]
     label = "Instructor-authored · " + lesson["title"]
-    source = Source(title=label, url="/art-forms/" + course["art_form"], source_type="instructor")
+    source = Source(
+        title=label,
+        url="/dance/bharatanatyam" if course["art_form"] == "bharatanatyam" else "/art-forms/" + course["art_form"],
+        source_type="instructor",
+    )
     chunks = [lesson["instructions"], *lesson["steps"]]
     index = KnowledgeIndex(Document(
         document_id=f"instruction-{number}", art_form=course["art_form"], topic="technique",

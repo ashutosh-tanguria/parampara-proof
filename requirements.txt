@@ -13,3 +13,6 @@ setuptools>=84.2.1,<85
 scikit-learn==1.6.1   # must match model_meta.json: the model was saved with this version
 transformers==5.24.1  # CLIP runs with the explicit PIL processor on the frozen revision
 torch==2.13.0  # verified against the existing CPU model cache
+torchvision==0.28.0  # CPU-matched wheel for timm ConvNeXt-Tiny & EfficientNetV2-S
+timm>=1.0.31,<2  # Bharatanatyam V2 mudra ensemble architectures
+mediapipe>=1.3.0,<2  # Independent hand & optional pose-wrist localization preprocessing
