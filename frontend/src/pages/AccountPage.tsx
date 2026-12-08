@@ -57,7 +57,7 @@ function ProfileForm({ me }: { me: Me }) {
                 <label htmlFor="p-bio" className="mb-1 block text-sm font-semibold">Short bio</label>
                 <textarea id="p-bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={3} className={inputClass} />
               </div>
-              <p className="rounded-control bg-ochre-50 p-3 text-sm">Profiles are not verified in this demo.</p>
+              <p className="rounded-control bg-ochre-50 p-3 text-sm">Manage publication and platform applications in the artisan studio.</p>
             </>
           )}
           <FieldError id="p-error" text={error} />
@@ -68,6 +68,11 @@ function ProfileForm({ me }: { me: Me }) {
           </div>
         </form>
       </Card>
+      <section className="mt-5 border-t border-ochre pt-4">
+        <h2 className="text-xl font-semibold">Account data</h2>
+        <p className="mt-1 text-sm text-muted">Download your profile, lesson progress, practice journal and personal records. Manage research consent and data in the research workspace.</p>
+        <a href="/api/auth/export" className="inline-flex min-h-11 items-center underline">Download my account data</a>
+      </section>
     </div>
   )
 }

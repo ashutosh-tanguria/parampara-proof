@@ -30,7 +30,7 @@ export default function MarketplacePage() {
 
   return (
     <div className="container-page py-8">
-      <SectionHeader as="h1" title="Marketplace" subtitle="Browse and enquire. There is no checkout: message the craftsperson to ask about a piece." action={craft ? <LinkButton to="/marketplace/new"><Plus className="h-4 w-4" aria-hidden="true" /> Add a listing</LinkButton> : undefined} />
+      <SectionHeader as="h1" title="Marketplace" subtitle="Browse artwork and practice kits. Test checkout is available for eligible listings when enabled." action={craft ? <LinkButton to="/marketplace/new"><Plus className="h-4 w-4" aria-hidden="true" /> Add a listing</LinkButton> : undefined} />
       <MarketplaceBanner />
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <div className="relative">

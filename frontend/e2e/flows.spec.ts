@@ -132,8 +132,7 @@ test('results survive a refresh, and the analysis appears in the portfolio', asy
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Analysis Results' })).toBeVisible()
   await page.goto('/portfolio')
-  await expect(page.getByText(/Style similarity.*%|Gond/).first()).toBeVisible()
-  expect(url).toMatch(/\/analysis\//)
+  await expect(page.getByRole('link', { name: /Gond/ })).toHaveAttribute('href', new URL(url).pathname)
 })
 
 test('download report uses the print stylesheet (window.print)', async ({ page }) => {

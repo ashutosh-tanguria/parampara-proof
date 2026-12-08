@@ -33,6 +33,12 @@ def message_json(row) -> dict:
     return {"id": row["id"], "conversation_id": row["conversation_id"], "sender_id": row["sender_id"], "body": row["body"], "created_at": row["created_at"], "read": row["read_at"] is not None}
 
 
+def check_block(db, a: int, b: int):
+    if db.execute("""SELECT 1 FROM community_preferences WHERE kind='blocked' AND
+                  ((user_id=? AND value=?) OR (user_id=? AND value=?))""", (a, str(b), b, str(a))).fetchone():
+        raise AppError(403, "messaging_unavailable", "Messaging is unavailable for this member.")
+
+
 def _mine(db, conv_id: int, user):
     row = db.execute("SELECT * FROM conversations WHERE id = ? AND (user_a = ? OR user_b = ?)", (conv_id, user["id"], user["id"])).fetchone()
     if not row:
@@ -74,6 +80,7 @@ def start_conversation(req: StartRequest, request: Request, user=Depends(require
         other = db.execute("SELECT id FROM users WHERE id = ?", (req.to_user_id,)).fetchone()
         if not other:
             raise AppError(404, "user_not_found", "We could not find that person.")
+        check_block(db, user["id"], req.to_user_id)
         title, cid = "", 0
         if ctype == "video":
             r = db.execute("SELECT id, title, owner_id FROM videos WHERE id = ?", (req.context_id,)).fetchone()
@@ -125,7 +132,8 @@ def send_message(conv_id: int, req: SendRequest, request: Request, user=Depends(
     if wait:
         raise AppError(429, "rate_limited", "You are sending messages too quickly. Please wait a moment.", {"Retry-After": str(int(wait))})
     with request.app.state.db.connect() as db:
-        _mine(db, conv_id, user)
+        conv = _mine(db, conv_id, user)
+        check_block(db, conv["user_a"], conv["user_b"])
         cur = db.execute("INSERT INTO messages (conversation_id, sender_id, body) VALUES (?,?,?)", (conv_id, user["id"], body))
         db.execute("UPDATE conversations SET last_message_at = datetime('now') WHERE id = ?", (conv_id,))
         row = db.execute("SELECT * FROM messages WHERE id = ?", (cur.lastrowid,)).fetchone()

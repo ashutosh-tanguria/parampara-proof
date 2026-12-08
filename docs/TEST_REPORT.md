@@ -90,3 +90,8 @@ Provider tests used controlled valid, malformed, rate-limited and timed-out resp
 ### Model integrity
 
 - The eight starting and final digests match [the Phase 4 manifest](PHASE_4_MODEL_SHA256.txt) and the prior integrity report. The production classifier loaded from the existing cached weights. No fitting, training, fine-tuning, bulk embeddings, experimental activation or model download occurred.
+
+
+## Phases 5–8
+
+See [the local implementation report](FINAL_PRODUCT_IMPLEMENTATION.md) for the local product regression, model integrity, dependency scan and retrieval measurement.

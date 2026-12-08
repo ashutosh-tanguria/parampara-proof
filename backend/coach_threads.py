@@ -47,12 +47,15 @@ class CoachBodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] not in {"POST", "PATCH"}:
+        if scope["type"] != "http" or scope["method"] not in {"POST", "PATCH", "PUT"}:
             await self.app(scope, receive, send)
             return
         path = scope["path"]
         research = path.startswith("/api/research/") and not re.fullmatch(r"/api/research/studies/[^/]+/artwork", path)
-        if not (research or path == "/api/chat" or path.startswith("/api/coach/threads")):
+        product = (path.startswith(("/api/shop/", "/api/studio/", "/api/trust/", "/api/community/"))
+                   and path != "/api/shop/webhooks/razorpay")
+        explanation = path.startswith("/api/analysis/") and path.endswith("/explanation")
+        if not (research or product or explanation or path == "/api/chat" or path.startswith("/api/coach/threads")):
             await self.app(scope, receive, send)
             return
         body = bytearray()

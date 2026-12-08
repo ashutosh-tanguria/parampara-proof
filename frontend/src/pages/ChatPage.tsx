@@ -97,11 +97,11 @@ function Coach({ storageKey, context, account, entryKey }: {
   const [initial, setInitial] = useState(true)
   const [allowExternal, setAllowExternal] = useState(false)
   const [notice, setNotice] = useState('')
-  const [voiceLang, setVoiceLang] = useState('en-IN')
+  const { language } = useLanguage()
+  const [voiceLang, setVoiceLang] = useState(`${language}-IN`)
   const [listening, setListening] = useState(false)
   const [speaking, setSpeaking] = useState('')
   const [preferences, setPreferences] = useState(DEFAULT_PREFS)
-  const { language } = useLanguage()
   const { progress, update: updateProgress, saving: savingProgress, problem: progressProblem } = useLearning()
   const { forms } = useArtForms()
   const { data: status } = useApi<{ external: string }>('/api/coach/status')
@@ -490,7 +490,7 @@ function Coach({ storageKey, context, account, entryKey }: {
           <details className="pb-2 text-xs">
             <summary className="min-h-8 cursor-pointer py-1 font-semibold">{label('Voice settings', 'आवाज़ की सेटिंग')}</summary>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <label className="text-xs">Voice recognition <select value={voiceLang} onChange={(e) => setVoiceLang(e.target.value)} disabled={listening} className="min-h-9 bg-transparent px-1 font-semibold"><option value="en-IN">English</option><option value="hi-IN">Hindi</option></select></label>
+            <label className="text-xs">Voice recognition <select value={voiceLang} onChange={(e) => setVoiceLang(e.target.value)} disabled={listening} className="min-h-9 bg-transparent px-1 font-semibold"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="or-IN">Odia</option><option value="mr-IN">Marathi</option></select></label>
             <p className="text-xs text-muted">Voice input may use your browser vendor&rsquo;s online service. Review the transcript before sending.</p>
             </div>
           </details>

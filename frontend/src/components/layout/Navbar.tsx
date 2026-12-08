@@ -1,7 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Grid2x2, LogIn, Search, User } from 'lucide-react'
 import { cn } from '../../lib/cn'
-import { useLanguage } from '../../lib/language'
+import { languages, useLanguage } from '../../lib/language'
 import { useAuth } from '../../lib/auth'
 import { Menu, menuItem } from './Menu'
 
@@ -60,6 +60,8 @@ export function Navbar() {
           </Link>
           <Menu label={unread ? `${t('Menu')}, ${unread} unread messages` : t('Menu')} button={<><Grid2x2 className="h-5 w-5" aria-hidden="true" /><span lang={language} className="hidden lg:inline">{t('Menu')}</span><Badge n={unread} /></>}>
             <Link to="/teachers" role="menuitem" className={menuItem} lang={language}>{t('Artisans')}</Link>
+            <Link to="/artisans" role="menuitem" className={menuItem}>Approved artisan directory</Link>
+            <Link to="/workshops" role="menuitem" className={menuItem} lang={language}>{t('Workshops')}</Link>
             <Link to="/marketplace" role="menuitem" className={menuItem} lang={language}>{t('Marketplace')}</Link>
             <Link to="/messages" role="menuitem" className={menuItem}>
               {t('Messages')} {unread > 0 && <span className="rounded-full bg-terracotta px-2 py-0.5 text-xs font-bold text-white">{unread}</span>}
@@ -68,6 +70,7 @@ export function Navbar() {
             <Link to="/portfolio" role="menuitem" className={menuItem} lang={language}>{t('Portfolio')}</Link>
             <Link to="/about" role="menuitem" className={menuItem} lang={language}>{t('About')}</Link>
             <Link to="/credits" role="menuitem" className={menuItem} lang={language}>{t('Credits')}</Link>
+            <Link to="/language" role="menuitem" className={menuItem}>{t('Interface language')} · {languages[language]}</Link>
             <button type="button" role="menuitem" className={menuItem} onClick={toggle}>{language === 'en' ? 'हिन्दी इंटरफ़ेस' : 'English interface'}</button>
           </Menu>
           {user ? (
@@ -76,6 +79,9 @@ export function Navbar() {
                 Signed in as <strong>{user.display_name}</strong> ({user.role === 'craftsperson' ? 'Craftsperson' : 'Learner'})
               </p>
               <Link to="/account" role="menuitem" className={menuItem}>My profile</Link>
+              <Link to="/orders" role="menuitem" className={menuItem}>{t('Orders')}</Link>
+              <Link to="/records" role="menuitem" className={menuItem}>My records</Link>
+              {user.role === 'craftsperson' && <Link to="/artisan-studio" role="menuitem" className={menuItem}>{t('Artisan studio')}</Link>}
               <button
                 type="button"
                 role="menuitem"

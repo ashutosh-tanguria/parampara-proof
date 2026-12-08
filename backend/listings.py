@@ -1,4 +1,4 @@
-"""Marketplace listings: browse and enquire only. No checkout, no payments, no authenticity or verification claims."""
+"""Marketplace listings, credited maker details and public product images."""
 import logging
 import uuid
 
@@ -16,9 +16,10 @@ MAX_IMAGES = 4
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
 MAX_PRICE_INR = 10_000_000
-BANNER = ("Demo marketplace. No payments are taken. Listings are not verified. "
-          "Authenticity checks and artist verification are planned for the next phase.")
+BANNER = ("Demo marketplace. No payments are taken outside test mode. "
+          "Platform seller status appears on eligible listings.")
 
+VISIBLE = "NOT EXISTS (SELECT 1 FROM hidden_resources h WHERE h.resource_type='listing' AND h.resource_id=CAST(l.id AS TEXT))"
 LISTING_SELECT = ("SELECT l.*, u.display_name AS t_name, u.art_form AS t_art, u.region AS t_region, u.is_demo AS t_demo "
                   "FROM listings l JOIN users u ON u.id = l.owner_id")
 
@@ -56,7 +57,7 @@ router = APIRouter(prefix="/api/listings")
 
 @router.get("")
 def list_listings(request: Request, q: str = "", art_form: str = "", min_price: int = 0, max_price: int = 0, limit: int = 30, offset: int = 0):
-    where, args = [], []
+    where, args = [VISIBLE], []
     if q.strip():
         where.append("(l.title LIKE ? ESCAPE '\\' OR l.description LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')")
         args += [like_pattern(q.strip()[:80])] * 3
@@ -141,7 +142,7 @@ def delete_image(listing_id: int, index: int, request: Request, user=Depends(req
 @router.get("/{listing_id}")
 def listing_detail(listing_id: int, request: Request):
     with request.app.state.db.connect() as db:
-        row = db.execute(f"{LISTING_SELECT} WHERE l.id = ?", (listing_id,)).fetchone()
+        row = db.execute(f"{LISTING_SELECT} WHERE l.id = ? AND {VISIBLE}", (listing_id,)).fetchone()
         if not row:
             raise AppError(404, "listing_not_found", "We could not find that listing. It may have been deleted.")
         teacher = db.execute("SELECT * FROM users WHERE id = ?", (row["owner_id"],)).fetchone()

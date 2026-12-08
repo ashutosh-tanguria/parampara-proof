@@ -1,10 +1,11 @@
 {
   "name": "Parampara Proof",
   "short_name": "Parampara",
-  "description": "Learn traditional Indian art and compare your painting with reference styles.",
-  "start_url": "/",
+  "description": "Learn and practise traditional Indian art.",
+  "start_url": "/learn",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F9F5EB",
-  "theme_color": "#203C31",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "background_color": "#fbf6e9",
+  "theme_color": "#244339",
+  "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
 }

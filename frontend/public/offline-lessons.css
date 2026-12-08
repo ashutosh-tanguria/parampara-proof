@@ -1,0 +1,8 @@
+:root { background: #fbf6e9; color: #243932; font: 1.125rem/1.6 system-ui, sans-serif; }
+body { margin: 0; }
+header, main { max-width: 48rem; margin: auto; padding: 1.25rem; }
+header { border-bottom: 1px solid #ad916b; }
+h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }
+a { color: #254b3b; display: inline-block; min-height: 44px; }
+:focus-visible { outline: 3px solid #943b26; outline-offset: 4px; }
+nav ul { columns: 2 17rem; padding-left: 1.2rem; }

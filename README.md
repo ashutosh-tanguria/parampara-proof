@@ -197,3 +197,7 @@ Code: MIT (`LICENSE`). Third-party software: `THIRD_PARTY_NOTICES.md`. Images an
 ### Phase 4 research workspace
 
 Sign in and open **Account → Research & practitioner review** to access optional consent, practitioner reviews and adult educational pilots. Coordinator access requires the server-side staff command and an existing account. Start with the [Phase 4 handoff](docs/PHASE_4_REPORT.md) and [coordinator setup](docs/RESEARCH_DATA_GOVERNANCE.md).
+
+### Phases 5–8 local handoff
+
+See [the implementation and verification report](docs/FINAL_PRODUCT_IMPLEMENTATION.md) for the hybrid analysis, offline learning, artisan studio, workshops, test checkout, verification, moderation and operations flows. The existing four-class CLIP path uses the approved local cache. The release notes identify remaining production and research validation.

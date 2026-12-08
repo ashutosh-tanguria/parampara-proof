@@ -18,19 +18,47 @@ const hindi = {
     'इसे केवल इस ब्राउज़र या आपके खाते से देखा जा सकता है। अपलोड किए गए चित्र 24 घंटे बाद हटा दिए जाते हैं।',
   'Unsupported file type. Please upload a JPG, PNG or WEBP image.': 'इस फ़ाइल का प्रकार समर्थित नहीं है। JPG, PNG या WebP चित्र अपलोड करें।',
   'This file is empty.': 'फ़ाइल खाली है। कोई दूसरा चित्र चुनें।',
+  'Practice plan': 'अभ्यास योजना', 'Source-based guidance': 'स्रोत-आधारित मार्गदर्शन', 'Open lesson': 'पाठ खोलें', Saved: 'सहेजा गया',
+  'Measured image observations': 'चित्र के माप पर आधारित अवलोकन',
+  'Evidence and limitations': 'साक्ष्य और सीमाएँ', 'Computer vision estimate': 'चित्र विश्लेषण का अनुमान', 'Unable to assess': 'आकलन संभव नहीं',
+  Uncertainty: 'अनिश्चितता', 'AI-assisted explanation': 'एआई की मदद से व्याख्या', 'Request AI-assisted explanation': 'एआई से व्याख्या माँगें',
+  'Enhanced AI is unavailable. The local report and practice plan are available above.': 'एआई व्याख्या उपलब्ध नहीं है। रिपोर्ट और अभ्यास योजना ऊपर उपलब्ध हैं।',
+  'Share this tradition, assessment status and uncertainty flags with the configured AI provider for this request. The provider also receives public lessons and excerpts.':
+    'इस अनुरोध के लिए कला परंपरा, आकलन की स्थिति और अनिश्चितता की जानकारी एआई सेवा से साझा करें। सेवा को सार्वजनिक पाठ और उनके अंश भी भेजे जाते हैं।',
+  Workshops: 'कार्यशालाएँ', 'Artisan studio': 'कलाकार का कार्यस्थल', Orders: 'ऑर्डर', Operations: 'संचालन',
+  'Offline lessons': 'ऑफ़लाइन पाठ', 'You are offline': 'आप ऑफ़लाइन हैं', 'Interface language': 'इंटरफ़ेस की भाषा',
+  'Regional navigation is a draft. Some pages and lessons use English.': 'क्षेत्रीय नेविगेशन का प्रारूप है। कुछ पृष्ठ और पाठ अंग्रेज़ी में हैं।',
 }
 type Label = keyof typeof hindi
-type Language = 'en' | 'hi'
-const Context = createContext({ language: 'en' as Language, toggle: () => {}, t: (label: Label) => label as string })
+export const languages = { en: 'English', hi: 'हिन्दी', bn: 'বাংলা', or: 'ଓଡ଼ିଆ', mr: 'मराठी' } as const
+type Language = keyof typeof languages
+const regional: Record<'bn' | 'or' | 'mr', Partial<Record<Label, string>>> = {
+  bn: { Explore: 'অন্বেষণ', Analyse: 'বিশ্লেষণ', Learn: 'শিখুন', 'Art Coach': 'শিল্প সহায়ক', Menu: 'মেনু', 'Log in': 'প্রবেশ করুন',
+    Artisans: 'শিল্পী', Marketplace: 'বাজার', Community: 'সম্প্রদায়', Portfolio: 'কাজের সংগ্রহ', Workshops: 'কর্মশালা', Orders: 'অর্ডার',
+    'Offline lessons': 'অফলাইন পাঠ', 'Interface language': 'ইন্টারফেসের ভাষা', 'You are offline': 'আপনি অফলাইনে আছেন' },
+  or: { Explore: 'ଅନ୍ୱେଷଣ', Analyse: 'ବିଶ୍ଳେଷଣ', Learn: 'ଶିଖନ୍ତୁ', 'Art Coach': 'କଳା ସହାୟକ', Menu: 'ମେନୁ', 'Log in': 'ଲଗ୍ ଇନ୍',
+    Artisans: 'କଳାକାର', Marketplace: 'ବଜାର', Community: 'ସମୁଦାୟ', Portfolio: 'କାର୍ଯ୍ୟ ସଂଗ୍ରହ', Workshops: 'କର୍ମଶାଳା', Orders: 'ଅର୍ଡର',
+    'Offline lessons': 'ଅଫଲାଇନ୍ ପାଠ', 'Interface language': 'ଇଣ୍ଟରଫେସର ଭାଷା', 'You are offline': 'ଆପଣ ଅଫଲାଇନ୍ ଅଛନ୍ତି' },
+  mr: { Explore: 'शोधा', Analyse: 'विश्लेषण', Learn: 'शिका', 'Art Coach': 'कला सहाय्यक', Menu: 'मेनू', 'Log in': 'लॉग इन',
+    Artisans: 'कलाकार', Marketplace: 'बाजारपेठ', Community: 'समुदाय', Portfolio: 'कलाकृती संग्रह', Workshops: 'कार्यशाळा', Orders: 'ऑर्डर',
+    'Offline lessons': 'ऑफलाइन धडे', 'Interface language': 'इंटरफेसची भाषा', 'You are offline': 'तुम्ही ऑफलाइन आहात' },
+}
+const Context = createContext({
+  language: 'en' as Language, toggle: () => {}, setLanguage: (_language: Language) => { void _language }, t: (label: Label) => label as string,
+})
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => readJSON<Language>('pp_interface_language', 'en') === 'hi' ? 'hi' : 'en')
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = readJSON<Language>('pp_interface_language', 'en')
+    return Object.hasOwn(languages, saved) ? saved : 'en'
+  })
   useEffect(() => { writeJSON('pp_interface_language', language) }, [language])
-  return <Context.Provider value={{ language, toggle: () => setLanguage((current) => current === 'en' ? 'hi' : 'en'), t: (label) => language === 'hi' ? hindi[label] : label }}>{children}</Context.Provider>
+  const t = (label: Label) => language === 'en' ? label : language === 'hi' ? hindi[label] : regional[language][label] ?? label
+  return <Context.Provider value={{ language, setLanguage, toggle: () => setLanguage((current) => current === 'en' ? 'hi' : 'en'), t }}>{children}</Context.Provider>
 }
 
 export function useLanguage() {
   return useContext(Context)
 }
 
-export type { Label }
+export type { Label, Language }

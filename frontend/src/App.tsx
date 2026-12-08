@@ -1,3 +1,4 @@
+import { ConnectivityNotice } from './components/OfflineLearning'
 import { PilotIntervention } from './components/PilotIntervention'
 import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
@@ -33,6 +34,14 @@ const MarketplacePage = lazy(() => import('./pages/MarketplacePage'))
 const ListingDetailPage = lazy(() => import('./pages/ListingDetailPage'))
 const ListingFormPage = lazy(() => import('./pages/ListingFormPage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
+const LanguagePage = lazy(() => import('./pages/LanguagePage'))
+const WorkshopsPage = lazy(() => import('./pages/WorkshopsPage'))
+const ArtisanDirectoryPage = lazy(() => import('./pages/ArtisanDirectoryPage'))
+const ArtisanStudioPage = lazy(() => import('./pages/ArtisanStudioPage'))
+const OrdersPage = lazy(() => import('./pages/OrdersPage'))
+const OperationsPage = lazy(() => import('./pages/OperationsPage'))
+const RecordsPage = lazy(() => import('./pages/RecordsPage'))
+const VerifyPage = lazy(() => import('./pages/VerifyPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function ScrollToTop() {
@@ -63,6 +72,7 @@ export function App() {
         <ScrollToTop />
         <div className="flex min-h-screen flex-col">
           <Navbar />
+          <ConnectivityNotice />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             <Suspense fallback={<PageFallback />}>
               <Routes>
@@ -94,6 +104,14 @@ export function App() {
                 <Route path="/marketplace/:id/edit" element={<ListingFormPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/messages/:id" element={<MessagesPage />} />
+                <Route path="/language" element={<LanguagePage />} />
+                <Route path="/workshops" element={<WorkshopsPage />} />
+                <Route path="/artisans" element={<ArtisanDirectoryPage />} />
+                <Route path="/artisan-studio" element={<ArtisanStudioPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/operations" element={<OperationsPage />} />
+                <Route path="/records" element={<RecordsPage />} />
+                <Route path="/verify/:id" element={<VerifyPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

@@ -219,6 +219,7 @@ def test_provider_fallback_and_consent(settings, monkeypatch, provider_case):
     settings.coach_model = "controlled"
     settings.coach_api_key = "" if provider_case == "missing" else "test-secret"
     settings.coach_base_url = "https://provider.example/v1"
+    settings.coach_allowed_hosts = ("provider.example",)
 
     class FakeResponse:
         def __enter__(self):

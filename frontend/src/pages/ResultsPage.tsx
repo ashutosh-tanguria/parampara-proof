@@ -1,6 +1,8 @@
+import { SavePracticeJournal } from '../components/PracticeJournal'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Printer, Share2 } from 'lucide-react'
+import { HybridAnalysis } from '../components/HybridAnalysis'
 import { ResultsView } from '../components/ResultsView'
 import { PracticeComparison } from '../components/PracticeComparison'
 import { useAuth } from '../lib/auth'
@@ -55,6 +57,8 @@ export default function ResultsPage() {
       </div>
     </header>
     <ResultsView report={report} />
+    {report.hybrid_report && <HybridAnalysis key={report.id} id={report.id} report={report.hybrid_report} />}
+    <SavePracticeJournal id={id} />
     <PracticeComparison key={report.id} report={report} history={history} />
     <section className="no-print mt-8 border-y border-ochre py-5">
       <h2 className="mb-3 text-2xl font-semibold text-forest">Continue learning</h2>

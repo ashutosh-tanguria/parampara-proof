@@ -52,6 +52,7 @@ def test_lesson_progress_is_signed_in_and_patch_updates_are_atomic(client_no_mod
 def test_contextual_local_and_external_coach(settings, monkeypatch):
     settings.coach_provider = "openai-compatible"
     settings.coach_base_url = "https://provider.example/v1"
+    settings.coach_allowed_hosts = ("provider.example",)
     settings.coach_model = "demo-model"
     settings.coach_api_key = "test-key"
     calls = []

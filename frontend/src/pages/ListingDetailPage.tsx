@@ -1,3 +1,4 @@
+import { ListingCommerce } from '../components/ListingCommerce'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -85,6 +86,7 @@ export default function ListingDetailPage() {
             <p className="text-sm text-muted">{c.region}</p>
             <p className="mt-2 rounded-control bg-ochre-50 p-2 text-xs">Profiles are not verified in this demo.</p>
             <div className="mt-3"><MessageButton toUserId={c.id} contextType="listing" contextId={l.id} label="Message the craftsperson" /></div>
+            <ListingCommerce id={l.id} owner={c.id} />
           </Card>
           {mine && (
             <div className="mt-4 flex flex-wrap gap-2">

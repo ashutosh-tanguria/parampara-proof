@@ -1,17 +1,29 @@
 services:
   app:
     build: .
-    image: parampara-proof:latest
+    image: parampara-proof:local
+    env_file:
+      - path: .env
+        required: false
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      LOG_LEVEL: INFO
-      UPLOAD_TTL_HOURS: "24"
-      MAX_UPLOAD_MB: "10"
-      RATE_LIMIT_PER_MIN: "20"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HOME: /opt/hf-cache
+      DATA_DIR: /data/app
+      UPLOAD_DIR: /data/uploads
+      PORT: "8000"
     volumes:
       - uploads:/data/uploads
       - app-data:/data/app
+      - ${PP_HF_CACHE:?Set PP_HF_CACHE to the approved local Hugging Face cache}:/opt/hf-cache:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 4g
+    cpus: 4
+    init: true
     restart: unless-stopped
 
 volumes:

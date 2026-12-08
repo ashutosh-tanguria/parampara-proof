@@ -2,13 +2,15 @@
 import hashlib
 import io
 import json
+import secrets
+import time
 from uuid import uuid4
 from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.auth import SESSION_COOKIE, make_token
+from backend.auth import SESSION_COOKIE
 from backend.main import create_app
 from backend.research import reporting, store
 from tests.conftest import image_bytes, post_image
@@ -33,7 +35,9 @@ def actors(settings):
                 uid = db.execute("INSERT INTO users(username,display_name,role,password_hash) VALUES (?,?,?,?)",
                                  (name + "@example.invalid", "Test " + name, "learner", "unusable")).lastrowid
                 client = TestClient(app)
-                client.cookies.set(SESSION_COOKIE, make_token(settings.session_secret, uid, 1))
+                token = secrets.token_urlsafe(32)
+                db.execute("INSERT INTO sessions VALUES (?,?,?)", (hashlib.sha256(token.encode()).hexdigest(), uid, int(time.time()) + 86400))
+                client.cookies.set(SESSION_COOKIE, token)
                 clients.append(client)
                 if name == "staff":
                     store.register(db, uid)
@@ -60,15 +64,10 @@ def grant(learner, purpose, scope, granted=True):
 
 
 def seed_art(app, learner, *, synthetic=False, rights=True):
-    import time
-
     from backend.research.store import image_bytes as normalize
 
     image = normalize(image_bytes(), app.state.settings)
-    cookie = learner.cookies.get(SESSION_COOKIE)
-    from backend.auth import read_token
-
-    owner = read_token(app.state.settings.session_secret, cookie)
+    owner = ok(learner.get("/api/auth/me"))["user"]["id"]
     source = uuid4().hex
     (app.state.settings.upload_dir / f"{source}.jpg").write_bytes(image)
     app.state.analyses.put(source, {"owner": f"user:{owner}", "report": {

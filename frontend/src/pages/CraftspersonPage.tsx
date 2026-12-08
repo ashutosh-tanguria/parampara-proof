@@ -1,3 +1,4 @@
+import { ArtisanProfile } from '../components/ArtisanProfile'
 import { useParams } from 'react-router-dom'
 import { User } from 'lucide-react'
 import { ListingCard } from '../components/ListingCard'
@@ -33,6 +34,7 @@ export default function CraftspersonPage() {
             <p className="mt-3 rounded-control bg-ochre-50 p-2 text-sm">Profiles are not verified in this demo.</p>
           </div>
           <MessageButton toUserId={c.id} contextType="teacher" label="Message this craftsperson" />
+          <ArtisanProfile id={c.id} />
         </div>
       </Card>
       <h2 className="mb-3 mt-8 text-xl font-semibold">Videos</h2>

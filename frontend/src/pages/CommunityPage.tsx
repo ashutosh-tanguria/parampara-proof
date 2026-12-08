@@ -1,3 +1,4 @@
+import { CommunityActions, CommunityPreferences } from '../components/CommunityActions'
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Heart, Plus } from 'lucide-react'
@@ -21,6 +22,9 @@ export default function CommunityPage() {
   const posts = edited ?? data?.artworks ?? []
   const setPosts = (fn: (ps: CommunityPost[]) => CommunityPost[]) => setEdited((cur) => fn(cur ?? data?.artworks ?? []))
   const [filter, setFilter] = useState('all')
+  const [search, setSearch] = useState('')
+  const [savedOnly, setSavedOnly] = useState(false)
+  const refresh = () => { setEdited(null); reload() }
   const [params, setParams] = useSearchParams()
   const preselected = params.get('analysis') ?? ''
   const [open, setOpen] = useState(Boolean(preselected))
@@ -50,7 +54,9 @@ export default function CommunityPage() {
     }
   }
 
-  const shown = posts.filter((p) => filter === 'all' || p.art_form === filter)
+  const query = search.trim().toLowerCase()
+  const shown = posts.filter((p) => (filter === 'all' || p.art_form === filter) &&
+    (!savedOnly || p.saved_by_me) && (!query || p.title.toLowerCase().includes(query)))
 
   return (
     <div className="container-page py-8">
@@ -71,6 +77,12 @@ export default function CommunityPage() {
         ))}
       </div>
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <label className="flex min-h-11 flex-wrap items-center gap-2">Search posts<input value={search} onChange={(event) => setSearch(event.target.value)}
+          className="min-h-11 rounded-control border border-ochre bg-parchment-50 px-2" maxLength={80} /></label>
+        <Chip active={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>Saved posts</Chip>
+      </div>
+      <CommunityPreferences refresh={refresh} />
       {error ? (
         <ErrorState message={error.message} onRetry={reload} />
       ) : loading ? (
@@ -104,6 +116,7 @@ export default function CommunityPage() {
                         <Heart className={`h-5 w-5 ${isLiked ? 'fill-terracotta text-terracotta' : ''}`} aria-hidden="true" /> {p.likes}
                       </button>
                     </div>
+                    <CommunityActions post={p} refresh={refresh} />
                   </div>
                 </Card>
               </li>

@@ -51,6 +51,7 @@ class Settings:
     log_level: str = "INFO"
     port: int = 8000
     rate_limit_per_min: int = 20
+    auth_rate_limit_per_min: int = 10
     max_concurrent_inference: int = 2
     analyze_timeout_s: float = 60.0
     max_pixels: int = 40_000_000
@@ -64,6 +65,18 @@ class Settings:
     coach_api_key: str = field(default="", repr=False)
     coach_timeout_s: float = 8.0
     coach_max_output_tokens: int = 450
+    coach_allowed_hosts: tuple[str, ...] = ("api.groq.com", "api.openai.com", "openrouter.ai")
+    coach_allow_loopback: bool = False
+    coach_max_retries: int = 1
+    coach_reasoning_effort: str = ""
+    coach_daily_limit: int = 100
+    coach_monthly_tokens: int = 200_000
+    coach_concurrency: int = 2
+    payment_mode: str = "disabled"
+    payment_key_id: str = ""
+    payment_key_secret: str = field(default="", repr=False)
+    payment_webhook_secret: str = field(default="", repr=False)
+    analysis_enhancement: bool = False
     vision_advanced_feedback: bool = False
     vision_model_mode: str = "legacy"
     vision_shadow: bool = False
@@ -106,12 +119,25 @@ def load_settings() -> Settings:
     s.cleanup_interval_s = _float("CLEANUP_INTERVAL_S", s.cleanup_interval_s)
     s.strict_model_check = env("STRICT_MODEL_CHECK", "0") == "1"
     s.production = env("APP_ENV", "development").lower() == "production"
+    s.auth_rate_limit_per_min = max(1 if s.production else 0, _int("AUTH_RATE_LIMIT_PER_MIN", 10))
     s.coach_provider = env("AI_COACH_PROVIDER", "local").strip().lower()
     s.coach_base_url = env("AI_COACH_BASE_URL", "").strip()
     s.coach_model = env("AI_COACH_MODEL", "").strip()
     s.coach_api_key = env("AI_COACH_API_KEY", "").strip()
     s.coach_timeout_s = min(12.0, max(1.0, _float("AI_COACH_TIMEOUT_SECONDS", 8.0)))
     s.coach_max_output_tokens = min(1000, max(100, _int("AI_COACH_MAX_OUTPUT_TOKENS", 450)))
+    s.coach_allowed_hosts = tuple(host.strip().lower() for host in env("AI_COACH_ALLOWED_HOSTS", ",".join(s.coach_allowed_hosts)).split(",") if host.strip())
+    s.coach_allow_loopback = env("AI_COACH_ALLOW_LOOPBACK") == "1"
+    s.coach_max_retries = min(2, max(0, _int("AI_COACH_MAX_RETRIES", 1)))
+    s.coach_reasoning_effort = env("AI_COACH_REASONING_EFFORT", "").strip()
+    s.coach_daily_limit = max(0, _int("AI_DAILY_REQUEST_LIMIT", s.coach_daily_limit))
+    s.coach_monthly_tokens = max(0, _int("AI_MONTHLY_TOKEN_BUDGET", s.coach_monthly_tokens))
+    s.coach_concurrency = min(8, max(1, _int("AI_PROVIDER_CONCURRENCY_LIMIT", s.coach_concurrency)))
+    s.payment_mode = env("PAYMENT_MODE", "disabled").strip()
+    s.payment_key_id = env("RAZORPAY_TEST_KEY_ID", "").strip()
+    s.payment_key_secret = env("RAZORPAY_TEST_KEY_SECRET", "").strip()
+    s.payment_webhook_secret = env("RAZORPAY_TEST_WEBHOOK_SECRET", "").strip()
+    s.analysis_enhancement = env("AI_ANALYSIS_ENHANCEMENT_ENABLED") == "1"
     s.frame_ancestors = env("FRAME_ANCESTORS", s.frame_ancestors)
     s.vision_advanced_feedback = env("VISION_ADVANCED_FEEDBACK_ENABLED", "0") == "1"
     s.vision_model_mode = env("VISION_MODEL_MODE", "legacy").strip().lower()

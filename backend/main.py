@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from . import auth, coach_provider, coach_threads, listings, messaging, videos
+from . import auth, coach_provider, coach_threads, commerce, community_tools, ecosystem, hybrid, listings, messaging, trust, videos
 from . import chat as chat_module
 from .coach_knowledge import SemanticSearch, documents, normalize
 from .coach_workflow import FOLLOWUP, Preferences, answer
@@ -32,10 +32,12 @@ from .model_service import Knowledge, ModelService, friendly_model_error
 from .research import participation, reporting, reviews
 from .research import store as research
 from .stores import BoundedStore, RateLimiter
+from .supplemental_knowledge import supplement
 from .uploads import AnalysisBodyLimit, cleanup_uploads, decode_image, downscale, save_upload
 from .vision import review as vision_review
+from .vision.provider import analyze_with_evidence
 from .vision.registry import VisionRegistry
-from .vision.visual import assess_image, make_report
+from .vision.visual import assess_image, make_report, palette
 
 log = logging.getLogger("parampara")
 request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
@@ -85,6 +87,10 @@ class ProgressRequest(BaseModel):
     viewed: bool = False
 
 
+class PracticeReflection(BaseModel):
+    reflection: str = Field(default="", max_length=1500)
+
+
 class LikeRequest(BaseModel):
     liked: bool = True
 
@@ -116,13 +122,10 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
 
     vision = VisionRegistry(settings)
     analyses = BoundedStore(500)
-    posts = BoundedStore(200)
     limiter = RateLimiter(settings.rate_limit_per_min)
     community_limiter = RateLimiter(settings.rate_limit_per_min)
     inference_jobs: set[asyncio.Task] = set()
     credits: list[dict] = []
-    for p in SAMPLE_POSTS:
-        posts.put(p["id"], {**p, "artist": "Sample member", "image_url": None, "created_at": "Sample", "likes": 0, "comments": 0, "is_sample": True})
 
     async def cleanup_loop(app: FastAPI):
         ttl = settings.upload_ttl_hours * 3600
@@ -132,6 +135,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             purged = analyses.purge_older_than(ttl)
             await run_in_threadpool(coach_threads.purge, app.state.db)
             await run_in_threadpool(research.purge, app.state.db)
+            await run_in_threadpool(commerce.cleanup, app.state.db)
+            await run_in_threadpool(auth.purge_sessions, app.state.db)
             if removed or purged:
                 log.info("cleanup removed %d files and %d analyses", removed, purged)
 
@@ -159,7 +164,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
     async def lifespan(app: FastAPI):
         try:
             app.state.knowledge = Knowledge(settings.model_dir)
-            app.state.research_base_documents = tuple(documents(app.state.knowledge.kb))
+            app.state.research_base_documents = (*documents(app.state.knowledge.kb), *supplement())
             app.state.research_semantic = coach_semantic
             research.refresh_knowledge(app)
             credits.extend(load_credits(settings.model_dir / "image_credits.csv"))
@@ -197,22 +202,26 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
     install_error_handlers(app)
     app.state.settings = settings
     app.state.analyses = analyses
-    app.state.posts = posts
     app.state.db = Database(settings.data_dir / "app.db")
+    posts = community_tools.PostStore(app.state.db, SAMPLE_POSTS)
+    app.state.posts = posts
+    gateway = coach_provider.Gateway(settings, app.state.db)
     with app.state.db.connect() as db:
         db.executescript(coach_threads.SCHEMA)
     research.install(app.state.db)
-    app.state.auth_limiter = RateLimiter(10)
+    app.state.auth_limiter = RateLimiter(max(1, settings.auth_rate_limit_per_min) if settings.production else settings.auth_rate_limit_per_min)
     if settings.session_secret == DEV_SECRET:
         log.warning("SESSION_SECRET is not set: using the built-in development secret. Fine for a local demo, NOT for a public site.")
 
     app.add_middleware(coach_threads.CoachBodyLimit)
     app.add_middleware(AnalysisBodyLimit, max_bytes=settings.max_upload_bytes + 1024 * 1024)
-    app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type"])
+    app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_credentials=False, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type"])
 
     @app.middleware("http")
     async def request_middleware(request: Request, call_next):
         rid = request.headers.get("x-request-id", "")[:64] or uuid.uuid4().hex[:12]
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", rid):
+            rid = uuid.uuid4().hex[:12]
         token = request_id_var.set(rid)
         start = time.perf_counter()
         try:
@@ -221,8 +230,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             limit = (videos.MAX_VIDEO_BYTES if path == "/api/videos/upload" else 4 * listings.MAX_IMAGE_BYTES if path.endswith("/images") else settings.max_upload_bytes) + 1024 * 1024
             coach_request = path == "/api/chat" or path.startswith("/api/coach/threads")
             research_request = path.startswith("/api/research/")
-            if coach_request:
-                limit = 16 * 1024
+            if coach_request or path.startswith(("/api/shop", "/api/studio", "/api/trust", "/api/community")):
+                limit = 64 * 1024 if path.endswith("/webhooks/razorpay") else 16 * 1024
             if research_request and not re.fullmatch(r"/api/research/studies/[^/]+/artwork", path):
                 limit = min(limit, 96 * 1024)
             if request.method in {"POST", "PATCH"} and length and length.isdigit() and int(length) > limit:
@@ -230,7 +239,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             else:
                 response = await call_next(request)
             h = response.headers
-            if coach_request or research_request:
+            if coach_request or research_request or path.startswith(("/api/auth", "/api/shop", "/api/studio", "/api/trust", "/api/conversations", "/api/community", "/api/analysis")):
                 h["Cache-Control"] = "private, no-store"
             h["X-Request-ID"] = rid
             h["X-Content-Type-Options"] = "nosniff"
@@ -245,6 +254,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                 log_path = "/api/coach/threads/{id}"
             if research_request:
                 log_path = "/api/research/{route}"
+            if path.startswith(("/api/studio/", "/api/trust/", "/api/shop/", "/api/community/")):
+                log_path = "/".join(path.split("/")[:3]) + "/{route}"
             log.info("request", extra={"method": request.method, "path": log_path, "status": response.status_code, "ms": round((time.perf_counter() - start) * 1000)})
             return response
         finally:
@@ -287,6 +298,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
         post = {key: value for key, value in record.items() if not key.startswith("_")}
         post["is_mine"] = bool(owner and record.get("_owner") == owner)
         post["liked_by_me"] = bool(owner and owner in record.get("_likers", ()))
+        if (record.get("_owner") or "").startswith("user:"):
+            post["author_id"] = int(record["_owner"].split(":")[1])
         if record.get("_analysis_id") and not analyses.get(record["_analysis_id"], settings.upload_ttl_hours * 3600):
             post["image_url"] = None
         return post
@@ -306,6 +319,14 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             "model_version": svc.model_version if svc else None,
             "error": None if loaded else (app.state.model_error or "The model is still loading."),
         }
+
+    @app.get("/api/ready")
+    def readiness():
+        with app.state.db.connect() as conn:
+            conn.execute("SELECT 1 FROM product_migrations LIMIT 1").fetchone()
+        ready = app.state.model is not None and app.state.model.ready
+        return JSONResponse({"status": "ready" if ready else "degraded", "model_loaded": ready},
+                            status_code=200 if ready else 503, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/art-forms")
     def art_forms():
@@ -477,8 +498,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             def analyze_ready():
                 if not vision.advanced:
                     return svc.analyze_image(im, art, note)
-                embedding = svc.embed(im)
-                legacy = svc.analyze_embedding(embedding, art, svc.artwork_probability(embedding), note)
+                legacy, embedding = analyze_with_evidence(svc, im, art, note)
                 return educational(legacy, embedding)
 
             t0 = time.perf_counter()
@@ -489,9 +509,41 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
         result["id"] = file_id
         result["image_url"] = f"/uploads/{name}"
         result["created_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        if "advanced_analysis" not in result:
+            def local_photo():
+                photo = quality or assess_image(im, size)
+                swatches = [] if photo.limited_visibility else palette(im)[0]
+                return {"quality": {"guidance": photo.guidance}, "palette": [swatch.model_dump() for swatch in swatches]}
+            result["photo_observations"] = await run_in_threadpool(local_photo)
+        result["hybrid_report"] = (await run_in_threadpool(structured_analysis, result, request)).model_dump()
         analyses.put(file_id, {"owner": visitor(request, response), "report": result | {"created_at_epoch": time.time()}})
         response.headers["Cache-Control"] = "private, no-store"
         return result
+
+    def structured_analysis(record: dict, request: Request):
+        user = auth.current_user(request)
+        progress = {}
+        if user:
+            with app.state.db.connect() as db:
+                progress = {row["lesson_id"]: dict(row) for row in db.execute(
+                    "SELECT lesson_id, completed FROM lesson_progress WHERE user_id=?", (user["id"],)
+                )}
+        return hybrid.local_report(record, research.refresh_knowledge(app),
+                                   settings.analysis_enhancement and coach_provider.status(settings) == "available", progress)
+
+    @app.post("/api/analysis/{analysis_id}/explanation")
+    def enhance_analysis(analysis_id: str, consent: hybrid.EnhancementRequest, request: Request, response: Response,
+                         _rl: None = Depends(rate_limit)):
+        auth._check_origin(request)
+        research.require_ai_access(request)
+        record = owned_analysis(analysis_id, request)
+        if not record:
+            raise AppError(404, "analysis_not_found", "This analysis is unavailable.")
+        response.headers["Cache-Control"] = "private, no-store"
+        output = hybrid.enhance(structured_analysis(record, request), gateway)
+        if not owned_analysis(analysis_id, request):
+            raise AppError(404, "analysis_not_found", "This analysis is unavailable.")
+        return output
 
     @app.get("/api/analysis/{analysis_id}")
     def get_analysis(analysis_id: str, request: Request, response: Response):
@@ -502,6 +554,27 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
         response.headers["Cache-Control"] = "private, no-store"
         return {key: value for key, value in record.items() if key != "created_at_epoch"}
 
+    @app.put("/api/studio/practice/{analysis_id}")
+    def save_practice(analysis_id: str, body: PracticeReflection, request: Request, user=Depends(auth.require_user)):
+        research.require_ai_access(request)
+        record = owned_analysis(analysis_id, request)
+        if not record:
+            raise AppError(404, "analysis_not_found", "This analysis is unavailable.")
+        plan = structured_analysis(record, request)
+        with app.state.db.connect() as conn:
+            conn.execute("""INSERT INTO practice_plans(user_id,analysis_id,art_form,reflection,exercises)
+                VALUES (?,?,?,?,?) ON CONFLICT(user_id,analysis_id) DO UPDATE SET reflection=excluded.reflection,
+                exercises=excluded.exercises,updated_at=datetime('now')""",
+                (user["id"], analysis_id, record["target_art_form"], body.reflection,
+                 json.dumps([item.model_dump() for item in plan.practice])))
+        return {"ok": True}
+
+    @app.delete("/api/studio/practice/{analysis_id}", status_code=204)
+    def delete_practice(analysis_id: str, user=Depends(auth.require_user)):
+        with app.state.db.connect() as conn:
+            conn.execute("DELETE FROM practice_plans WHERE user_id=? AND analysis_id=?", (user["id"], analysis_id))
+        return Response(status_code=204)
+
     @app.delete("/api/analysis/{analysis_id}", status_code=204)
     async def delete_analysis(analysis_id: str, request: Request):
         auth._check_origin(request)
@@ -509,6 +582,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             raise AppError(404, "analysis_not_found", "This analysis is unavailable.")
         await run_in_threadpool((settings.upload_dir / f"{analysis_id}.jpg").unlink, missing_ok=True)
         analyses.discard(analysis_id)
+        with app.state.db.connect() as conn:
+            conn.execute("UPDATE workshop_bookings SET shared_analysis=NULL WHERE shared_analysis=?", (analysis_id,))
         await run_in_threadpool(coach_threads.forget_review, app.state.db, analysis_id)
         await run_in_threadpool(research.forget_analysis, app.state.db, analysis_id)
         return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
@@ -522,8 +597,23 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             raise AppError(404, "image_not_found", "This image is unavailable.")
         return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
 
+    @app.get("/media/listings/{name}")
+    def listing_image(name: str):
+        if not re.fullmatch(r"[a-f0-9]{32}\.jpg", name):
+            raise AppError(404, "image_not_found", "This listing image is unavailable.")
+        with app.state.db.connect() as conn:
+            image = conn.execute(f"""SELECT 1 FROM listing_images i JOIN listings l ON l.id=i.listing_id
+                                  WHERE i.file_name=? AND {listings.VISIBLE}""", (name,)).fetchone()
+        file = settings.data_dir / "uploads" / "listings" / name
+        if not image or not file.is_file():
+            raise AppError(404, "image_not_found", "This listing image is unavailable.")
+        return FileResponse(file, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
     @app.get("/media/community/{post_id}.jpg")
     def shared_image(post_id: str):
+        with app.state.db.connect() as conn:
+            if post_id in trust.hidden(conn, "community"):
+                raise AppError(404, "image_not_found", "This shared image is unavailable.")
         post = posts.get(post_id)
         analysis_id = post.get("_analysis_id") if post else None
         if not analysis_id or not analyses.get(analysis_id, settings.upload_ttl_hours * 3600):
@@ -592,8 +682,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                 and result.language == "en" and result.evidence and not re.search(r"\b(my|mine|our)\b", message, re.I)):
             if coach_provider.status(settings) == "available":
                 ids = {item["document_id"] for item in result.evidence}
-                rewritten = coach_provider.rewrite(settings, clean_text(message, chat_module.MAX_MESSAGE_CHARS),
-                                                   result.response, allowed_sources=ids)
+                rewritten = gateway.rewrite(clean_text(message, chat_module.MAX_MESSAGE_CHARS),
+                                            result.response, ids, consent=req.allow_external)
                 if rewritten:
                     result.response, result.provider = rewritten, "external"
                 else:
@@ -617,18 +707,29 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
         return result.model_dump()
 
     # ---- community and portfolio ----------------------------------------------------------------------------
+    app.state.visitor = visitor
+
     @app.get("/api/community")
     def community(request: Request, response: Response):
         response.headers["Cache-Control"] = "private, no-store"
-        owner = visitor(request)
-        return {"artworks": [community_post(p, owner) for p in posts.values()]}
+        owner = posts.origin(visitor(request))
+        user = auth.current_user(request)
+        with app.state.db.connect() as conn:
+            hidden = trust.hidden(conn, "community")
+            preferences = list(conn.execute("SELECT kind,value FROM community_preferences WHERE user_id=?",
+                                            (user["id"],))) if user else []
+        blocked = {"user:" + row["value"] for row in preferences if row["kind"] == "blocked"}
+        muted = {row["value"] for row in preferences if row["kind"] == "muted"}
+        saved = {row["value"] for row in preferences if row["kind"] == "saved"}
+        return {"artworks": [community_post(p, owner) | {"saved_by_me": p["id"] in saved} for p in posts.values()
+                             if p["id"] not in hidden | muted and p.get("_owner") not in blocked]}
 
     @app.post("/api/community/{post_id}/like")
     def like(post_id: str, request: Request, response: Response, body: LikeRequest | None = None):
         auth._check_origin(request)
         if community_limiter.check(request.client.host if request.client else "unknown"):
             raise AppError(429, "rate_limited", "Please wait before changing more likes.")
-        owner = visitor(request, response)
+        owner = posts.origin(visitor(request, response))
         should_like = body is None or body.liked
 
         def change(post):
@@ -641,6 +742,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                 likers.discard(owner)
             return {**post, "_likers": likers, "likes": len(likers)}
 
+        with app.state.db.connect() as conn:
+            community_tools.visible(conn, request, post_id)
         updated = posts.update(post_id, change)
         if not updated:
             raise AppError(404, "post_not_found", "That post no longer exists.")
@@ -666,9 +769,9 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             if record["target_art_form"] != art:
                 raise AppError(400, "analysis_art_mismatch", "Choose the same art form as the attached analysis.")
             image_url = f"/media/community/{post_id}.jpg"
-        owner = visitor(request, response)
+        owner = posts.origin(visitor(request, response))
         post = {"id": post_id, "title": title, "art_form": art, "artist": "Learner",
-                "image_slug": None, "image_url": image_url, "created_at": "Just now", "likes": 0, "comments": 0,
+                "image_slug": None, "image_url": image_url, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "likes": 0, "comments": 0,
                 "is_sample": False, "_owner": owner, "_analysis_id": req.analysis_id}
         posts.put(post_id, post)
         return community_post(post, owner)
@@ -678,6 +781,10 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
         # History is kept in the visitor's browser; the server never lists other people's analyses.
         return {"user": {"name": "Guest", "bio": "Guest profile. Your history and saved items are stored in this browser only."}, "storage": "browser"}
 
+    app.include_router(community_tools.router)
+    app.include_router(ecosystem.router)
+    app.include_router(commerce.router)
+    app.include_router(trust.router)
     app.include_router(auth.router)
     app.include_router(auth.people)
     app.include_router(videos.router)

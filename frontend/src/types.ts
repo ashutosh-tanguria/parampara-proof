@@ -54,6 +54,7 @@ export interface AreaForImprovement {
 }
 
 export interface AnalysisReport {
+  hybrid_report?: HybridReport
   advanced_analysis?: AdvancedAnalysis
   id: string
   image_url: string
@@ -105,6 +106,8 @@ export interface LessonsPayload {
 }
 
 export interface CommunityPost {
+  author_id?: number
+  saved_by_me?: boolean
   id: string
   title: string
   art_form: string
@@ -261,4 +264,30 @@ export interface AdvancedAnalysis {
   evidence: AdvancedEvidence[]
   references: VisualReference[]
   guidance: { exercise: string; self_check: string; lesson_id: string; lesson_title: string; based_on: string[] }
+}
+
+export interface Teaching {
+  id: string
+  title: string
+  text: string
+  sources: { title: string; url: string }[]
+}
+
+export interface HybridReport {
+  evidence: {
+    intended_art_form: string
+    predicted_art_form: string | null
+    class_probabilities: Record<string, number>
+    model_version: string | null
+    confidence_warning: string | null
+    assessment_status: string
+    limitations: string[]
+    reference_ids: string[]
+    capture_guidance: string[]
+    measured_palette: { hex: string; proportion: number }[]
+  }
+  practice: (CoachPractice & { difficulty: string })[]
+  teaching: Teaching[]
+  next_upload: string
+  external_available: boolean
 }

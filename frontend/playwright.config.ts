@@ -19,7 +19,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 10 * 60_000,
-    env: { RATE_LIMIT_PER_MIN: '0', LOG_LEVEL: 'WARNING', STRICT_MODEL_CHECK: '1' },
+    env: { RATE_LIMIT_PER_MIN: '0', AUTH_RATE_LIMIT_PER_MIN: '0', LOG_LEVEL: 'WARNING', STRICT_MODEL_CHECK: '1' },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },

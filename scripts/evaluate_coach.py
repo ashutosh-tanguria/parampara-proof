@@ -12,13 +12,16 @@ from backend.coach_knowledge import KnowledgeIndex, documents, normalize
 from backend.coach_workflow import topic_for
 from backend.config import Settings
 from backend.main import create_app
+from backend.supplemental_knowledge import PRACTICE, supplement
 from tests.coach_eval_cases import RETRIEVAL
 
 
 def main():
     kb = json.loads(Path("backend/knowledge_base.json").read_text())
-    index = KnowledgeIndex(documents(kb))
+    index = KnowledgeIndex((*documents(kb), *supplement()))
     rows = [(art, question, expected) for art, cases in RETRIEVAL.items() for question, expected in cases]
+    rows.extend((document.art_form, PRACTICE[lesson][0], document.document_id)
+                for document in supplement() for lesson in document.lesson_ids)
     stats = {"documents": len(index.docs), "questions": len(rows)}
     durations, ranks = [], []
     wrong_form, coverage, missed = 0, set(), []

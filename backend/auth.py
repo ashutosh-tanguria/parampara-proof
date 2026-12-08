@@ -1,4 +1,4 @@
-"""Accounts: username + password sign-up and login with a signed, HTTP-only session cookie.
+"""Accounts: username + password sign-up and login with a revocable, HTTP-only session cookie.
 
 Passwords are hashed with scrypt (standard library) and are never stored or logged in plain text.
 """
@@ -12,6 +12,7 @@ import secrets
 import time
 
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .content import CATALOGUE
@@ -67,7 +68,7 @@ def make_token(secret: str, user_id: int, days: int, now: float | None = None) -
 
 
 def read_token(secret: str, token: str | None, now: float | None = None) -> int | None:
-    if not token or "." not in token:
+    if not token or not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}", token):
         return None
     payload, _, sig = token.partition(".")
     expected = _b64(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
@@ -94,12 +95,25 @@ def own_user(row) -> dict:
 
 
 def current_user(request: Request):
-    uid = read_token(request.app.state.settings.session_secret, request.cookies.get(SESSION_COOKIE))
-    if uid is None:
+    token = request.cookies.get(SESSION_COOKIE, "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
         return None
     with request.app.state.db.connect() as db:
-        row = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
-        return None if row and row["is_demo"] and request.app.state.settings.production else row
+        row = db.execute("""SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
+                            WHERE s.token_hash=? AND s.expires_at>?
+                            AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)""",
+                         (hashlib.sha256(token.encode()).hexdigest(), int(time.time()))).fetchone()
+    return None if row and row["is_demo"] and request.app.state.settings.production else row
+
+
+def purge_sessions(db):
+    with db.connect() as conn:
+        conn.execute("DELETE FROM sessions WHERE expires_at<=?", (int(time.time()),))
+
+
+def revoke_session(conn, token: str):
+    if re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        conn.execute("DELETE FROM sessions WHERE token_hash=?", (hashlib.sha256(token.encode()).hexdigest(),))
 
 
 def _check_origin(request: Request) -> None:
@@ -176,7 +190,16 @@ def _limit(request: Request) -> None:
 
 def _set_cookie(request: Request, response: Response, user_id: int) -> None:
     s = request.app.state.settings
-    response.set_cookie(SESSION_COOKIE, make_token(s.session_secret, user_id, s.session_days), max_age=s.session_days * 86400,
+    token = secrets.token_urlsafe(32)
+    lifetime = s.session_days * 86400
+    with request.app.state.db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM account_suspensions WHERE user_id=?", (user_id,)).fetchone():
+            raise AppError(401, "invalid_credentials", "That account is currently unavailable.")
+        revoke_session(conn, request.cookies.get(SESSION_COOKIE, ""))
+        conn.execute("INSERT INTO sessions VALUES (?,?,?)",
+                     (hashlib.sha256(token.encode()).hexdigest(), user_id, int(time.time()) + lifetime))
+    response.set_cookie(SESSION_COOKIE, token, max_age=lifetime,
                         httponly=True, samesite="lax", secure=s.cookie_secure, path="/")
 
 
@@ -211,7 +234,7 @@ def login(req: LoginRequest, request: Request, response: Response, _l: None = De
     username = clean(req.username, 190).lower()
     with request.app.state.db.connect() as db:
         row = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-    ok = verify_password(req.password, row["password_hash"] if row else _DUMMY_HASH)
+    ok = len(req.password) <= 128 and verify_password(req.password, row["password_hash"] if row else _DUMMY_HASH)
     if not row or not ok or (row["is_demo"] and request.app.state.settings.production):
         raise AppError(401, "invalid_credentials", "That username or password is not correct.")
     _set_cookie(request, response, row["id"])
@@ -221,6 +244,8 @@ def login(req: LoginRequest, request: Request, response: Response, _l: None = De
 @router.post("/logout")
 def logout(request: Request, response: Response):
     _check_origin(request)
+    with request.app.state.db.connect() as conn:
+        revoke_session(conn, request.cookies.get(SESSION_COOKIE, ""))
     response.delete_cookie(SESSION_COOKIE, path="/")
     return {"ok": True}
 
@@ -230,6 +255,23 @@ def me(request: Request):
     user = current_user(request)
     secret_is_default = request.app.state.settings.session_secret == "dev-only-secret-change-me"
     return {"user": own_user(user) if user else None, "note": PROFILE_NOTE, "dev_secret": secret_is_default}
+
+
+@router.get("/export")
+def export_account(request: Request, user=Depends(require_user)):
+    uid = user["id"]
+    with request.app.state.db.connect() as db:
+        queries = {
+            "lesson_progress": "SELECT lesson_id,saved,completed,practised,viewed_at FROM lesson_progress WHERE user_id=?",
+            "practice_plans": "SELECT analysis_id,art_form,reflection,exercises,updated_at FROM practice_plans WHERE user_id=?",
+            "learning_goal": "SELECT goal,weekly_minutes,next_practice FROM learning_goals WHERE user_id=?",
+            "personal_records": "SELECT id,kind,subject,summary,public,status FROM product_records WHERE owner_id=?",
+            "saved_listings": "SELECT listing_id FROM saved_listings WHERE buyer_id=?",
+        }
+        contents = {key: [dict(row) for row in db.execute(query, (uid,))] for key, query in queries.items()}
+    return JSONResponse({"account": own_user(user), **contents}, headers={
+        "Content-Disposition": 'attachment; filename="parampara-account.json"', "Cache-Control": "private, no-store",
+    })
 
 
 @router.put("/profile")
@@ -247,13 +289,13 @@ def update_profile(req: ProfileRequest, request: Request, user=Depends(require_u
 
 @people.get("/{person_id}")
 def craftsperson(person_id: int, request: Request):
-    from .listings import LISTING_SELECT, listing_json
+    from .listings import LISTING_SELECT, VISIBLE, listing_json
     from .videos import VIDEO_SELECT, video_json
 
     with request.app.state.db.connect() as db:
         row = db.execute("SELECT * FROM users WHERE id = ? AND role = 'craftsperson'", (person_id,)).fetchone()
-        if not row:
+        if not row or db.execute("SELECT 1 FROM hidden_resources WHERE resource_type='artisan' AND resource_id=?", (str(person_id),)).fetchone():
             raise AppError(404, "craftsperson_not_found", "We could not find that craftsperson.")
         videos = [video_json(v) for v in db.execute(f"{VIDEO_SELECT} WHERE v.owner_id = ? ORDER BY v.id DESC", (person_id,))]
-        listings = [listing_json(db, r) for r in db.execute(f"{LISTING_SELECT} WHERE l.owner_id = ? ORDER BY l.id DESC", (person_id,)).fetchall()]
+        listings = [listing_json(db, r) for r in db.execute(f"{LISTING_SELECT} WHERE l.owner_id = ? AND {VISIBLE} ORDER BY l.id DESC", (person_id,)).fetchall()]
     return {"craftsperson": public_user(row), "videos": videos, "listings": listings, "note": PROFILE_NOTE}

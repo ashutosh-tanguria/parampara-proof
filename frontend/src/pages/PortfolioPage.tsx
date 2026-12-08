@@ -1,3 +1,4 @@
+import { PracticeJournal } from '../components/PracticeJournal'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Palette, User } from 'lucide-react'
@@ -15,6 +16,7 @@ export default function PortfolioPage() {
   usePageTitle('My Portfolio')
   const { forms } = useArtForms()
   const [tab, setTab] = useState('analysed')
+  const [tradition, setTradition] = useState('')
   const { user, loading } = useAuth()
   const { progress } = useLearning()
   const { data: lessonData } = useApi<LessonsPayload>('/api/lessons')
@@ -27,9 +29,10 @@ export default function PortfolioPage() {
   const savedSlugs = loading ? [] : readJSON<string[]>(savedArtKey(user?.id), [])
   const saved = savedSlugs.map((s) => forms.find((f) => f.slug === s)).filter((f): f is NonNullable<typeof f> => !!f)
 
-  const analysed = history.length ? (
+  const filteredHistory = history.filter((item) => !tradition || item.art_form === tradition)
+  const analysed = filteredHistory.length ? (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {history.map((h) => (
+      {filteredHistory.map((h) => (
         <li key={h.id}>
           <Link to={`/analysis/${h.id}`} className="block">
             <Card className="overflow-hidden transition-shadow hover:shadow-warm-lg">
@@ -79,6 +82,12 @@ export default function PortfolioPage() {
         {recent && earlier && <LinkButton to="/chat" state={{ art_form: recent.art_form, analysis_id: recent.id, previous_analysis_id: earlier.id }}
           variant="ghost">Compare private practice with the coach</LinkButton>}
       </div>
+      {history.length > 0 && <label className="mb-3 flex min-h-11 items-center gap-3">Filter analyses
+        <select className="min-h-11 rounded-control border border-ochre bg-parchment-50 px-2" value={tradition} onChange={(event) => setTradition(event.target.value)}>
+          <option value="">All traditions</option>
+          {forms.map((form) => <option key={form.slug} value={form.slug}>{form.name}</option>)}
+        </select>
+      </label>}
       <Tabs
         label="Portfolio sections"
         value={tab}
@@ -96,6 +105,7 @@ export default function PortfolioPage() {
           </ul> : <EmptyState title="Your learning starts here" text="Open a lesson to see it in this list." action={<LinkButton to="/learn">Find a lesson</LinkButton>} /> },
         ]}
       />
+      <PracticeJournal />
     </div>
   )
 }

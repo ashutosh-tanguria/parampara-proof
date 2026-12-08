@@ -14,3 +14,8 @@ data
 .hf-cache
 .pytest_cache
 .ruff_cache
+backend/data
+docs/evidence
+*.sqlite
+*.sqlite3
+*.db

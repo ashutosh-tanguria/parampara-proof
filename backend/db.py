@@ -93,6 +93,25 @@ class Database:
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript(SCHEMA)
+        self.migrate()
+
+    def migrate(self):
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("CREATE TABLE IF NOT EXISTS product_migrations (version TEXT PRIMARY KEY)")
+            applied = {row[0] for row in conn.execute("SELECT version FROM product_migrations")}
+            for path in sorted(Path(__file__).with_name("migrations").glob("*.sql")):
+                if path.name in applied:
+                    continue
+                statement = ""
+                for line in path.read_text(encoding="utf-8").splitlines(keepends=True):
+                    statement += line
+                    if sqlite3.complete_statement(statement):
+                        conn.execute(statement)
+                        statement = ""
+                if statement.strip():
+                    raise ValueError(f"Incomplete migration: {path.name}")
+                conn.execute("INSERT INTO product_migrations VALUES (?)", (path.name,))
 
     @contextlib.contextmanager
     def connect(self):
