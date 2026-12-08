@@ -1,0 +1,665 @@
+{
+  "dataset_version": "commons-reconstructed-pilot-v1",
+  "split_version": "grouped-v1",
+  "seed": 42,
+  "partition_seed": 71,
+  "folds": 5,
+  "rows": [
+    {
+      "image_id": "commons-104040999",
+      "sha256": "6a75063bcf351d7d7203693cd4ce21c377a7780634da2ae409a584e0b5123808",
+      "art_form": "madhubani",
+      "file": "commons-104040999.jpg",
+      "group_id": "commons-104040999",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-111481147",
+      "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+      "art_form": "madhubani",
+      "file": "commons-111481147.jpg",
+      "group_id": "commons-111481147",
+      "split": "test"
+    },
+    {
+      "image_id": "commons-137878711",
+      "sha256": "792782cfa7f33a8e1b52730119ddd115dac19b820f29beee99dc1bf88d51fdb8",
+      "art_form": "pattachitra",
+      "file": "commons-137878711.jpg",
+      "group_id": "commons-137878711",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-156711893",
+      "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+      "art_form": "madhubani",
+      "file": "commons-156711893.jpg",
+      "group_id": "commons-156711893",
+      "split": "test"
+    },
+    {
+      "image_id": "commons-159627660",
+      "sha256": "f1df23a7090b4e1b1f0da5db51509f45a90079d46633e29d6a4a2e8cc9296a3e",
+      "art_form": "pattachitra",
+      "file": "commons-159627660.jpg",
+      "group_id": "commons-159627660",
+      "split": "validation"
+    },
+    {
+      "image_id": "commons-16543786",
+      "sha256": "101a9e8d5023eeacd60e78639f41b8ab6a93b26bd64aa4a257e8079ad2600157",
+      "art_form": "madhubani",
+      "file": "commons-16543786.jpg",
+      "group_id": "commons-16543786",
+      "split": "validation"
+    },
+    {
+      "image_id": "commons-194185780",
+      "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+      "art_form": "pattachitra",
+      "file": "commons-194185780.jpg",
+      "group_id": "commons-194185780",
+      "split": "test"
+    },
+    {
+      "image_id": "commons-24682679",
+      "sha256": "b489bff310d41af20ef11e002f03437bea23a6bdec5ea0b54a930c1307a1e025",
+      "art_form": "warli",
+      "file": "commons-24682679.jpg",
+      "group_id": "commons-24682679",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-26650539",
+      "sha256": "48fa09a89bd333760e0980acd7c17a58f461855378e34e2a3b95f277456ebe5f",
+      "art_form": "pattachitra",
+      "file": "commons-26650539.jpg",
+      "group_id": "commons-26650539",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-27292066",
+      "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+      "art_form": "pattachitra",
+      "file": "commons-27292066.jpg",
+      "group_id": "commons-27292066",
+      "split": "test"
+    },
+    {
+      "image_id": "commons-36510621",
+      "sha256": "11e8d94ca78332d55f4eac52a9e2bef899c4b82fce08cd5e92aaf9b6fec1fe74",
+      "art_form": "pattachitra",
+      "file": "commons-36510621.jpg",
+      "group_id": "commons-36510621",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-37533901",
+      "sha256": "9bd075e49ce5059a11a46c1e6a1720ff99f2072cf1737ec9450a3de80f4f3e6f",
+      "art_form": "madhubani",
+      "file": "commons-37533901.jpg",
+      "group_id": "commons-37533901",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-43828192",
+      "sha256": "8c103996265929dacee8c564879be219861662125233b20c9650d9ca38aadb8a",
+      "art_form": "pattachitra",
+      "file": "commons-43828192.jpg",
+      "group_id": "commons-43828192",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-46794539",
+      "sha256": "a880b6bf61373885097cfda3c1e0102c9f0be3b14007d68284b84cb09a6fcf48",
+      "art_form": "pattachitra",
+      "file": "commons-46794539.jpg",
+      "group_id": "commons-46794539",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-51372745",
+      "sha256": "279cb94864bb536431bfabd8625f46741954d257af6dddc73afa240ddcbe5ed7",
+      "art_form": "madhubani",
+      "file": "commons-51372745.jpg",
+      "group_id": "commons-51372745",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-54539405",
+      "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+      "art_form": "pattachitra",
+      "file": "commons-54539405.jpg",
+      "group_id": "commons-54539405",
+      "split": "test"
+    },
+    {
+      "image_id": "commons-56098834",
+      "sha256": "9d1d0faee90eded2c3e01cded31df3e2de8cf4dbda1f4896033c6043dfab9c64",
+      "art_form": "pattachitra",
+      "file": "commons-56098834.jpg",
+      "group_id": "commons-56098834",
+      "split": "train"
+    },
+    {
+      "image_id": "commons-77352076",
+      "sha256": "4eb8bc287e3e8510ebe0745a2b025f611dbb2cc7163d222dc5e5dde67040a4bd",
+      "art_form": "gond",
+      "file": "commons-77352076.jpg",
+      "group_id": "commons-77352076",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-045",
+      "sha256": "16f5d97c6ba405f073c0543007edbd4ed00940d2e8e571950e0e5ba30b51ff22",
+      "art_form": "gond",
+      "file": "gond-045.jpg",
+      "group_id": "gond-045",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-046",
+      "sha256": "dd6ff3fa8bdf6510d9d7756cc5dad8983e91818439511eaceab1fe14cf3923fd",
+      "art_form": "gond",
+      "file": "gond-046.jpg",
+      "group_id": "gond-045",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-047",
+      "sha256": "73c503b85b6c837c9a77ba5ec92216345b376efc3ce4dd43614aaf635dce912c",
+      "art_form": "gond",
+      "file": "gond-047.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-048",
+      "sha256": "6a62ad52957b7ab0fa7840c710441bc4c59810b61ff4c6f108f9d99c6a0f3d09",
+      "art_form": "gond",
+      "file": "gond-048.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-049",
+      "sha256": "13d34733d09ac6c147075e245227f330b039203807e24f7c2244119f8810c8db",
+      "art_form": "gond",
+      "file": "gond-049.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-050",
+      "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+      "art_form": "gond",
+      "file": "gond-050.jpg",
+      "group_id": "gond-050",
+      "split": "test"
+    },
+    {
+      "image_id": "gond-052",
+      "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+      "art_form": "gond",
+      "file": "gond-052.jpg",
+      "group_id": "gond-050",
+      "split": "test"
+    },
+    {
+      "image_id": "gond-055",
+      "sha256": "8fb3890619043135ad9a031abb88b2e1fb8e9211531a1d7839496a249907f6e8",
+      "art_form": "gond",
+      "file": "gond-055.jpg",
+      "group_id": "gond-055",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-056",
+      "sha256": "99d12c5ef6fe92c1e480a92149c60414a765896221fbf1ea482b538eaa247100",
+      "art_form": "gond",
+      "file": "gond-056.jpg",
+      "group_id": "gond-055",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-057",
+      "sha256": "023787605246c9f1bba77aabffef366b30203ad3a009efc1dc68a9b2b5221a2c",
+      "art_form": "gond",
+      "file": "gond-057.jpg",
+      "group_id": "gond-045",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-058",
+      "sha256": "f3fb0914ac9b42f4b98e454ec453dfdaa4f3275d91669db63481e841a63d69c4",
+      "art_form": "gond",
+      "file": "gond-058.jpg",
+      "group_id": "gond-045",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-059",
+      "sha256": "7f191010176fecb64918e25783d6f03fca3552df2e65e859c20dad0ec72bfaad",
+      "art_form": "gond",
+      "file": "gond-059.jpg",
+      "group_id": "gond-045",
+      "split": "train"
+    },
+    {
+      "image_id": "gond-060",
+      "sha256": "57142ade9a50d84f7f8d2dc19926e979b738281ebe512089b8d1cc6eeefe3e6b",
+      "art_form": "gond",
+      "file": "gond-060.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-061",
+      "sha256": "30ce4fc65ffc1ce753789cd2d07ac8fd52baf29b028a1d6cc80e9b8113faf731",
+      "art_form": "gond",
+      "file": "gond-061.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-062",
+      "sha256": "0191d7ca12254ee6f73c162886e2e04597305690707c1e3bf905d0f6933b4c70",
+      "art_form": "gond",
+      "file": "gond-062.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-063",
+      "sha256": "70d25578da7c1d18f8bb3f2c230a4193be397f2429e7e76d34e0fd0cec5f770d",
+      "art_form": "gond",
+      "file": "gond-063.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "gond-064",
+      "sha256": "44aeb863046e18a7b59c7167b12064c7e5e54274676d95bfe931c589662cc0e7",
+      "art_form": "gond",
+      "file": "gond-064.jpg",
+      "group_id": "gond-047",
+      "split": "validation"
+    },
+    {
+      "image_id": "madhubani-007",
+      "sha256": "24db46cc673857ad8a626c81b85794d7103ffe9a1c9188d5efa5ba0ae1f0bc95",
+      "art_form": "madhubani",
+      "file": "madhubani-007.jpg",
+      "group_id": "madhubani-007",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-018",
+      "sha256": "9b38d1bfe07982b5de6f058b9b408feb20e8251dffc87d934ea0cb44661f2fd8",
+      "art_form": "madhubani",
+      "file": "madhubani-018.jpg",
+      "group_id": "madhubani-018",
+      "split": "validation"
+    },
+    {
+      "image_id": "madhubani-020",
+      "sha256": "268606e6b3b070dadd7b6269189c444bc8b9e1b4fd82c687f33e960c279c2e40",
+      "art_form": "madhubani",
+      "file": "madhubani-020.jpg",
+      "group_id": "madhubani-020",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-023",
+      "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+      "art_form": "madhubani",
+      "file": "madhubani-023.jpg",
+      "group_id": "madhubani-023",
+      "split": "test"
+    },
+    {
+      "image_id": "madhubani-026",
+      "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+      "art_form": "madhubani",
+      "file": "madhubani-026.jpg",
+      "group_id": "madhubani-026",
+      "split": "test"
+    },
+    {
+      "image_id": "madhubani-027",
+      "sha256": "f50447ff064ebe23cfd856aa7e339ac7f551684b4ba335ee0b81b1788d61fa8c",
+      "art_form": "madhubani",
+      "file": "madhubani-027.jpg",
+      "group_id": "madhubani-027",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-028",
+      "sha256": "e2881f85996d590c3f2b4fc4baa302538bfbaa4c50e6e28e2c05e041fd033e14",
+      "art_form": "madhubani",
+      "file": "madhubani-028.jpg",
+      "group_id": "madhubani-028",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-029",
+      "sha256": "0213e2940724ca1ab686bd3c0e549f6b2dd882c77c4e4f00dc40f71212d52153",
+      "art_form": "madhubani",
+      "file": "madhubani-029.jpg",
+      "group_id": "madhubani-029",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-030",
+      "sha256": "93f262c7ef0472c1392003cea7c1d03ca98a48c0be70046f7e5fd9b54dedb82d",
+      "art_form": "madhubani",
+      "file": "madhubani-030.jpg",
+      "group_id": "madhubani-030",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-036",
+      "sha256": "27ff61df1f6cea9670888a2d2ea5487158776a410b743ce97ae01a3aaf052452",
+      "art_form": "madhubani",
+      "file": "madhubani-036.jpg",
+      "group_id": "madhubani-036",
+      "split": "validation"
+    },
+    {
+      "image_id": "madhubani-039",
+      "sha256": "eb57e4704bfaa5f2090e59a9139a558ca5ff15872de05d62e73f463ef3780a08",
+      "art_form": "madhubani",
+      "file": "madhubani-039.jpg",
+      "group_id": "madhubani-039",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-045",
+      "sha256": "7c6678f0ddd4bb904636c9f90d03eb9581f1d9a09ead00bc7e41cc75e70b4124",
+      "art_form": "madhubani",
+      "file": "madhubani-045.jpg",
+      "group_id": "madhubani-045",
+      "split": "validation"
+    },
+    {
+      "image_id": "madhubani-048",
+      "sha256": "ca593d62d2685fe1ba7a4dd189f4585dcc03de7d5f31e888be2cc993f0f5a3d5",
+      "art_form": "madhubani",
+      "file": "madhubani-048.jpg",
+      "group_id": "madhubani-028",
+      "split": "train"
+    },
+    {
+      "image_id": "madhubani-050",
+      "sha256": "1b21cb92276d8d046d392c905c8f45d752769376a35cf63d949995812934cb0e",
+      "art_form": "madhubani",
+      "file": "madhubani-050.jpg",
+      "group_id": "madhubani-028",
+      "split": "train"
+    },
+    {
+      "image_id": "pattachitra-002",
+      "sha256": "685cf2d74617b4fc2dd32192b3d0963c7c2a2ea7ff2cbe77ccce5362d7026099",
+      "art_form": "pattachitra",
+      "file": "pattachitra-002.jpg",
+      "group_id": "pattachitra-002",
+      "split": "validation"
+    },
+    {
+      "image_id": "pattachitra-003",
+      "sha256": "01e9005bf951bb57d989b6644d4598f3bbb114904359d2333d13687c7835816e",
+      "art_form": "pattachitra",
+      "file": "pattachitra-003.jpg",
+      "group_id": "pattachitra-002",
+      "split": "validation"
+    },
+    {
+      "image_id": "pattachitra-005",
+      "sha256": "da7a883d48833391e1a2f2f9055178dc74cbe83463329f6f29ce11e2c9f3c4e1",
+      "art_form": "pattachitra",
+      "file": "pattachitra-005.jpg",
+      "group_id": "pattachitra-005",
+      "split": "train"
+    },
+    {
+      "image_id": "pattachitra-006",
+      "sha256": "9f005e20b724044cd91bfd0db377ed509e46164e05fdc57a13ca2e22fea15c64",
+      "art_form": "pattachitra",
+      "file": "pattachitra-006.jpg",
+      "group_id": "pattachitra-005",
+      "split": "train"
+    },
+    {
+      "image_id": "pattachitra-008",
+      "sha256": "6353d46da8cc98e464fc6aafd327c0b7003bd698ec325b81d8bf4078acd6560c",
+      "art_form": "pattachitra",
+      "file": "pattachitra-008.jpg",
+      "group_id": "pattachitra-005",
+      "split": "train"
+    },
+    {
+      "image_id": "pattachitra-022",
+      "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+      "art_form": "pattachitra",
+      "file": "pattachitra-022.jpg",
+      "group_id": "pattachitra-022",
+      "split": "test"
+    },
+    {
+      "image_id": "pattachitra-041",
+      "sha256": "7b90becfc6e1f8bce70057f129323a9cba68184443805eca3ca1c53ce3d4f78f",
+      "art_form": "pattachitra",
+      "file": "pattachitra-041.jpg",
+      "group_id": "pattachitra-002",
+      "split": "validation"
+    },
+    {
+      "image_id": "warli-001",
+      "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+      "art_form": "warli",
+      "file": "warli-001.jpg",
+      "group_id": "warli-001",
+      "split": "test"
+    },
+    {
+      "image_id": "warli-007",
+      "sha256": "bfaf5a943ee742de1504297c3492b1bef9d4ecf00b9ded2b20206b75ada5868d",
+      "art_form": "warli",
+      "file": "warli-007.jpg",
+      "group_id": "warli-007",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-011",
+      "sha256": "5cd3cd78faa165e4d0943f06a39ddd69a253ae957a7e928465fa99d863b7c90b",
+      "art_form": "warli",
+      "file": "warli-011.jpg",
+      "group_id": "warli-011",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-014",
+      "sha256": "d2555984c16d8ecabca6c7da8f8eec6a46afd38e4ec6101741673e8f383eae51",
+      "art_form": "warli",
+      "file": "warli-014.jpg",
+      "group_id": "warli-014",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-015",
+      "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+      "art_form": "warli",
+      "file": "warli-015.jpg",
+      "group_id": "warli-015",
+      "split": "test"
+    },
+    {
+      "image_id": "warli-017",
+      "sha256": "da9e8b2565cd5954e4eef27e2b658caa93d21a11501f0134804657f8aeb8502b",
+      "art_form": "warli",
+      "file": "warli-017.jpg",
+      "group_id": "warli-017",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-019",
+      "sha256": "21084d63e52a3a475cdd7327ed0160fa8e6886598ce50fd37a47183df245ea9e",
+      "art_form": "warli",
+      "file": "warli-019.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-020",
+      "sha256": "4d1eda9c50e9a55932760d7e0d1dd773b95339b69a221019cc8f1a14ef17f9fd",
+      "art_form": "warli",
+      "file": "warli-020.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-021",
+      "sha256": "baf655bbd133e2fb0a78e5786055f57ceea4ac2accb620a74a64d7b36480bf32",
+      "art_form": "warli",
+      "file": "warli-021.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-022",
+      "sha256": "eea9fca89a68bddec78317e70ce9bc3919baa1d86bec0e794eac08bb0b659505",
+      "art_form": "warli",
+      "file": "warli-022.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-023",
+      "sha256": "66d9bb4eb731c72b6464b54a486800efa9a28676919ef9c37933201166bcf6ee",
+      "art_form": "warli",
+      "file": "warli-023.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-024",
+      "sha256": "af4f434c8db2b7f57c5b114de10616e0b20fbe262bc8fb8e2e887b4434504e8c",
+      "art_form": "warli",
+      "file": "warli-024.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-025",
+      "sha256": "31d4bb4b6c8b480d13001b364043139694daf15ae0f49c6c26979d32b2428385",
+      "art_form": "warli",
+      "file": "warli-025.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-026",
+      "sha256": "d8e1d5833f993ff7f1a63e2327d1832d5655313fc5ac1dffc789af071da2cec9",
+      "art_form": "warli",
+      "file": "warli-026.jpg",
+      "group_id": "warli-019",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-030",
+      "sha256": "78e6d871d7b6906eeee43ade72d3b30d5da3bcab961e22cc81e39b16930475e2",
+      "art_form": "warli",
+      "file": "warli-030.jpg",
+      "group_id": "warli-030",
+      "split": "validation"
+    },
+    {
+      "image_id": "warli-031",
+      "sha256": "0dd5f02bd572e528a0f7a4cd3dc5865bb381286f2de315b7f9497279ae84f8a0",
+      "art_form": "warli",
+      "file": "warli-031.jpg",
+      "group_id": "warli-031",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-032",
+      "sha256": "70d3ddcac49f46ff5189c29b6ebd0c016eaaf93be5db0665ca96e4184e657af3",
+      "art_form": "warli",
+      "file": "warli-032.jpg",
+      "group_id": "warli-031",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-036",
+      "sha256": "c908066f96c60c56570799cf15c2c1f95b54d5b846015bfb40c5368220953fea",
+      "art_form": "warli",
+      "file": "warli-036.jpg",
+      "group_id": "warli-036",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-037",
+      "sha256": "c3fcabeabb3e0157fd332ffe630cdd0f8ccf5ae77b57d5d08fa920cf071b2883",
+      "art_form": "warli",
+      "file": "warli-037.jpg",
+      "group_id": "warli-037",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-038",
+      "sha256": "a1cdd02bea23e0ec35936f6ddcac541ccd60d6b047978a38e00907b0d9927c0a",
+      "art_form": "warli",
+      "file": "warli-038.jpg",
+      "group_id": "warli-038",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-040",
+      "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+      "art_form": "warli",
+      "file": "warli-040.jpg",
+      "group_id": "warli-040",
+      "split": "test"
+    },
+    {
+      "image_id": "warli-041",
+      "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+      "art_form": "warli",
+      "file": "warli-041.jpg",
+      "group_id": "warli-040",
+      "split": "test"
+    },
+    {
+      "image_id": "warli-043",
+      "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+      "art_form": "warli",
+      "file": "warli-043.jpg",
+      "group_id": "warli-040",
+      "split": "test"
+    },
+    {
+      "image_id": "warli-046",
+      "sha256": "8620f127f3ec8bf5e7f38e4d55a3a35ca3e21c3aa2a9aa2a71a4559aa5db12e1",
+      "art_form": "warli",
+      "file": "warli-046.jpg",
+      "group_id": "warli-046",
+      "split": "train"
+    },
+    {
+      "image_id": "warli-055",
+      "sha256": "6a768128dab71dfd7cc32f7bca82137e6ea298265b8268722df8df75f83fc5fd",
+      "art_form": "warli",
+      "file": "warli-055.jpg",
+      "group_id": "warli-055",
+      "split": "validation"
+    },
+    {
+      "image_id": "warli-056",
+      "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+      "art_form": "warli",
+      "file": "warli-056.jpg",
+      "group_id": "warli-040",
+      "split": "test"
+    }
+  ]
+}

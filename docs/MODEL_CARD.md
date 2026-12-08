@@ -60,3 +60,7 @@ Calibration (`python scripts/calibrate_guard.py`, 2026-10-27) on the 7 files in 
 4. Re-run `python scripts/calibrate_guard.py` and `pytest`; update this card with the new numbers.
 
 scikit-learn must stay pinned to the version in `model_meta.json`. The API checks the manifest, the class list and the scikit-learn version at startup.
+
+## Phase 1 preservation
+
+Phase 1 kept the trained classifier, class labels, CLIP model, embeddings, guard and feature thresholds, evaluation method and metrics. The six saved-artifact digests matched their pre-edit values. The manifest verifier also checked the two bundled content files. Licensed display references are learning aids. Some are in the original collection credits, and the cleaned split is not available for an independent benchmark. The historical Gond fixture remains an expected failure. See [Phase 1 test evidence](TEST_REPORT.md).

@@ -27,7 +27,7 @@ export default function TeachersPage() {
       <SectionHeader
         as="h1"
         title="Learn from craftspeople"
-        subtitle="Video lessons from craftspeople. Profiles are not verified in this demo, and items marked Demo data are placeholders."
+        subtitle="Browse tutorials and meet their makers. Demo data labels identify fictional profiles and tutorial outlines."
         action={craft ? <LinkButton to="/teachers/new"><Plus className="h-4 w-4" aria-hidden="true" /> Add a video</LinkButton> : undefined}
       />
       <div className="relative mb-4 max-w-2xl">

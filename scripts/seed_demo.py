@@ -54,13 +54,15 @@ LISTINGS = [
     ("demo.warli@example.com", "Village scene, white on red earth", "warli", 3100, "A3 (about 30 x 42 cm)", "Cloth board, red earth base, white paint (demo)", "Demo listing. A village scene with a hut, trees and a row of figures.", ["gallery/warli-village"]),
     ("demo.warli@example.com", "Circle dance with drummer", "warli", 3900, "A2 (about 42 x 60 cm)", "Cloth board, red earth base, white paint (demo)", "Demo listing. Dancers in a ring around a drummer.", ["gallery/warli-dance"]),
     ("demo.warli@example.com", "Dancers panel", "warli", 2600, "A3 (about 30 x 42 cm)", "Paper, red earth base, white paint (demo)", "Demo listing. A row of dancers with a hut and a palm.", ["gallery/warli-brushes", "art-forms/warli"]),
-    ("demo.gond@example.com", "Tree of life with birds and deer", "gond", 6400, "A3 (about 30 x 42 cm)", "Paper, acrylic-style colour (demo)", "Demo listing. A tree with birds and deer, filled with dots and dashes.", ["art-forms/gond"]),
-    ("demo.gond@example.com", "Tree of life, small sheet", "gond", 2900, "A4", "Paper, acrylic-style colour (demo)", "Demo listing. A smaller version of the tree of life.", ["art-forms/gond"]),
+    ("demo.gond@example.com", "Tree of life with birds and deer", "gond", 6400, "A3 (about 30 x 42 cm)", "Paper, acrylic-style colour (demo)", "Demo listing. A tree with birds and deer, filled with dots and dashes.", []),
+    ("demo.gond@example.com", "Tree of life, small sheet", "gond", 2900, "A4", "Paper, acrylic-style colour (demo)", "Demo listing. A smaller version of the tree of life.", []),
 ]
 
 
 def main() -> None:
     s = load_settings()
+    if s.production:
+        raise SystemExit("Demo accounts can only be seeded in a local development environment.")
     db = Database(s.data_dir / "app.db")
     folder = s.data_dir / "uploads" / "listings"
     folder.mkdir(parents=True, exist_ok=True)

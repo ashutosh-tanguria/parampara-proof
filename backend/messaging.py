@@ -88,10 +88,15 @@ def start_conversation(req: StartRequest, request: Request, user=Depends(require
         else:
             ctype = "teacher" if ctype == "teacher" else "none"
         a, b = sorted((user["id"], req.to_user_id))
-        row = db.execute("SELECT * FROM conversations WHERE user_a=? AND user_b=? AND context_type=? AND context_id=?", (a, b, ctype, cid)).fetchone()
-        if not row:
-            cur = db.execute("INSERT INTO conversations (user_a,user_b,context_type,context_id,context_title) VALUES (?,?,?,?,?)", (a, b, ctype, cid, title))
-            row = db.execute("SELECT * FROM conversations WHERE id = ?", (cur.lastrowid,)).fetchone()
+        db.execute(
+            """INSERT INTO conversations (user_a, user_b, context_type, context_id, context_title)
+               VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_a, user_b, context_type, context_id) DO NOTHING""",
+            (a, b, ctype, cid, title),
+        )
+        row = db.execute(
+            "SELECT id FROM conversations WHERE user_a=? AND user_b=? AND context_type=? AND context_id=?",
+            (a, b, ctype, cid),
+        ).fetchone()
     return {"id": row["id"]}
 
 

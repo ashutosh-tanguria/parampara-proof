@@ -9,5 +9,5 @@ pillow>=10.3
 numpy>=1.26,<3
 joblib>=1.4
 scikit-learn==1.6.1   # must match model_meta.json: the model was saved with this version
-transformers>=4.44,<6
-torch>=2.3
+transformers==4.57.6  # Phase 1 verified CLIP runtime, including the saved processor defaults
+torch>=2.6  # Transformers requires this minimum for the downloaded CLIP weight format

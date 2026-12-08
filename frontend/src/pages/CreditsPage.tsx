@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ArtCredit } from '../components/ArtCredit'
 import { Chip, Card, ErrorState, SectionHeader, Skeleton } from '../components/ui/basic'
 import { useApi, usePageTitle } from '../lib/hooks'
 import type { CreditRow } from '../types'
@@ -15,8 +16,15 @@ export default function CreditsPage() {
       <SectionHeader as="h1" title="Credits" subtitle="Where the images, data and software on this prototype come from." />
 
       <Card className="mb-6 p-5">
-        <h2 className="text-xl font-semibold">Illustrations are AI-generated</h2>
-        <p className="mt-2">Illustrations on this prototype are AI-generated and are not photographs of real artworks or artists. They were supplied by the team and are used for layout and reference only. They do not represent any real artist&rsquo;s work.</p>
+        <h2 className="text-xl font-semibold">Published artwork and illustrations</h2>
+        <ul className="mt-3 space-y-2 text-sm">
+          <li>Mithila-inspired lotus study · <ArtCredit slug="studio-hero" /></li>
+          <li>Madhubani artwork photograph · <ArtCredit slug="madhubani-reference" /></li>
+          <li>Warli artwork photograph · <ArtCredit slug="warli-reference" /></li>
+          <li>Gond painting · <ArtCredit slug="gond" /></li>
+          <li>Odisha Pattachitra artwork photograph · <ArtCredit slug="pattachitra" /></li>
+        </ul>
+        <p className="mt-3 text-sm text-muted">Photographs are resized and recompressed for the web. Lesson diagrams are original teaching visuals. Other labelled illustrations supplied by the team are AI-generated.</p>
       </Card>
 
       <Card className="mb-6 p-5">

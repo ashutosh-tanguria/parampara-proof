@@ -36,9 +36,9 @@ describe('ResultsView', () => {
   it('labels the number as style similarity, never as a score out of 100', () => {
     const { container } = wrap(<ResultsView report={makeReport()} />)
     expect(screen.getAllByText(/Style similarity/).length).toBeGreaterThan(0)
-    expect(screen.getByRole('img', { name: 'Style similarity: 72 percent' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Model probabilities for the four supported styles' })).toHaveTextContent(/warli.*your choice.*72%/i)
     expect(container.textContent).not.toMatch(/\/100|overall score|expert-verified|expert guidance/i)
-    expect(screen.getByText(/not a quality score/i)).toBeInTheDocument()
+    expect(screen.getByText(/bars show predictions across four styles/i)).toBeInTheDocument()
   })
 
   it('shows the low-confidence warning only below 50%', () => {
@@ -127,12 +127,12 @@ describe('ResponsiveImage', () => {
   it('falls back to a pattern when the image fails', () => {
     render(<ResponsiveImage slug="warli" />)
     fireEvent.error(screen.getByRole('img'))
-    expect(screen.getByRole('img', { name: /coming soon/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /image unavailable/i })).toBeInTheDocument()
   })
 
-  it('shows the pattern for a null slug (Pattachitra)', () => {
+  it('shows the pattern for a null slug', () => {
     render(<ResponsiveImage slug={null} />)
-    expect(screen.getByRole('img', { name: /coming soon/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /image unavailable/i })).toBeInTheDocument()
   })
 })
 

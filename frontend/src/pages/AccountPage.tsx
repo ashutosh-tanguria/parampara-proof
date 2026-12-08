@@ -63,6 +63,7 @@ function ProfileForm({ me }: { me: Me }) {
           <FieldError id="p-error" text={error} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit">Save</Button>
+            <Link to="/research" className="inline-flex min-h-[44px] items-center rounded-control border border-forest px-5 text-sm font-semibold text-forest">Research &amp; practitioner review</Link>
             {craft && <Link to={`/craftspeople/${me.id}`} className="inline-flex min-h-[44px] items-center rounded-control border border-terracotta-dark/50 px-5 text-sm font-semibold text-terracotta-dark">View my public page</Link>}
           </div>
         </form>

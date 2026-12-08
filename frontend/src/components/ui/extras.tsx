@@ -22,6 +22,7 @@ export function RequireLogin({ children, what }: { children: ReactNode; what: st
     return (
       <div className="container-page py-12">
         <EmptyState
+          as="h1"
           title="Please log in"
           text={`You need an account to ${what}. Browsing is open to everyone.`}
           action={<LinkButton to={`/login?next=${encodeURIComponent(loc.pathname)}`}>Log in or sign up</LinkButton>}

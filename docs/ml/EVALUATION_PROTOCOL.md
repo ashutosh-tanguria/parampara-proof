@@ -1,0 +1,15 @@
+# Evaluation protocol
+
+## Pilot freeze
+
+The split manifest `pilot-grouped-v1.json` assigns 82 provisional finished single-artwork captures to 48 train, 18 validation and 16 test images, in that order. Seed 42 generates up to 32 class-balanced five-fold grouped candidates. Seed 71 produced the lowest class-count imbalance among class-complete partitions. Fold 0 is test, fold 1 is validation and folds 2–4 are training. Candidate split ranking uses only labels and group sizes. The images represent 31, 9 and 12 groups per partition. Known creators, artwork IDs, capture series, same-byte images and candidate near-pairs group transitively before partitioning. The checker compares each assignment to the source fields, covers every eligible image and rejects cross-partition identity reuse.
+
+The test and validation groups contain some singleton classes by collection group. Both test Gond images belong to one photographer group and eight validation Gond files are one similar series. Image-level uncertainty intervals would overstate independence, so report exact support and observed error changes. An artist/source-platform holdout could not be established given incomplete creator information and one Commons acquisition platform.
+
+Fixed heads or small grid candidates run on frozen normalized CLIP and DINOv2 embeddings. Parameter selection uses validation macro F1 with a stable order for ties. Each head uses training data only. The temperature fits use validation only. Prompt strings are fixed in configuration from the style/lesson descriptions. The pilot benchmark results are exploratory after looking across candidates. Use a new independent frozen test for a promotion decision. Input image groups and any synthetic derivatives share their underlying set.
+
+## Independent release evaluation
+
+Pre-register selection score and meaningful per-class improvement with practitioners. Keep separate consented beginner, supported finished, unsupported artwork, non-artwork and assessability sets. Require independently sourced creators and acquisition contexts. Confirm candidates by artwork-level similarity and duplicate adjudication before freezing. Train data alone produces scalers, PCA, feature reference statistics and prototypes. Use grouped train CV for model selection if feasible and reserve separate validation data for calibration and abstention. Record accuracy, balanced accuracy, macro/weighted F1, class precision/recall/F1, confusion, error gallery, coverage/risk, worst-class accuracy with support, uncertainty grouped by independent collection unit, CPU latency, memory and weights. Repeat analyses by lesson, artist/collection, representation and capture quality where reporting size permits.
+
+The frozen production head has possible training overlap with the earlier Commons index. Its results are labelled separately even when scored on the same displayed rows. A tiny teacher-curated or synthetic test can verify mechanics independently, without being used for claims about field accuracy.

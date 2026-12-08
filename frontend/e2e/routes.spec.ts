@@ -9,6 +9,13 @@ const ROUTES: Array<[string, string]> = [
   ['art-form-warli', '/art-forms/warli'],
   ['art-form-pattachitra', '/art-forms/pattachitra'],
   ['learn', '/learn'],
+  ['lesson', '/learn/l-3'],
+  ['teachers', '/teachers'],
+  ['marketplace', '/marketplace'],
+  ['login', '/login'],
+  ['signup', '/signup'],
+  ['account', '/account'],
+  ['messages', '/messages'],
   ['analyse', '/analyse'],
   ['chat', '/chat'],
   ['community', '/community'],
@@ -17,9 +24,9 @@ const ROUTES: Array<[string, string]> = [
   ['about', '/about'],
   ['not-found', '/this-page-does-not-exist'],
 ]
-const WIDTHS = [360, 390, 768, 1024, 1280, 1536, 1920]
-const SHOT_WIDTHS = new Set([360, 390, 768, 1280, 1920])
-const OUT = path.resolve(import.meta.dirname, '..', '..', 'docs', 'screenshots')
+const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1536, 1920]
+const SHOT_WIDTHS = new Set([390, 1440])
+const OUT = path.resolve(import.meta.dirname, '..', '..', 'docs', 'screenshots', 'phase-1', 'routes')
 
 test.describe('every route at every breakpoint', () => {
   // The viewport is set per test, so run this block once (desktop project) instead of twice.
@@ -48,15 +55,13 @@ test.describe('every route at every breakpoint', () => {
   }
 })
 
-test('splash shows once on a phone and not on desktop', async ({ page, browser }) => {
+test('the mobile homepage opens directly and keeps learning and analysis in reach', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile')
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Get Started' })).toBeVisible()
-  await page.getByRole('button', { name: 'Get Started' }).click()
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Preserving')
-  await page.reload()
-  await expect(page.getByRole('button', { name: 'Get Started' })).toHaveCount(0)
-  void browser
+  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Carry it forward')
+  const nav = page.getByRole('navigation', { name: 'Primary' })
+  await expect(nav.getByRole('link', { name: 'Learn' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Analyse' })).toBeVisible()
 })
 
 test('deep link on refresh and friendly 404s', async ({ page }) => {

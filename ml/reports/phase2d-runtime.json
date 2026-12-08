@@ -1,0 +1,32 @@
+{
+  "cpu_threads": 2,
+  "load_and_warmup_ms": 10854.46,
+  "precision": "integration timing; one stock illustration",
+  "legacy": {
+    "warm_ms": [
+      221.97,
+      239.85,
+      182.64
+    ],
+    "median_ms": 221.97,
+    "two_concurrent_request_ms": [
+      220.17,
+      197.41
+    ],
+    "concurrent_wall_ms": 237.5
+  },
+  "advanced": {
+    "warm_ms": [
+      283.95,
+      225.6,
+      295.21
+    ],
+    "median_ms": 283.95,
+    "two_concurrent_request_ms": [
+      435.88,
+      428.55
+    ],
+    "concurrent_wall_ms": 437.77
+  },
+  "peak_process_rss_mib": 877.1
+}

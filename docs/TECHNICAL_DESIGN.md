@@ -8,13 +8,13 @@ Parampara Proof is a single web application: a React front end and a FastAPI bac
 flowchart LR
     subgraph Browser
         UI[React 19 SPA<br/>react-router, Tailwind]
-        LS[(localStorage<br/>history, saved, chats)]
+        LS[(localStorage<br/>history, saved, guest lesson state)]
     end
     subgraph Server["FastAPI process (uvicorn)"]
         MW[Middleware<br/>request id, security headers,<br/>size limit, CORS]
         API[Routes<br/>/api/*]
         ST[Static: frontend/dist<br/>+ SPA fallback]
-        UP[/uploads/ read-only/]
+        UP[/uploads/ owner-checked/]
         MS[ModelService<br/>CLIP + classifier + guard]
         KB[Knowledge<br/>knowledge_base.json<br/>clip_features.json]
         MEM[(Bounded in-memory stores<br/>analyses, community posts)]
@@ -149,12 +149,12 @@ All routes are lazy-loaded. Shared UI: Button, Chip, Card, Badge, Tabs, Stepper,
 - **Guard before estimate.** Without it, a selfie or screenshot still gets a confident-looking style probability, because the classifier must pick one of four classes.
 - **No database.** Analyses and community posts live in bounded in-memory stores and are lost on restart; uploads expire after 24 h. This keeps the prototype simple and private. A real deployment would need persistence and accounts.
 - **Guest data stays in the browser** (`localStorage`), so the server never lists other people's analyses.
-- **Content is served by the same process** as the API, so one container and one port serve everything; Vite's dev server proxies `/api` and `/uploads`.
+- **Content is served by the same process** as the API, so one container and one port serve everything; Vite's dev server proxies `/api`, `/uploads` and `/media`.
 - **Degraded mode.** If the model fails to load, the API still starts and serves content; `/api/analyze` returns 503 and the UI shows "analysis temporarily unavailable". Set `STRICT_MODEL_CHECK=1` (the Docker image does) to refuse to start instead.
 
 ## 8. Security and privacy design
 - Uploads are validated by content (Pillow), not by name or `Content-Type`; size, dimension and pixel caps protect against decompression bombs.
-- Stored images are re-encoded (EXIF/GPS dropped) under random ids; user file names never reach the disk; `/uploads` is read-only static serving.
+- Stored images are re-encoded (EXIF/GPS dropped) under random ids; user file names never reach the disk; `/uploads/{id}.jpg` checks ownership. Community media uses a distinct route resolved through an explicitly shared post.
 - Auto-deletion after `UPLOAD_TTL_HOURS` (default 24) by a background task; the UI says so.
 - CORS allows only `ALLOWED_ORIGINS`, credentials are off; per-IP rate limiting on `/api/analyze` and `/api/chat`; request size limit; security headers incl. CSP.
 - Error responses are generic JSON; stack traces are logged server-side with a request id.
@@ -173,4 +173,13 @@ All routes are lazy-loaded. Shared UI: Button, Chip, Card, Badge, Tabs, Stepper,
 - Details and the latest run: `docs/TEST_REPORT.md`.
 
 ## 11. Limitations
-Small model and dataset; weak on Madhubani; out-of-distribution on illustrations; guard threshold calibrated on seven images; content not reviewed by artists; no accounts, persistence or moderation; English only; no real lesson videos; no Pattachitra image.
+Small model and dataset, weak Madhubani results, an illustration-domain gap and guard calibration on seven examples. Written lessons await practitioner review. The app has account storage and limited Hindi interface coverage. Community remains an in-memory demo with no moderation queue. See [known limitations](KNOWN_LIMITATIONS.md).
+
+
+## Phase 1 learning and ownership
+
+- Signed-in lesson state is stored in `lesson_progress` in the existing SQLite database. Partial upserts preserve unrelated flags. Guests keep lesson state in their browsers. Individual lesson modules share the app's existing fetch, route-splitting and UI components.
+- The API checks the signed-in user or an opaque, HttpOnly guest cookie before returning review metadata or re-encoded media. Shared images are resolved through the post ID. Protected replies bypass HTTP caching.
+- Inference timeouts include slot wait. The concurrency slot remains held until the actual worker finishes, even if the requesting browser cancels or the server times out. Guidance-only forms bypass CLIP and reuse the written report contract.
+- The default coach uses keyword and BM25 retrieval over curated lesson and cultural text. SQLite persists owner-scoped conversations. Lesson, progress and authorised review context are resolved server-side. The optional provider receives the opted-in general question and bounded public grounding material. See the [Phase 3 report](PHASE_3_PROGRESS.md).
+- Compose binds the demo to loopback and stores SQLite/artisan media in its own volume. Production mode requires a long session secret and secure cookies, and demo credentials can only be used in development.

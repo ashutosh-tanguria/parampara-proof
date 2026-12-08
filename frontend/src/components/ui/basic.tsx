@@ -90,11 +90,11 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn('skeleton rounded-card', className)} />
 }
 
-export function EmptyState({ title, text, action, icon }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode }) {
+export function EmptyState({ title, text, action, icon, as: Heading = 'h3' }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode; as?: 'h1' | 'h2' | 'h3' }) {
   return (
     <div className="flex flex-col items-center rounded-card border border-dashed border-parchment-400 bg-parchment-50 px-6 py-12 text-center">
       {icon && <div className="mb-3 text-terracotta-dark">{icon}</div>}
-      <h3 className="text-xl font-semibold">{title}</h3>
+      <Heading className="text-xl font-semibold">{title}</Heading>
       {text && <p className="mt-2 max-w-md text-muted">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>

@@ -3,7 +3,7 @@ services:
     build: .
     image: parampara-proof:latest
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       LOG_LEVEL: INFO
       UPLOAD_TTL_HOURS: "24"
@@ -11,7 +11,9 @@ services:
       RATE_LIMIT_PER_MIN: "20"
     volumes:
       - uploads:/data/uploads
+      - app-data:/data/app
     restart: unless-stopped
 
 volumes:
   uploads:
+  app-data:

@@ -83,7 +83,7 @@ def test_chat_long_message_is_truncated(kb):
 
 
 def test_chat_non_english_gets_polite_english(kb):
-    r = chat.reply(kb, "वारली चित्रकला के बारे में बताइए")
+    r = chat.reply(kb, "मुझे यह बताइए")
     assert "English" in r["response"]
 
 

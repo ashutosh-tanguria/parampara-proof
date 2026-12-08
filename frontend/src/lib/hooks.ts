@@ -11,6 +11,7 @@ export interface ApiState<T> {
 }
 
 interface Settled<T> {
+  path: string
   key: string
   data: T | null
   error: ApiError | null
@@ -26,10 +27,10 @@ export function useApi<T>(path: string | null): ApiState<T> {
     if (path === null) return
     const ctrl = new AbortController()
     apiFetch<T>(path, { signal: ctrl.signal })
-      .then((data) => setSettled({ key, data, error: null }))
+      .then((data) => setSettled({ path, key, data, error: null }))
       .catch((e) => {
         if (ctrl.signal.aborted) return
-        setSettled({ key, data: null, error: e instanceof ApiError ? e : new ApiError(0, 'unknown', 'Something went wrong.') })
+        setSettled({ path, key, data: null, error: e instanceof ApiError ? e : new ApiError(0, 'unknown', 'Something went wrong.') })
       })
     return () => ctrl.abort()
   }, [path, key])
@@ -37,7 +38,7 @@ export function useApi<T>(path: string | null): ApiState<T> {
   const reload = useCallback(() => setTick((t) => t + 1), [])
   const current = settled?.key === key ? settled : null
   return {
-    data: current?.data ?? settled?.data ?? null,
+    data: current?.data ?? (settled?.path === path ? settled.data : null),
     error: current?.error ?? null,
     loading: path !== null && current === null,
     reload,
@@ -52,11 +53,12 @@ export function usePageTitle(title: string) {
 
 /** A list persisted in localStorage (guest data; never leaves this browser). */
 export function useStoredList<T>(key: string, max = 50): [T[], (item: T) => void, (pred: (x: T) => boolean) => void, boolean] {
-  const [items, setItems] = useState<T[]>(() => readJSON<T[]>(key, []))
+  const [state, setState] = useState(() => ({ key, items: readJSON<T[]>(key, []) }))
+  const items = state.key === key ? state.items : readJSON<T[]>(key, [])
   const [persisted, setPersisted] = useState(true)
 
   const commit = (next: T[]) => {
-    setItems(next)
+    setState({ key, items: next })
     setPersisted(writeJSON(key, next))
   }
   const add = (item: T) => commit([item, ...items].slice(0, max))
@@ -64,8 +66,17 @@ export function useStoredList<T>(key: string, max = 50): [T[], (item: T) => void
   return [items, add, remove, persisted]
 }
 
-export function saveHistoryEntry(entry: HistoryEntry) {
-  const list = readJSON<HistoryEntry[]>(KEYS.history, [])
+export function savedArtKey(userId?: number) {
+  return userId == null ? KEYS.saved : `${KEYS.saved}:${userId}`
+}
+
+export function analysisHistoryKey(userId?: number) {
+  return userId == null ? KEYS.history : `${KEYS.history}:${userId}`
+}
+
+export function saveHistoryEntry(entry: HistoryEntry, userId?: number) {
+  const key = analysisHistoryKey(userId)
+  const list = readJSON<HistoryEntry[]>(key, [])
   const next = [entry, ...list.filter((e) => e.id !== entry.id)].slice(0, 30)
-  writeJSON(KEYS.history, next)
+  writeJSON(key, next)
 }

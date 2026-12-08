@@ -40,5 +40,7 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception):
         # Details go to the server log only; clients get a generic message.
-        log.exception("unhandled error on %s %s", request.method, request.url.path)
+        path = request.url.path
+        log.exception("unhandled error on %s %s", request.method,
+                      "/api/research/{route}" if path.startswith("/api/research/") else path)
         return error_response(500, "internal_error", "Something went wrong on the server. Please try again.")

@@ -1,5 +1,7 @@
 # Parampara Proof
 
+Start with the [Phase 1 review walkthrough and local setup](docs/REVIEW_DEMO_GUIDE.md). See [test results](docs/TEST_REPORT.md) and [known limitations](docs/KNOWN_LIMITATIONS.md). See the [Phase 2B–2D handoff](docs/ml/PHASE_2BCD_HANDOFF.md) for the optional educational review, frozen datasets and Colab workflow.
+
 A free, open-source learning aid for traditional Indian art. Explore six art forms, then upload a painting to see **which of four styles it most resembles**, with practice tips. It is a competition prototype by students of IIT Kharagpur.
 
 > **Honest by design.** The checker gives a *style-similarity estimate* from a small model. It is **not** a quality score, a grade, a certificate of authenticity or an expert judgement. See [Model summary](#model-summary-honest) and `docs/MODEL_CARD.md`.
@@ -8,22 +10,18 @@ A free, open-source learning aid for traditional Indian art. Explore six art for
 
 | Home | Upload and analyse | Results |
 |---|---|---|
-| ![Home](docs/screenshots/home-1280.png) | ![Analyse](docs/screenshots/analyse-1280.png) | ![Art form](docs/screenshots/art-form-warli-1280.png) |
+| ![Home](docs/screenshots/phase-1/home-desktop.png) | ![Analyse](docs/screenshots/phase-1/artwork-upload-desktop.png) | ![Warli results](docs/screenshots/phase-1/analysis-results-desktop.png) |
 
-| Explore (phone) | Art form (phone) | Learn (phone) |
-|---|---|---|
-| ![Explore](docs/screenshots/art-forms-390.png) | ![Detail](docs/screenshots/art-form-warli-390.png) | ![Learn](docs/screenshots/learn-390.png) |
-
-(Screenshots are produced by the Playwright suite into `docs/screenshots/`.)
+[Mobile homepage](docs/screenshots/phase-1/home-mobile.png) and [supporting screenshots](docs/screenshots/phase-1/). Screenshots outside the Phase 1 folders show the historical prototype.
 
 ## Features
 - **Explore** six art forms (Madhubani, Warli, Gond, Pattachitra, Kalamkari, pottery) with overview, history, techniques, common mistakes, gallery and a practice exercise.
 - **Analyse** a painting: drag and drop or pick a file, choose the art form, see real upload progress (with cancel and retry), and get probabilities for the four supported styles, feature signals, strengths, areas to improve and a next exercise.
 - **Honest results:** "Style similarity" (not a score), a low-confidence warning below 50%, "Unable to assess" for unreliable checks, a not-a-painting guard, and a note when the closest style differs from the one you chose.
-- **Share and print:** Web Share (or copy link) and a print-friendly report (`Download report`).
-- **Coach chat** answering from the team's curated notes (rule-based, no AI model), with optional voice input where the browser supports it.
-- **Community and portfolio** with sample posts clearly tagged "Sample"; your history and saved items stay in your browser.
-- Responsive from 360 px phones to 1920 px screens, keyboard accessible, reduced-motion aware.
+- **Share and print:** explicitly share an artwork and title to the community, or print the private report.
+- **Art Coach** with lesson and authorised review context, browser speech support, and optional per-question external AI. The default runs locally.
+- **Community and portfolio** with labelled sample posts, owner-scoped reviews, saved lessons and practice progress. Signed-in lesson progress follows the account.
+- Responsive from 320 px phones to 1920 px screens, keyboard accessible, reduced-motion aware.
 - Kalamkari and pottery are guidance only: no automated analysis, no probabilities.
 
 ## Model summary (honest)
@@ -35,6 +33,10 @@ A free, open-source learning aid for traditional Indian art. Explore six art for
 - **Known limits:** trained on photographs, so it can misjudge illustrations. In our own check it recognised the Warli sample illustration but not the Gond one (`sample_data/README.md`). Beginner drawings, photos, screenshots and mixed styles can fall anywhere.
 - **Content:** descriptions and tips are curated by the team and **have not been reviewed by traditional artists**.
 - Illustrations on the site are **AI-generated** and are not photographs of real artworks or artists.
+
+## Phase 1 learning studio
+
+Six written learning paths include 15 illustrated lessons, a drawing workspace and progress tracking. Approved model styles can move from lesson to practice upload and comparison. Kalamkari and pottery have written self-review which works without the model. The app offers a partial Hindi interface and English lesson content. See [optional coach setup](docs/AI_COACH_SETUP.md) and [image credits](docs/ASSET_CREDITS.md).
 
 ## Architecture
 ```mermaid
@@ -48,11 +50,15 @@ flowchart LR
 ```
 More diagrams (request sequence, model pipeline, training, deployment, route map): `docs/TECHNICAL_DESIGN.md`.
 
+The [Phase 3 Art Coach](docs/PHASE_3_PROGRESS.md) supports private conversations, six traditions, evidence-grounded feedback and personalized practice plans. See [coach setup](docs/AI_COACH_SETUP.md).
+
 ## Setup
 
 **Prerequisites:** Git; Python 3.12 (3.10 to 3.12 should work; tested on 3.12); Node.js 20 or newer (tested on 22 and 24); about 3 GB free disk (PyTorch and the CLIP weights); 2 GB RAM minimum. Internet is needed **once**, to download the CLIP weights (about 600 MB).
 
 ### 1. Backend (all platforms)
+
+Phase 1 was verified with Python 3.12 and Node 22.22.1. The current frontend test tools require Node 22.12 or newer in the Node 22 release line.
 ```bash
 git clone <this repository> && cd <folder>
 
@@ -79,7 +85,7 @@ python scripts/download_model.py
 ### 2. Frontend
 ```bash
 cd frontend
-npm install
+npm ci
 ```
 
 ### 3. Run
@@ -92,7 +98,7 @@ uvicorn backend.main:app --port 8000        # from the repository root
 **Development mode (hot reload):** two terminals.
 ```bash
 uvicorn backend.main:app --reload --port 8000     # repository root
-cd frontend && npm run dev                        # http://localhost:5173, proxies /api and /uploads to 8000
+cd frontend && npm run dev                        # http://localhost:5173, proxies /api, /uploads and /media to 8000
 ```
 The server loads the model at startup (a few seconds after the weights are cached). Check `http://localhost:8000/api/health`: `"model_loaded": true`.
 
@@ -114,7 +120,7 @@ These pages are a **demo** of where the platform could go. Everything seeded is 
 .\.venv\Scripts\python.exe scripts\seed_demo.py     # once: creates 3 demo craftspeople, 1 demo learner, 6 placeholder videos, 8 listings
 ```
 Data lives in a local SQLite file under `backend/data/` (git-ignored). Demo logins (password `Demo-Pass-2026`, local demo only): `demo.madhubani@example.com`, `demo.warli@example.com`, `demo.gond@example.com` (Craftsperson) and `demo.learner@example.com` (Learner).
-- **Login:** username (email-style) + password; passwords are hashed with scrypt; the session is a signed HTTP-only cookie. Set `SESSION_SECRET` for anything public (a warning is logged while the built-in development secret is in use).
+- **Login:** username (email-style) + password; passwords are hashed with scrypt; the session is a signed HTTP-only cookie. Set `APP_ENV=production`, `COOKIE_SECURE=1` and a unique 32-character or longer `SESSION_SECRET` for a deployment. Production disables login to seeded accounts.
 - **Videos:** craftspeople add a YouTube link or upload MP4/WebM (max 50 MB, checked by content). YouTube loads only after you press play.
 - **Messages:** one-to-one text, polled every few seconds, shown as plain text only.
 - **Marketplace:** indicative prices in INR, up to 4 images per listing (JPG/PNG/WebP, 5 MB each). No "verified" or "authentic" labels anywhere.
@@ -153,7 +159,7 @@ Copy `.env.example` to `.env` (optional). Real environment variables win over `.
 
 ## Deployment notes
 - **Hugging Face Space (Docker) or Render:** use the `Dockerfile`; expose port 8000 (`PORT`). Allow **at least 2 GB RAM**. If you do not bake the weights into the image, the first start downloads about 600 MB and takes longer; the Docker build in this repository does bake them in. For a Space set `FRAME_ANCESTORS=https://huggingface.co`.
-- Uploads and results are in memory/on local disk only and are lost on restart on hosts with ephemeral storage. That is intended for a privacy-friendly prototype.
+- Analysis results and community state are held in memory. Private uploads expire by default after 24 hours and the authenticated lesson state is persisted in SQLite. Configure a durable `DATA_DIR` for account data.
 - Behind a proxy the per-IP rate limit sees the proxy's address; put rate limiting at the proxy for real deployments.
 
 ## API
@@ -175,9 +181,8 @@ docs/             TECHNICAL_DESIGN, MODEL_CARD, API, TEST_REPORT, UI_SPEC, IMAGE
 ## Limitations
 - Small model and dataset; Madhubani is weak; results on illustrations, sketches or photos can be wrong.
 - The not-a-painting guard was calibrated on only seven images.
-- No Pattachitra image yet (a pattern placeholder is shown); see `docs/ASSET_GAPS.md`.
-- No lesson videos, no accounts, no moderation; community posts are samples and in-memory.
-- English only (a Hindi option is not offered because the backend does not translate).
+- Written studio lessons have no recorded videos. Community posts and likes are in memory and lack a moderation queue.
+- The Hindi interface covers selected navigation and controls. Lessons and coach answers are in English.
 - Content is not yet reviewed by traditional artists.
 
 ## Roadmap
@@ -188,3 +193,7 @@ Ashutosh Tanguria, Prithika Banerjee, Shreesh Tripathi, IIT Kharagpur.
 
 ## Licence and credits
 Code: MIT (`LICENSE`). Third-party software: `THIRD_PARTY_NOTICES.md`. Images and data keep their own licences: `docs/ASSET_CREDITS.md`, `backend/image_credits.csv` and the app's Credits page. Illustrations are AI-generated.
+
+### Phase 4 research workspace
+
+Sign in and open **Account → Research & practitioner review** to access optional consent, practitioner reviews and adult educational pilots. Coordinator access requires the server-side staff command and an existing account. Start with the [Phase 4 handoff](docs/PHASE_4_REPORT.md) and [coordinator setup](docs/RESEARCH_DATA_GOVERNANCE.md).

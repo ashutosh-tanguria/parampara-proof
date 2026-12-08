@@ -5,7 +5,7 @@ import { ResponsiveImage } from './ResponsiveImage'
 import { Badge } from './ui/basic'
 
 export function StyleBadge({ automated }: { automated: boolean }) {
-  return automated ? <Badge tone="forest">Style analysis</Badge> : <Badge tone="ochre">Knowledge archive</Badge>
+  return automated ? <Badge tone="forest">Style analysis</Badge> : <Badge tone="ochre">Guidance only</Badge>
 }
 
 export function ArtFormCard({ form }: { form: ArtFormSummary }) {
@@ -18,8 +18,7 @@ export function ArtFormCard({ form }: { form: ArtFormSummary }) {
         slug={form.image_slug}
         ratio="4 / 3"
         sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
-        fallbackLabel="Reference image coming soon"
-        imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+        imgClassName={`transition-transform duration-500 group-hover:scale-[1.03] ${['gond', 'pattachitra'].includes(form.slug) ? '!object-contain' : ''}`}
       />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">

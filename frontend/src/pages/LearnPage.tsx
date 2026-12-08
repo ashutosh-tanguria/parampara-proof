@@ -1,110 +1,61 @@
-import { useState } from 'react'
-import { Clock } from 'lucide-react'
+import { ArrowRight, BookOpen, Check } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ResponsiveImage } from '../components/ResponsiveImage'
-import { Badge, Card, ErrorState, SectionHeader, Skeleton } from '../components/ui/basic'
-import { Tabs } from '../components/ui/Tabs'
+import { Badge, ErrorState, LinkButton, Skeleton } from '../components/ui/basic'
+import { useArtForms } from '../lib/artForms'
 import { useApi, usePageTitle } from '../lib/hooks'
-import type { LessonsPayload } from '../types'
+import { useLanguage } from '../lib/language'
+import { useLearning } from '../lib/learning'
+import type { Lesson, LessonsPayload } from '../types'
+
+function LessonRow({ lesson, complete }: { lesson: Lesson; complete: boolean }) {
+  return <li>
+    <Link className="group grid min-h-[78px] grid-cols-[1fr_auto] items-center gap-3 border-t border-parchment-300 px-1 py-3 hover:text-terracotta-dark" to={`/learn/${lesson.id}`}>
+      <div><p className="text-xs font-semibold text-muted">{lesson.stage} · {lesson.minutes} min</p><h3 className="mt-1 text-xl font-semibold">{lesson.title}</h3><p className="mt-1 text-sm text-muted">{lesson.summary}</p></div>
+      {complete ? <Check aria-label="Complete" className="text-forest" size={20} /> : <ArrowRight aria-hidden="true" className="text-terracotta-text" size={18} />}
+    </Link>
+  </li>
+}
 
 export default function LearnPage() {
-  usePageTitle('Learn and Improve')
+  const { t, language } = useLanguage()
+  usePageTitle(t('Learning paths'))
   const { data, error, loading, reload } = useApi<LessonsPayload>('/api/lessons')
-  const [tab, setTab] = useState('lessons')
-
-  const body = () => {
-    if (error) return <ErrorState message={error.message} onRetry={reload} />
-    if (loading || !data) return <Skeleton className="h-72" />
-    const tabs = [
-      {
-        id: 'lessons',
-        label: 'Video Lessons',
-        content: (
-          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-            <div className="relative overflow-hidden rounded-card shadow-warm">
-              <ResponsiveImage slug="painting-together" ratio="16 / 9" sizes="(min-width: 1024px) 700px, 92vw" imgClassName="brightness-[.55]" />
-              <div className="absolute inset-0 flex flex-col justify-end p-5 text-white">
-                <Badge tone="ochre" className="mb-2 w-fit">Coming soon</Badge>
-                <h3 className="text-2xl font-semibold">Video lessons are in development</h3>
-                <p className="mt-1 max-w-md text-sm text-white/90">The outlines on this page show what each lesson will cover. There are no videos yet.</p>
-              </div>
-            </div>
-            <ul className="space-y-3">
-              {data.lessons.map((l) => (
-                <li key={l.id}>
-                  <Card className="p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold">{l.title}</h3>
-                      <Badge tone="neutral"><Clock className="h-3 w-3" aria-hidden="true" /> Coming soon</Badge>
-                    </div>
-                    <p className="mt-1 text-sm text-muted">Lesson outline &middot; <span className="capitalize">{l.art_form}</span></p>
-                    <p className="mt-1 text-sm">{l.summary}</p>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ),
-      },
-      {
-        id: 'mistakes',
-        label: 'Common Mistakes',
-        content: (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {data.common_mistakes.map((m) => (
-              <li key={m.art_form + m.mistake}>
-                <Card className="h-full p-5">
-                  <Badge tone="terracotta">{m.art_form}</Badge>
-                  <p className="mt-2 font-semibold">{m.mistake}</p>
-                  <p className="mt-1 text-muted">Fix: {m.fix}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        ),
-      },
-      {
-        id: 'exercises',
-        label: 'Practice Exercises',
-        content: (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {data.practice_exercises.map((e) => (
-              <li key={e.id}>
-                <Card className="h-full p-5">
-                  <div className="flex flex-wrap gap-2">
-                    <Badge tone="terracotta">{e.art_form}</Badge>
-                  </div>
-                  <p className="mt-2 font-semibold">{e.title}</p>
-                  <p className="mt-1 text-muted">{e.steps}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        ),
-      },
-      {
-        id: 'tips',
-        label: 'Tips',
-        content: (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {data.tips.map((t) => (
-              <li key={t.art_form + t.tip}>
-                <Card className="h-full p-5">
-                  <Badge tone="forest">{t.art_form}</Badge>
-                  <p className="mt-2">{t.tip}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        ),
-      },
-    ]
-    return <Tabs items={tabs} value={tab} onChange={setTab} label="Learning sections" />
-  }
+  const { forms } = useArtForms()
+  const { progress } = useLearning()
+  const [params] = useSearchParams()
+  const filtered = forms.filter((f) => !params.get('art_form') || f.slug === params.get('art_form'))
+  const recent = data?.lessons.filter((lesson) => progress[lesson.id]?.viewed_at)
+    .sort((a, b) => (progress[b.id].viewed_at ?? '').localeCompare(progress[a.id].viewed_at ?? ''))[0]
 
   return (
-    <div className="container-page py-8">
-      <SectionHeader as="h1" title="Learn & Improve" subtitle="Practice material to help you with each style. Notes are curated by the team and not yet reviewed by practising artists." />
-      {body()}
+    <div className="container-page py-10 sm:py-14">
+      <div className="max-w-3xl border-b border-ochre pb-6">
+        <p className="eyebrow"><BookOpen size={15} aria-hidden="true" /> The practice studio</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-forest sm:text-6xl" lang={language}>{t('Learning paths')}</h1>
+        <p className="mt-3 max-w-xl text-muted">Make your way from a first mark to a finished study. Every path includes written instructions, diagrams and a practice task. Lessons are in English.</p>
+      </div>
+      {recent && <LinkButton className="mt-5" to={`/learn/${recent.id}`} variant="outline">Resume {recent.title} <ArrowRight size={16} aria-hidden="true" /></LinkButton>}
+      <nav aria-label="Filter lessons by art form" className="my-6 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+        <Link className="editorial-link" to="/learn" aria-current={!params.has('art_form') ? 'page' : undefined}>All art forms</Link>
+        {forms.map((f) => <Link key={f.slug} className="editorial-link capitalize" aria-current={params.get('art_form') === f.slug ? 'page' : undefined} to={`/learn?art_form=${f.slug}`}>{f.slug}</Link>)}
+      </nav>
+      {error && <ErrorState message={error.message} onRetry={reload} />}
+      {loading && <Skeleton className="h-64" />}
+      {!loading && data && filtered.map((form) => {
+        const lessons = data.lessons.filter((lesson) => lesson.art_form === form.slug)
+        const completed = lessons.filter((lesson) => progress[lesson.id]?.completed).length
+        return <section className="mb-9 grid gap-5 border-b border-parchment-400 pb-8 md:grid-cols-[1fr_1.6fr]" key={form.slug}>
+          <div className="self-start">
+            <ResponsiveImage slug={form.image_slug} ratio="3 / 2" sizes="(min-width:768px) 37vw, 92vw" imgClassName={['gond', 'pattachitra'].includes(form.slug) ? '!object-contain' : undefined} />
+            <h2 className="mt-3 text-2xl font-semibold text-forest">{form.name}</h2>
+            <p className="my-2 text-sm text-muted">{form.subtitle}</p>
+            <Badge tone="forest">{completed} of {lessons.length} complete</Badge>
+          </div>
+          <ol>{lessons.map((lesson) => <LessonRow key={lesson.id} lesson={lesson} complete={!!progress[lesson.id]?.completed} />)}</ol>
+        </section>
+      })}
+      {!loading && forms.length > 0 && !filtered.length && <p>There is no learning path for this selection. <Link className="underline" to="/learn">See all paths</Link>.</p>}
     </div>
   )
 }

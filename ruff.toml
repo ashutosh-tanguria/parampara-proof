@@ -1,5 +1,6 @@
 line-length = 160
 target-version = "py312"
+extend-exclude = ["ml/ParamparaProof.ipynb"] # Archived training notebook is covered by the Phase 1 model freeze.
 
 [lint]
 select = ["E", "F", "W", "I"]

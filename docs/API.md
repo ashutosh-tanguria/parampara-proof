@@ -34,13 +34,19 @@ Every response has an `X-Request-ID` header (send your own to correlate logs).
 `status` is `"degraded"` with `model_loaded: false` and an `error` text if the model could not load. The API still serves content.
 
 ### `GET /api/art-forms`
-`{"art_forms": [{"slug","name","subtitle","category","image_slug","automated_supported","origin","quote","overview"}]}`. Six entries. `image_slug` is a key into the frontend image manifest, or `null` (Pattachitra: no image yet).
+`{"art_forms": [{"slug","name","subtitle","category","image_slug","automated_supported","origin","quote","overview"}]}`. Six entries. `image_slug` is a key into the frontend image manifest, or `null` when unavailable. Phase 1 includes a licensed Pattachitra reference.
 
 ### `GET /api/art-forms/{slug}`
 Slug is case-insensitive. Adds `key_characteristics[]` (`id,title,description,tip`), `materials_and_techniques[]`, `common_mistakes[]`, `next_exercise`, `gallery[]` (`{title,image_slug}`; may be empty). Unknown slug: 404 `art_form_not_found`.
 
-### `GET /api/lessons`
-`{"lessons":[{"id","title","art_form","summary","status":"coming_soon"}], "common_mistakes":[...], "practice_exercises":[...], "tips":[...]}`. There are no videos, durations or instructors.
+### `GET /api/lessons` and `GET /api/lessons/{id}`
+Fifteen lesson records across the six forms. Each record includes `id`, `title`, `art_form`, `summary`, `status: "available"`, `stage`, `minutes` (reading and practice estimate), `materials[]`, `steps[]`, `technique_note`, `practice`, `sources[]` and `automated_supported`. The catalogue also retains `common_mistakes`, `practice_exercises` and `tips`. Detail returns one item or `404 lesson_not_found`.
+
+### `GET /api/learning-progress`
+Requires a signed-in account. Returns a map of lesson IDs to `{saved, completed, practised, viewed_at}`. Guest progress stays in browser storage.
+
+### `POST /api/learning-progress/{id}`
+Requires a signed-in account and accepted origin. Patch fields in `{saved?, completed?, practised?, viewed?}`; omitted fields are preserved. `viewed: true` records the current UTC timestamp. Unknown lessons return 404.
 
 ### `POST /api/analyze` (multipart/form-data)
 Fields: `image` (file, required), `art_form` (slug, required), `user_note` (optional, 500 chars max), `language` (ignored; always English).
@@ -72,23 +78,49 @@ Example response (`overall_score` is always `null`):
 - Kalamkari and pottery: `automated_supported: false`, `probabilities: {}`, `predicted_art_form: null`, every check has status `manual_review`. No probabilities are ever invented.
 - `confidence_note` starts with "Low confidence" when no class reaches 50%.
 
+When `VISION_ADVANCED_FEEDBACK_ENABLED=1`, responses can include `advanced_analysis` (schema `1.0`) with photo visibility, palette, typed evidence, credited references, review state and an exercise. A degraded style model in opt-in mode can still yield photo and lesson guidance. The base response continues to work for older clients.
+
+### `GET /api/models/status`
+Reports active legacy readiness and optional reference retrieval status. An authorised development request can also see review-head metadata. Review execution uses allowlisted fixtures and a bearer token. See the [operator guide](ml/PHASE_2BCD_HANDOFF.md#controlled-review-and-promotion).
+
 ### `GET /api/analysis/{id}`
-The same object as above. Unknown, malformed or expired id: 404 `analysis_not_found`. Records are bounded (500) and deleted after `UPLOAD_TTL_HOURS`.
+The same object as above, available to its owner through the signed-in session or an opaque HttpOnly guest cookie. Unauthorised, unknown, malformed or expired IDs return 404. Records are bounded (500) and expire after `UPLOAD_TTL_HOURS`. Results are volatile across restarts.
+
+### `DELETE /api/analysis/{id}`
+The owner may delete a review and its stored image. Returns 204 on success or 404 for an unavailable review. A previously shared attachment becomes unavailable.
 
 ### `GET /uploads/{id}.jpg`
-The stored, re-encoded image. Deleted after the TTL.
+The stored, re-encoded image, served only to the owner with `Cache-Control: private, no-store`. Deleted after the TTL. The audio and image policies permit same-origin microphone and camera controls.
 
-### `POST /api/chat` (JSON)
-Request `{"message": "...", "art_form": "warli"|null}` (`art_form` is an optional hint from earlier in the conversation). Message is truncated to 500 characters. Response `{"response","art_form","art_name","suggestions":[],"references":["image_slug"]}`. Answers come only from `knowledge_base.json`. Empty, non-English and unknown-art-form messages get a short, polite reply (HTTP 200).
+### `GET /api/coach/status`
+Returns `{external}` with `local`, `available` or `unavailable`. No secrets or provider settings are returned.
+
+### `POST /api/chat`
+
+Send `{message, thread_id?, request_id?, account_id?, guest_done?, allow_external?}`. A saved thread requires a unique 32-character lowercase hexadecimal request ID. Retrying with the same ID and message returns the stored response. A concurrent edit can yield `409 thread_changed`. A guest can provide up to 30 completed or practised lesson IDs from browser progress. Signed-in progress comes from SQLite. Use `account_id: 0` to assert a guest session.
+
+For compatibility, stateless calls accept `art_form`, `lesson_id`, `analysis_id` and `previous_analysis_id`. For a saved thread the server uses the stored context. The coach uses up to 500 characters of a question and rejects bodies over 16 KiB or message strings over 2,000 characters. Private reviews must belong to the session. Unavailable stateless review context returns a notice and public guidance.
+
+Responses include `response`, `art_form`, `intent`, `language`, `provider`, `evidence[]`, `observations_used[]`, `uncertainty[]`, `practice_exercises[]`, `recommended_lessons[]`, `sources[]` and `suggestions[]`. Legacy `art_name`, `references[]` and `lesson` remain available. Observations identify the reported field and its limitations. Evidence ranks are search positions.
+
+### `/api/coach/threads`
+
+- `GET` returns recent conversation IDs and titles for the current visitor. For guests it also establishes the browser's private visitor cookie.
+- `POST` creates a conversation with a client-generated hex `id` and optional `account_id`, `art_form`, `lesson_id`, `analysis_id` and `previous_analysis_id`. Unavailable or foreign reports produce `404`.
+- `GET /{id}` resumes with the recent turns, lesson, preferences and an authorized review preview when available.
+- `PATCH /{id}` accepts `title`, `art_form`, `detach_review`, `preferences` or `account_id`. Preferences contain `language` (`auto`, `en`, `hi`), `level` (`beginner`, `familiar`, `intermediate`, `exploring`), `goal` (180 characters) and `minutes` (5–180 or null).
+- `DELETE /{id}` removes the conversation and its turns. Other owners receive the same `404` as for a missing conversation.
+
+Coach replies and thread routes are private and non-cacheable. Thread writes share the coach rate limit. The server keeps up to 30 conversations per visitor and 24 recent turns per conversation.
 
 ### `GET /api/community`
-`{"artworks":[{"id","title","art_form","artist","image_slug","image_url","created_at","likes","comments","is_sample"}]}`, newest first. Seed posts have `is_sample: true`. Bounded to 200 posts in memory; restarting the server clears user posts.
+Returns the newest posts with `is_sample`, `is_mine` and `liked_by_me`. The latter two fields are evaluated for the requester. Counts and posts are bounded in memory and reset on server restart.
 
-### `POST /api/community/{id}/like` (JSON, optional)
-Body `{"liked": true|false}` (default true) adds or removes one like. Returns `{"id","likes"}`. Likes are not tied to accounts, so counts are not abuse-proof.
+### `POST /api/community/{id}/like`
+`{liked: true|false}` sets the visitor's like. Missing body means true. Returns `{id, likes, liked_by_me}`. Repeated identical changes for one visitor are idempotent.
 
-### `POST /api/artworks` (JSON, 201)
-`{"title" (3-80 chars), "art_form", "analysis_id" (optional)}`. Attaches the image of one of your own recent analyses if given. The artist is always "Guest".
+### `POST /api/artworks` and `GET /media/community/{post_id}.jpg`
+Posting requires a title of 3–80 characters and an art form. Optional `analysis_id` must refer to a still-available review the visitor owns and match its form. An attached image is served through the public community media route until expiry. The private analysis object, private media path and learner note are omitted from posts.
 
 ### `GET /api/portfolio`
 `{"user":{"name":"Guest","bio":"..."},"storage":"browser"}`. A guest's history and saved items live in the browser (`localStorage`); the server never lists other people's analyses.
@@ -101,3 +133,5 @@ Rate limit: `RATE_LIMIT_PER_MIN` requests per minute per IP on `/api/analyze` an
 
 ## Changes from the first version
 `image` URLs became `image_slug` keys; `reference_artwork` became `reference_image_slug`; `reference_gallery` became `gallery`; `/api/portfolio` no longer returns analyses; `/api/credits` and `like` bodies are new; the seeded sample analysis and "Ananya S." were removed. New response fields: `looks_like_artwork`, `confidence_note`, `warnings`.
+
+Phase 1 art-form details add `region`, `cultural_context` and institutional `sources[]`. Guidance-only uploads return written feedback even when CLIP is unavailable.

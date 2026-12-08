@@ -29,13 +29,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, timeoutM
   const ctrl = new AbortController()
   const outer = init.signal
   const onAbort = () => ctrl.abort()
-  outer?.addEventListener('abort', onAbort)
+  if (outer?.aborted) onAbort()
+  else outer?.addEventListener('abort', onAbort)
   const timer = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), timeoutMs)
   try {
     const res = await fetch(path, { ...init, signal: ctrl.signal })
     const text = await res.text()
     if (!res.ok) throw toApiError(res.status, text)
-    return JSON.parse(text) as T
+    return res.status === 204 ? undefined as T : JSON.parse(text) as T
   } catch (e) {
     if (e instanceof ApiError) throw e
     if (outer?.aborted) throw e
@@ -84,8 +85,10 @@ export function analyzeImage(file: File, artForm: string, note: string, opts: An
     xhr.onerror = () => reject(new ApiError(0, 'network', 'The server is not running or could not be reached. Start the backend (see the README), then try again.'))
     xhr.ontimeout = () => reject(new ApiError(0, 'timeout', 'The analysis took too long. Please try again.'))
     xhr.onabort = () => reject(new DOMException('aborted', 'AbortError'))
-    opts.signal?.addEventListener('abort', () => xhr.abort())
-    if (opts.signal?.aborted) return xhr.abort()
+    const abort = () => xhr.abort()
+    xhr.onloadend = () => opts.signal?.removeEventListener('abort', abort)
+    if (opts.signal?.aborted) return reject(new DOMException('aborted', 'AbortError'))
+    opts.signal?.addEventListener('abort', abort, { once: true })
     xhr.send(form)
   })
 }

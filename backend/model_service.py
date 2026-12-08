@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .content import AUTOMATED, hero_image
+from .content import AUTOMATED, guidance_report, hero_image
 
 log = logging.getLogger("parampara.model")
 
@@ -157,6 +157,16 @@ class ModelService:
         v = self._to_tensor(out, torch)[0].numpy().astype(np.float32)
         return v / (np.linalg.norm(v) + 1e-9)
 
+    def embedding_identity(self) -> dict:
+        """Expose the identity needed to share an embedding with research modules."""
+        if not self.ready:
+            return {}
+        model, processor, _ = self._clip
+        # The research cache uses the original slow PIL pipeline.
+        if processor.image_processor.__class__.__name__ != "CLIPImageProcessor":
+            return {}
+        return {"model": self.clip_name, "revision": model.config._commit_hash, "dimensions": model.config.projection_dim}
+
     def artwork_probability(self, emb: np.ndarray) -> float:
         """Zero-shot probability that the image is a painting or drawing rather than a photo, screenshot or document."""
         logits = 100.0 * (self._guard_text @ emb)
@@ -182,19 +192,7 @@ class ModelService:
         return self.analyze_embedding(emb, target, self.artwork_probability(emb), user_note)
 
     def guidance_only(self, target: str, user_note: str | None = None) -> dict:
-        info = self.knowledge.kb.get(target, {})
-        name = info.get("name", target.capitalize())
-        checks = [
-            {"id": c.get("id", ""), "title": c.get("title", ""), "status": "manual_review", "description": c.get("description", ""), "tip": c.get("tip", "")}
-            for c in info.get("key_characteristics", [])
-        ]
-        return self._shape(
-            target=target, name=name, supported=False, probs={}, predicted=None, match=0.0, looks_like_artwork=True,
-            assessment=f"{name} has no trained classifier yet, so no automated analysis was run and no probabilities are shown. Use the characteristics below to review your own work.",
-            comment="Automated style analysis covers Madhubani, Warli, Gond and Pattachitra only.",
-            confidence_note="Not applicable: no model was run for this art form.",
-            checks=checks, strengths=[], improvements=[], warnings=[], user_note=user_note, info=info,
-        )
+        return guidance_report(self.knowledge.kb, target, user_note, self.model_version)
 
     def analyze_embedding(self, emb: np.ndarray, target: str, art_prob: float, user_note: str | None = None) -> dict:
         info = self.knowledge.kb.get(target, {})

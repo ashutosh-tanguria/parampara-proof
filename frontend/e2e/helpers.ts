@@ -33,7 +33,7 @@ export async function scrollThrough(page: Page) {
     const step = Math.max(300, window.innerHeight - 100)
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo(0, y)
-      await new Promise((r) => setTimeout(r, 120))
+      await new Promise((resolve) => window.setTimeout(resolve, 50))
     }
     window.scrollTo(0, 0)
   })
@@ -62,6 +62,6 @@ export async function analyseSample(page: Page, sample: string, artFormName: str
   await expect(page.getByAltText('Preview of your uploaded artwork')).toBeVisible()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await page.getByRole('button', { name: new RegExp(artFormName, 'i') }).first().click()
-  await page.getByRole('button', { name: 'Analyse artwork' }).click()
+  await page.getByRole('button', { name: /^(Analyse artwork|Get written guidance)$/ }).click()
   await page.waitForURL(/\/analysis\/[0-9a-f]{32}/)
 }

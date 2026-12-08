@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "Region": {
+      "additionalProperties": false,
+      "properties": {
+        "x_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X Min",
+          "type": "number"
+        },
+        "y_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y Min",
+          "type": "number"
+        },
+        "x_max": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X Max",
+          "type": "number"
+        },
+        "y_max": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x_min",
+        "y_min",
+        "x_max",
+        "y_max"
+      ],
+      "title": "Region",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "art_form": {
+      "enum": [
+        "gond",
+        "madhubani",
+        "pattachitra",
+        "warli"
+      ],
+      "title": "Art Form",
+      "type": "string"
+    },
+    "feature_id": {
+      "title": "Feature Id",
+      "type": "string"
+    },
+    "status": {
+      "default": "not_reviewed",
+      "enum": [
+        "present",
+        "absent",
+        "weak",
+        "not_applicable",
+        "not_visible",
+        "uncertain",
+        "requires_expert_review",
+        "not_reviewed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "applicability": {
+      "default": "uncertain",
+      "enum": [
+        "applicable",
+        "optional",
+        "not_applicable",
+        "uncertain"
+      ],
+      "title": "Applicability",
+      "type": "string"
+    },
+    "regions": {
+      "items": {
+        "$ref": "#/$defs/Region"
+      },
+      "title": "Regions",
+      "type": "array"
+    },
+    "comment": {
+      "default": "",
+      "title": "Comment",
+      "type": "string"
+    }
+  },
+  "required": [
+    "art_form",
+    "feature_id"
+  ],
+  "title": "FeatureObservation",
+  "type": "object"
+}

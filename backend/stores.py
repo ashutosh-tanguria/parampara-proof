@@ -20,9 +20,11 @@ class BoundedStore:
             while len(self._data) > self._max:
                 self._data.popitem(last=False)
 
-    def get(self, key: str) -> Any | None:
+    def get(self, key: str, max_age: float | None = None) -> Any | None:
         with self._lock:
             item = self._data.get(key)
+            if item and max_age is not None and time.time() - item[0] > max_age:
+                return None
             return item[1] if item else None
 
     def update(self, key: str, fn: Callable[[Any], Any]) -> Any | None:
@@ -33,6 +35,10 @@ class BoundedStore:
             item = (item[0], fn(item[1]))
             self._data[key] = item
             return item[1]
+
+    def discard(self, key: str) -> None:
+        with self._lock:
+            self._data.pop(key, None)
 
     def values(self) -> list[Any]:
         with self._lock:

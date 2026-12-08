@@ -4,6 +4,8 @@ import { X } from 'lucide-react'
 /** Modal dialog with focus trap, Escape to close, and focus restore. */
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose }, [onClose])
 
   useEffect(() => {
     if (!open) return
@@ -12,7 +14,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
       Array.from(panel.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? [])
     focusables()[0]?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close.current()
       if (e.key === 'Tab') {
         const els = focusables()
         if (!els.length) return
@@ -28,13 +30,14 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
       }
     }
     document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      document.body.style.overflow = overflow
       previous?.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (

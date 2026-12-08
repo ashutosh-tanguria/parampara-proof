@@ -1,25 +1,28 @@
+import { PilotIntervention } from './components/PilotIntervention'
 import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/layout/Navbar'
 import { MobileBottomNav } from './components/layout/MobileBottomNav'
 import { Footer } from './components/layout/Footer'
-import { Splash } from './components/layout/Splash'
 import { ToastProvider } from './components/ui/Toast'
 import { Skeleton } from './components/ui/basic'
 import { ArtFormsProvider } from './lib/artForms'
+import { LanguageProvider } from './lib/language'
 import { AuthProvider } from './lib/auth'
 
-const HomePage = lazy(() => import('./pages/HomePage'))
+import HomePage from './pages/HomePage'
 const ArtFormsPage = lazy(() => import('./pages/ArtFormsPage'))
 const ArtFormDetailPage = lazy(() => import('./pages/ArtFormDetailPage'))
 const AnalysePage = lazy(() => import('./pages/AnalysePage'))
 const ResultsPage = lazy(() => import('./pages/ResultsPage'))
+const LessonPage = lazy(() => import('./pages/LessonPage'))
 const LearnPage = lazy(() => import('./pages/LearnPage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const CommunityPage = lazy(() => import('./pages/CommunityPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
 const CreditsPage = lazy(() => import('./pages/CreditsPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const ResearchPage = lazy(() => import('./pages/ResearchPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const TeachersPage = lazy(() => import('./pages/TeachersPage'))
@@ -51,26 +54,26 @@ function PageFallback() {
 
 export function App() {
   return (
-    <ToastProvider>
+    <LanguageProvider><ToastProvider>
       <AuthProvider>
       <ArtFormsProvider>
         <a href="#main" className="skip-link">
           Skip to main content
         </a>
-        <Splash />
         <ScrollToTop />
         <div className="flex min-h-screen flex-col">
           <Navbar />
-          <main id="main" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/art-forms" element={<ArtFormsPage />} />
                 <Route path="/art-forms/:slug" element={<ArtFormDetailPage />} />
-                <Route path="/analyse" element={<AnalysePage />} />
-                <Route path="/analysis/:id" element={<ResultsPage />} />
+                <Route path="/analyse" element={<PilotIntervention><AnalysePage /></PilotIntervention>} />
+                <Route path="/analysis/:id" element={<PilotIntervention><ResultsPage /></PilotIntervention>} />
                 <Route path="/learn" element={<LearnPage />} />
-                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/learn/:id" element={<LessonPage />} />
+                <Route path="/chat" element={<PilotIntervention><ChatPage /></PilotIntervention>} />
                 <Route path="/community" element={<CommunityPage />} />
                 <Route path="/portfolio" element={<PortfolioPage />} />
                 <Route path="/credits" element={<CreditsPage />} />
@@ -78,6 +81,8 @@ export function App() {
                 <Route path="/login" element={<AuthPage />} />
                 <Route path="/signup" element={<AuthPage initial="signup" />} />
                 <Route path="/account" element={<AccountPage />} />
+                <Route path="/research" element={<ResearchPage />} />
+                <Route path="/research/reviews/:id" element={<ResearchPage />} />
                 <Route path="/teachers" element={<TeachersPage />} />
                 <Route path="/teachers/new" element={<VideoFormPage />} />
                 <Route path="/teachers/:id" element={<VideoDetailPage />} />
@@ -98,6 +103,6 @@ export function App() {
         <MobileBottomNav />
       </ArtFormsProvider>
       </AuthProvider>
-    </ToastProvider>
+    </ToastProvider></LanguageProvider>
   )
 }

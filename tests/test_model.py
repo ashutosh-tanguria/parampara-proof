@@ -168,7 +168,7 @@ def test_duplicate_upload_creates_two_records(client):
 
 def test_pattachitra_selection_works(client):
     r = post_image(client, sample_bytes("sample-madhubani.jpg"), art_form="pattachitra")
-    assert r.status_code == 200 and r.json()["reference_image_slug"] is None
+    assert r.status_code == 200 and r.json()["reference_image_slug"] == "pattachitra"
 
 
 def test_kalamkari_and_pottery_via_api(client):
@@ -199,7 +199,8 @@ def test_analysis_expires_after_cleanup(client, settings):
 def test_attach_analysis_to_community_post(client):
     body = post_image(client, image_bytes((300, 300))).json()
     post = client.post("/api/artworks", json={"title": "My practice", "art_form": "warli", "analysis_id": body["id"]}).json()
-    assert post["image_url"] == body["image_url"]
+    assert post["image_url"].startswith("/media/community/")
+    assert client.get(post["image_url"]).content == client.get(body["image_url"]).content
 
 
 def test_concurrent_uploads_do_not_block_health(client):

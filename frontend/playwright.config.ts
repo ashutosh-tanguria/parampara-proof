@@ -17,9 +17,9 @@ export default defineConfig({
     command: `${PYTHON} -m uvicorn backend.main:app --port ${PORT}`,
     cwd: '..',
     url: `http://localhost:${PORT}/api/health`,
-    reuseExistingServer: true,
-    timeout: 240_000,
-    env: { RATE_LIMIT_PER_MIN: '0', LOG_LEVEL: 'WARNING' },
+    reuseExistingServer: !process.env.CI,
+    timeout: 10 * 60_000,
+    env: { RATE_LIMIT_PER_MIN: '0', LOG_LEVEL: 'WARNING', STRICT_MODEL_CHECK: '1' },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },

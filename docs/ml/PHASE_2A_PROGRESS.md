@@ -1,0 +1,19 @@
+# Phase 2A progress
+
+All feasible local work reached the research-readiness checkpoint. Practitioner collection and independent release evaluation remain open. Dates use 8 December 2026 IST.
+
+| Stage and objective | Status and evidence | Limitation or next action |
+|---|---|---|
+| P2A.0 Stabilize release | Source checkpoint, clean health, backend + frontend + focused browser runs, frozen checksum register. [Phase 1 baseline](PHASE_1_BASELINE.md) | ZIP-derived workdir has no Git commit. Container tooling and manual target devices unavailable. |
+| P2A.1 Audit the deployed model | Verified classifier parameters, prompt guard and scoring. Located historical notebook, outputs and credits. [Audit](EXISTING_MODEL_AUDIT.md) | Recover original image bytes, exact training lineage and historical revision if accessible. |
+| P2A.2 Survey prior art and checkpoints | Reviewed Indian folk-art methods, retrieval, compact encoders, grounding, calibration and OOD. [Literature](LITERATURE_REVIEW.md), [matrix](MODEL_RESEARCH_MATRIX.csv) | Source papers use different domains and metrics. |
+| P2A.3 Discover data and rights | Inspected FolkTalent availability, Commons item metadata, and museum/archive policies. [Discovery](DATASET_DISCOVERY.md), [rights](DATASET_LICENSING.md) | Seek FolkTalent files and explicit per-image terms independently. Verify rights before distribution. |
+| P2A.4 Collect reproducibly | 206 candidates, 154 decoded. Added bounded Commons downloader, retry status, pinned acquisition and checksum restore. [Quality report](DATASET_QUALITY_REPORT.md) | Four failed. Add creators, providers and consented learners. |
+| P2A.5 Clean and review | Image validation, exact and perceptual hashes, CLIP neighbour candidates, screen and local gallery. Four manually identified repeat/related views and ten cases needing practitioners. [Ledger](../../ml/datasets/annotations/pilot-review-v1.csv) | Hash and CLIP thresholds missed known related crops. Add labelled duplicate pairs. |
+| P2A.6 Freeze reproducible split | 82 provisional images in 52 groups. Train, validation and test contain 48, 18 and 16 images. [Evaluation protocol](EVALUATION_PROTOCOL.md) | Source-platform and full artist separation remain unverified. |
+| P2A.7 Reproduce baselines | Shipped classifier, rebuilt CLIP logistic and three fixed zero-shot prompt modes evaluated. [Reproduction](BASELINE_REPRODUCTION_REPORT.md), [errors](ERROR_ANALYSIS.md) | Historical 132-image train/split claims cannot be reproduced. Shipped head may overlap. |
+| P2A.8 Benchmark experiments | Five lightweight head families, majority control and two executed encoders. Validation-only temperature fits. [Dashboard](EXPERIMENT_RESULTS.md) | SigLIP 2 workflow prepared for Colab. Hosted runtime, larger encoders and training remain unmeasured. |
+| P2A.9 Study features and guidance | Audited 20 prompts, specified applicability-aware labels and created evidence validation. [Taxonomy](FEATURE_TAXONOMY.md), [feedback design](HYBRID_FEEDBACK_ARCHITECTURE.md) | No practitioner feature labels or localization metrics. |
+| P2A.10 Separate OOD tasks | Guard, classifier confidence and prototype comparisons ran on two convenience negative domains. Eight capture transformations measured. [OOD](OOD_RESEARCH_REPORT.md) | Thresholds and results require independent validation, including beginner and hard inputs. |
+| P2A.11 Design practitioner dataset and pilot | Review CSV, consent and withdrawal process, blind pilot and rubric. [Practitioner guide](PRACTITIONER_ANNOTATION_GUIDE.md), [pilot](LEARNER_PILOT_PROTOCOL.md) | No participants recruited. |
+| P2A.12 Report and recommend next phase | Report and reproducible command sequence delivered. [Final report](PHASE_2A_REPORT.md), [recommendation](PHASE_2B_RECOMMENDATION.md) | Keep current production model and require approval for experimental integration. |

@@ -1,0 +1,5700 @@
+{
+  "experiment_id": "pilot-clip-v1-384465197381",
+  "dataset_version": "commons-reconstructed-pilot-v1",
+  "split_version": "grouped-v1",
+  "split_sha256": "a3f76f7c1bb1e3a6a76c38d5988879e9daf90f3fc5fbcb55cf7891c3e9fd2ffe",
+  "config_sha256": "0070054c9c4b86ca1f43656bd34271d3d83809e779d4972431c1ed620f4bc9b1",
+  "seed": 42,
+  "encoder": {
+    "model": "openai/clip-vit-base-patch32",
+    "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "dimensions": 512,
+    "file_sha256": {
+      "config.json": "b575ef3c36f2a057fa19e221650105052d61cc9c1a972ec15019c6261ec98770",
+      "merges.txt": "f526393189112391ce6f9795d4695f704121ce452c3aad1f5335cc41337eba85",
+      "preprocessor_config.json": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
+      "pytorch_model.bin": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+      "special_tokens_map.json": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+      "tokenizer.json": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842",
+      "tokenizer_config.json": "34b7336e4bee12e0a9730eaf5189f582ef3c3eea5027f65730e5717256755aad",
+      "vocab.json": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363"
+    },
+    "weight_bytes": 605247071,
+    "device": "cpu",
+    "packages": {
+      "torch": "2.8.0+cpu",
+      "transformers": "4.57.6",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "joblib": "1.6.0"
+    },
+    "preprocess": "pillow-exif-rgb-native-hf-v1"
+  },
+  "hardware": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
+    "python": "3.12.14"
+  },
+  "batch_size": 4,
+  "timings": {
+    "load_and_hash_ms": 1473.5963170023751,
+    "image_first_ms": 358.81587799667614,
+    "warm_processor_plus_encoder_ms_median": 126.19768000149634,
+    "warm_batch_size": 1,
+    "warm_repeats": 5,
+    "cache_hits": 82,
+    "peak_process_rss_mib": 921.8515625
+  },
+  "classes": [
+    "gond",
+    "madhubani",
+    "pattachitra",
+    "warli"
+  ],
+  "candidates": {
+    "majority": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 0.3958333333333333,
+          "balanced_accuracy": 0.25,
+          "macro_f1": 0.1417910447761194,
+          "weighted_f1": 0.22450248756218905,
+          "per_class": {
+            "gond": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 0.3958333333333333,
+              "recall": 1.0,
+              "f1-score": 0.5671641791044776,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 21.776373922591613,
+            "brier_multiclass": 1.2083333333333333,
+            "ece_5_bins": 0.6041666666666667,
+            "bins": [
+              {
+                "lo": 0.8,
+                "n": 48,
+                "confidence": 1.0,
+                "accuracy": 0.3958333333333333
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.1111111111111111,
+          "balanced_accuracy": 0.25,
+          "macro_f1": 0.05,
+          "weighted_f1": 0.022222222222222223,
+          "per_class": {
+            "gond": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.1111111111111111,
+              "recall": 1.0,
+              "f1-score": 0.2,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              2
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 32.038803012548584,
+            "brier_multiclass": 1.7777777777777777,
+            "ece_5_bins": 0.8888888888888888,
+            "bins": [
+              {
+                "lo": 0.8,
+                "n": 18,
+                "confidence": 1.0,
+                "accuracy": 0.1111111111111111
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.375,
+          "balanced_accuracy": 0.25,
+          "macro_f1": 0.13636363636363635,
+          "weighted_f1": 0.20454545454545453,
+          "per_class": {
+            "gond": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.375,
+              "recall": 1.0,
+              "f1-score": 0.5454545454545454,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 22.52728336819822,
+            "brier_multiclass": 1.25,
+            "ece_5_bins": 0.625,
+            "bins": [
+              {
+                "lo": 0.8,
+                "n": 16,
+                "confidence": 1.0,
+                "accuracy": 0.375
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        }
+      ],
+      "training_seconds": 0.0007990360027179122,
+      "head_ms_median": 0.1469470007577911,
+      "head_bytes": 759,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/majority.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "constant": null,
+            "random_state": null,
+            "strategy": "most_frequent"
+          },
+          "macro_f1": 0.05,
+          "training_seconds": 0.0007990360027179122
+        }
+      ],
+      "selected_parameters": {
+        "constant": null,
+        "random_state": null,
+        "strategy": "most_frequent"
+      }
+    },
+    "logistic_reconstruction": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.28140615474170266,
+            "brier_multiclass": 0.09268402468881005,
+            "ece_5_bins": 0.24043581958609175,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 1,
+                "confidence": 0.5983823482357449,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 30,
+                "confidence": 0.7127803122194766,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 17,
+                "confidence": 0.8516052320616208,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.8333333333333334,
+          "balanced_accuracy": 0.78125,
+          "macro_f1": 0.7888888888888889,
+          "weighted_f1": 0.8345679012345679,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1-score": 0.9333333333333333,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.6,
+              "recall": 0.75,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              7,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.6783698098041795,
+            "brier_multiclass": 0.3640632462922289,
+            "ece_5_bins": 0.23236521950385913,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.38953119275315246,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.4,
+                "n": 10,
+                "confidence": 0.5378059289171763,
+                "accuracy": 0.7
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 6,
+                "confidence": 0.7005407069387664,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 1,
+                "confidence": 0.8465913253730221,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.9375,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.8888888888888888,
+          "weighted_f1": 0.9305555555555556,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.5025661186199321,
+            "brier_multiclass": 0.23351116519473836,
+            "ece_5_bins": 0.2567359881389711,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.38276333532621754,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.4,
+                "n": 5,
+                "confidence": 0.5157904566390848,
+                "accuracy": 0.8
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 3,
+                "confidence": 0.6840247234909548,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 7,
+                "confidence": 0.839776342968851,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.05182649509709646,
+            "madhubani": 0.5191578313549634,
+            "pattachitra": 0.1978464098554277,
+            "warli": 0.23116926369251234
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.28456825053870677,
+            "madhubani": 0.5390328222956191,
+            "pattachitra": 0.10633480617437191,
+            "warli": 0.07006412099130219
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.029945226078955868,
+            "madhubani": 0.1575165491672581,
+            "pattachitra": 0.6919962182790825,
+            "warli": 0.1205420064747036
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.01184372213391899,
+            "madhubani": 0.0842062882908515,
+            "pattachitra": 0.8420177898698139,
+            "warli": 0.061932199705415546
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.06327709448424317,
+            "madhubani": 0.23718873879300134,
+            "pattachitra": 0.6092180499714058,
+            "warli": 0.09031611675134966
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.13746288034588844,
+            "madhubani": 0.5411256900396402,
+            "pattachitra": 0.05075693197245332,
+            "warli": 0.270654497642018
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.4200828843454074,
+            "madhubani": 0.27143345259420104,
+            "pattachitra": 0.04525159518384043,
+            "warli": 0.2632320678765511
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.21626067510759087,
+            "madhubani": 0.5595530551597937,
+            "pattachitra": 0.12632462744738746,
+            "warli": 0.0978616422852279
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.06823653284962312,
+            "madhubani": 0.38276333532621754,
+            "pattachitra": 0.30105984051697526,
+            "warli": 0.24794029130718404
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.020683465298712775,
+            "madhubani": 0.07923485849716284,
+            "pattachitra": 0.7508599022223759,
+            "warli": 0.14922177398174857
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.03019633670574232,
+            "madhubani": 0.10688516295804848,
+            "pattachitra": 0.04202687588075101,
+            "warli": 0.8208916244554582
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.02481516316717607,
+            "madhubani": 0.07991648700190229,
+            "pattachitra": 0.03765280546900855,
+            "warli": 0.8576155443619131
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.03220724285471098,
+            "madhubani": 0.04623283548536757,
+            "pattachitra": 0.06597154236764219,
+            "warli": 0.8555883792922793
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.023831201520772807,
+            "madhubani": 0.04143627448925458,
+            "pattachitra": 0.06325838302699088,
+            "warli": 0.8714741409629817
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.04438254006706606,
+            "madhubani": 0.06105799077642987,
+            "pattachitra": 0.07440143018456963,
+            "warli": 0.8201580389719345
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.05847846549486858,
+            "madhubani": 0.04018916131820728,
+            "pattachitra": 0.09064349031934765,
+            "warli": 0.8106888828675765
+          }
+        }
+      ],
+      "training_seconds": 0.013576618002844043,
+      "head_ms_median": 0.23752799461362883,
+      "head_bytes": 17431,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/logistic_reconstruction.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "C": 10,
+            "class_weight": "balanced",
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": null,
+            "max_iter": 3000,
+            "multi_class": "deprecated",
+            "n_jobs": null,
+            "penalty": "l2",
+            "random_state": null,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "macro_f1": 0.7888888888888889,
+          "training_seconds": 0.013576618002844043
+        }
+      ],
+      "selected_parameters": {
+        "C": 10,
+        "class_weight": "balanced",
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": null,
+        "max_iter": 3000,
+        "multi_class": "deprecated",
+        "n_jobs": null,
+        "penalty": "l2",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "calibration": {
+        "temperature_fitted_on_validation": 0.48648477338530466,
+        "test_after_temperature": {
+          "nll": 0.3451384054648029,
+          "brier_multiclass": 0.1566410527472204,
+          "ece_5_bins": 0.10983006893187967,
+          "bins": [
+            {
+              "lo": 0.4,
+              "n": 2,
+              "confidence": 0.5217574489366581,
+              "accuracy": 1.0
+            },
+            {
+              "lo": 0.6000000000000001,
+              "n": 3,
+              "confidence": 0.7568977934839016,
+              "accuracy": 0.6666666666666666
+            },
+            {
+              "lo": 0.8,
+              "n": 11,
+              "confidence": 0.9518088526971195,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "logistic_tuned": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.28140615474170266,
+            "brier_multiclass": 0.09268402468881005,
+            "ece_5_bins": 0.24043581958609175,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 1,
+                "confidence": 0.5983823482357449,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 30,
+                "confidence": 0.7127803122194766,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 17,
+                "confidence": 0.8516052320616208,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.8333333333333334,
+          "balanced_accuracy": 0.78125,
+          "macro_f1": 0.7888888888888889,
+          "weighted_f1": 0.8345679012345679,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1-score": 0.9333333333333333,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.6,
+              "recall": 0.75,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              7,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.6783698098041795,
+            "brier_multiclass": 0.3640632462922289,
+            "ece_5_bins": 0.23236521950385913,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.38953119275315246,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.4,
+                "n": 10,
+                "confidence": 0.5378059289171763,
+                "accuracy": 0.7
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 6,
+                "confidence": 0.7005407069387664,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 1,
+                "confidence": 0.8465913253730221,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.9375,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.8888888888888888,
+          "weighted_f1": 0.9305555555555556,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.5025661186199321,
+            "brier_multiclass": 0.23351116519473836,
+            "ece_5_bins": 0.2567359881389711,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.38276333532621754,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.4,
+                "n": 5,
+                "confidence": 0.5157904566390848,
+                "accuracy": 0.8
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 3,
+                "confidence": 0.6840247234909548,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 7,
+                "confidence": 0.839776342968851,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.05182649509709646,
+            "madhubani": 0.5191578313549634,
+            "pattachitra": 0.1978464098554277,
+            "warli": 0.23116926369251234
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.28456825053870677,
+            "madhubani": 0.5390328222956191,
+            "pattachitra": 0.10633480617437191,
+            "warli": 0.07006412099130219
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.029945226078955868,
+            "madhubani": 0.1575165491672581,
+            "pattachitra": 0.6919962182790825,
+            "warli": 0.1205420064747036
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.01184372213391899,
+            "madhubani": 0.0842062882908515,
+            "pattachitra": 0.8420177898698139,
+            "warli": 0.061932199705415546
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.06327709448424317,
+            "madhubani": 0.23718873879300134,
+            "pattachitra": 0.6092180499714058,
+            "warli": 0.09031611675134966
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.13746288034588844,
+            "madhubani": 0.5411256900396402,
+            "pattachitra": 0.05075693197245332,
+            "warli": 0.270654497642018
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.4200828843454074,
+            "madhubani": 0.27143345259420104,
+            "pattachitra": 0.04525159518384043,
+            "warli": 0.2632320678765511
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.21626067510759087,
+            "madhubani": 0.5595530551597937,
+            "pattachitra": 0.12632462744738746,
+            "warli": 0.0978616422852279
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.06823653284962312,
+            "madhubani": 0.38276333532621754,
+            "pattachitra": 0.30105984051697526,
+            "warli": 0.24794029130718404
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.020683465298712775,
+            "madhubani": 0.07923485849716284,
+            "pattachitra": 0.7508599022223759,
+            "warli": 0.14922177398174857
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.03019633670574232,
+            "madhubani": 0.10688516295804848,
+            "pattachitra": 0.04202687588075101,
+            "warli": 0.8208916244554582
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.02481516316717607,
+            "madhubani": 0.07991648700190229,
+            "pattachitra": 0.03765280546900855,
+            "warli": 0.8576155443619131
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.03220724285471098,
+            "madhubani": 0.04623283548536757,
+            "pattachitra": 0.06597154236764219,
+            "warli": 0.8555883792922793
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.023831201520772807,
+            "madhubani": 0.04143627448925458,
+            "pattachitra": 0.06325838302699088,
+            "warli": 0.8714741409629817
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.04438254006706606,
+            "madhubani": 0.06105799077642987,
+            "pattachitra": 0.07440143018456963,
+            "warli": 0.8201580389719345
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.05847846549486858,
+            "madhubani": 0.04018916131820728,
+            "pattachitra": 0.09064349031934765,
+            "warli": 0.8106888828675765
+          }
+        }
+      ],
+      "training_seconds": 0.008277131004433613,
+      "head_ms_median": 0.23334699653787538,
+      "head_bytes": 17431,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/logistic_tuned.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "C": 0.1,
+            "class_weight": "balanced",
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": null,
+            "max_iter": 3000,
+            "multi_class": "deprecated",
+            "n_jobs": null,
+            "penalty": "l2",
+            "random_state": null,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "macro_f1": 0.725,
+          "training_seconds": 0.003566955005226191
+        },
+        {
+          "parameters": {
+            "C": 1,
+            "class_weight": "balanced",
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": null,
+            "max_iter": 3000,
+            "multi_class": "deprecated",
+            "n_jobs": null,
+            "penalty": "l2",
+            "random_state": null,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "macro_f1": 0.725,
+          "training_seconds": 0.006284363000304438
+        },
+        {
+          "parameters": {
+            "C": 10,
+            "class_weight": "balanced",
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": null,
+            "max_iter": 3000,
+            "multi_class": "deprecated",
+            "n_jobs": null,
+            "penalty": "l2",
+            "random_state": null,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+          },
+          "macro_f1": 0.7888888888888889,
+          "training_seconds": 0.008277131004433613
+        }
+      ],
+      "selected_parameters": {
+        "C": 10,
+        "class_weight": "balanced",
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": null,
+        "max_iter": 3000,
+        "multi_class": "deprecated",
+        "n_jobs": null,
+        "penalty": "l2",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "linear_svm": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ]
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.8333333333333334,
+          "balanced_accuracy": 0.84375,
+          "macro_f1": 0.8261904761904761,
+          "weighted_f1": 0.8306878306878307,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1-score": 0.9333333333333333,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "f1-score": 0.5714285714285714,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1-score": 0.8,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              7,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.625,
+          "macro_f1": 0.6041666666666666,
+          "weighted_f1": 0.6979166666666666,
+          "per_class": {
+            "gond": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.6,
+              "recall": 1.0,
+              "f1-score": 0.75,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ]
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        }
+      ],
+      "training_seconds": 0.004033192999486346,
+      "head_ms_median": 0.0931350004975684,
+      "head_bytes": 17315,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/linear_svm.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "C": 0.1,
+            "class_weight": "balanced",
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 1000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "macro_f1": 0.8261904761904761,
+          "training_seconds": 0.004033192999486346
+        },
+        {
+          "parameters": {
+            "C": 1,
+            "class_weight": "balanced",
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 1000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "macro_f1": 0.725,
+          "training_seconds": 0.008968643000116572
+        },
+        {
+          "parameters": {
+            "C": 10,
+            "class_weight": "balanced",
+            "dual": "auto",
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "loss": "squared_hinge",
+            "max_iter": 1000,
+            "multi_class": "ovr",
+            "penalty": "l2",
+            "random_state": 42,
+            "tol": 0.0001,
+            "verbose": 0
+          },
+          "macro_f1": 0.7888888888888889,
+          "training_seconds": 0.02683754500321811
+        }
+      ],
+      "selected_parameters": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 1000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      }
+    },
+    "rbf_svm": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ]
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.7777777777777778,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.753174603174603,
+          "weighted_f1": 0.7858906525573192,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.5,
+              "recall": 0.75,
+              "f1-score": 0.6,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              6,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.9375,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.8888888888888888,
+          "weighted_f1": 0.9305555555555556,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ]
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": null
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": null
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": null
+        }
+      ],
+      "training_seconds": 0.0021357469959184527,
+      "head_ms_median": 0.16512200090801343,
+      "head_bytes": 196879,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/rbf_svm.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "C": 0.1,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": "balanced",
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": false,
+            "random_state": null,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "macro_f1": 0.15384615384615385,
+          "training_seconds": 0.0018002199940383434
+        },
+        {
+          "parameters": {
+            "C": 1,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": "balanced",
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": false,
+            "random_state": null,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "macro_f1": 0.753174603174603,
+          "training_seconds": 0.0021357469959184527
+        },
+        {
+          "parameters": {
+            "C": 10,
+            "break_ties": false,
+            "cache_size": 200,
+            "class_weight": "balanced",
+            "coef0": 0.0,
+            "decision_function_shape": "ovr",
+            "degree": 3,
+            "gamma": "scale",
+            "kernel": "rbf",
+            "max_iter": -1,
+            "probability": false,
+            "random_state": null,
+            "shrinking": true,
+            "tol": 0.001,
+            "verbose": false
+          },
+          "macro_f1": 0.7175602175602175,
+          "training_seconds": 0.001953888000571169
+        }
+      ],
+      "selected_parameters": {
+        "C": 1,
+        "break_ties": false,
+        "cache_size": 200,
+        "class_weight": "balanced",
+        "coef0": 0.0,
+        "decision_function_shape": "ovr",
+        "degree": 3,
+        "gamma": "scale",
+        "kernel": "rbf",
+        "max_iter": -1,
+        "probability": false,
+        "random_state": null,
+        "shrinking": true,
+        "tol": 0.001,
+        "verbose": false
+      }
+    },
+    "knn": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 2.2159434569195485e-07,
+            "brier_multiclass": 1.2869191168739665e-12,
+            "ece_5_bins": 2.2159401102950227e-07,
+            "bins": [
+              {
+                "lo": 0.8,
+                "n": 48,
+                "confidence": 0.999999778405989,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.6666666666666666,
+          "balanced_accuracy": 0.6875,
+          "macro_f1": 0.6805555555555555,
+          "weighted_f1": 0.6790123456790124,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.375,
+              "recall": 0.75,
+              "f1-score": 0.5,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              4,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 4.391003903607018,
+            "brier_multiclass": 0.48070394950885337,
+            "ece_5_bins": 0.14174971528653202,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.34162796774379134,
+                "accuracy": 0.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 10,
+                "confidence": 0.6790133092586215,
+                "accuracy": 0.7
+              },
+              {
+                "lo": 0.8,
+                "n": 7,
+                "confidence": 1.0,
+                "accuracy": 0.7142857142857143
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8125,
+          "macro_f1": 0.8452380952380952,
+          "weighted_f1": 0.8690476190476191,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.75,
+              "recall": 1.0,
+              "f1-score": 0.8571428571428571,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              3,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 4.632931355389756,
+            "brier_multiclass": 0.26537837301856526,
+            "ece_5_bins": 0.06721928340352618,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.37988793085123496,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 5,
+                "confidence": 0.6910792930615307,
+                "accuracy": 0.6
+              },
+              {
+                "lo": 0.8,
+                "n": 10,
+                "confidence": 1.0,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.37988793085123496,
+            "pattachitra": 0.29972520492480015,
+            "warli": 0.32038686422396484
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.28929730066099063,
+            "madhubani": 0.7107026993390093,
+            "pattachitra": 0.0,
+            "warli": 0.0
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 1.0,
+            "warli": 0.0
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 1.0,
+            "warli": 0.0
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.2961973915153307,
+            "pattachitra": 0.7038026084846694,
+            "warli": 0.0
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.3142133639159515,
+            "pattachitra": 0.0,
+            "warli": 0.6857866360840484
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.6845747129077027,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 0.3154252870922973
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 1.0,
+            "pattachitra": 0.0,
+            "warli": 0.0
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.329470191507776,
+            "warli": 0.670529808492224
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 1.0,
+            "warli": 0.0
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0,
+            "madhubani": 0.0,
+            "pattachitra": 0.0,
+            "warli": 1.0
+          }
+        }
+      ],
+      "training_seconds": 0.0007395389984594658,
+      "head_ms_median": 2.6632539957063273,
+      "head_bytes": 99667,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/knn.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "algorithm": "auto",
+            "leaf_size": 30,
+            "metric": "cosine",
+            "metric_params": null,
+            "n_jobs": null,
+            "n_neighbors": 1,
+            "p": 2,
+            "weights": "distance"
+          },
+          "macro_f1": 0.6674603174603174,
+          "training_seconds": 0.0010177739968639798
+        },
+        {
+          "parameters": {
+            "algorithm": "auto",
+            "leaf_size": 30,
+            "metric": "cosine",
+            "metric_params": null,
+            "n_jobs": null,
+            "n_neighbors": 3,
+            "p": 2,
+            "weights": "distance"
+          },
+          "macro_f1": 0.6805555555555555,
+          "training_seconds": 0.0007395389984594658
+        },
+        {
+          "parameters": {
+            "algorithm": "auto",
+            "leaf_size": 30,
+            "metric": "cosine",
+            "metric_params": null,
+            "n_jobs": null,
+            "n_neighbors": 5,
+            "p": 2,
+            "weights": "distance"
+          },
+          "macro_f1": 0.6805555555555555,
+          "training_seconds": 0.0006680430014966987
+        }
+      ],
+      "selected_parameters": {
+        "algorithm": "auto",
+        "leaf_size": 30,
+        "metric": "cosine",
+        "metric_params": null,
+        "n_jobs": null,
+        "n_neighbors": 3,
+        "p": 2,
+        "weights": "distance"
+      }
+    },
+    "small_mlp": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.0030697779655132745,
+            "brier_multiclass": 2.0688713225053967e-05,
+            "ece_5_bins": 0.0030630817239646335,
+            "bins": [
+              {
+                "lo": 0.8,
+                "n": 48,
+                "confidence": 0.9969369182760354,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.8333333333333334,
+          "balanced_accuracy": 0.78125,
+          "macro_f1": 0.7888888888888889,
+          "weighted_f1": 0.8345679012345679,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1-score": 0.9333333333333333,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.6,
+              "recall": 0.75,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              7,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.6688052362594363,
+            "brier_multiclass": 0.32167337534249985,
+            "ece_5_bins": 0.12075316218789243,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 1,
+                "confidence": 0.5023109448504305,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 5,
+                "confidence": 0.7500047862699853,
+                "accuracy": 0.8
+              },
+              {
+                "lo": 0.8,
+                "n": 12,
+                "confidence": 0.9521576496318684,
+                "accuracy": 0.8333333333333334
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.9375,
+          "balanced_accuracy": 0.875,
+          "macro_f1": 0.8888888888888888,
+          "weighted_f1": 0.9305555555555556,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.4102206690046254,
+            "brier_multiclass": 0.14018499507230286,
+            "ece_5_bins": 0.07184978258569501,
+            "bins": [
+              {
+                "lo": 0.6000000000000001,
+                "n": 2,
+                "confidence": 0.6501438980449454,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 14,
+                "confidence": 0.9607060226757865,
+                "accuracy": 0.9285714285714286
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.0007070439032670757,
+            "madhubani": 0.9069772122954317,
+            "pattachitra": 0.024249187137910282,
+            "warli": 0.06806655666339075
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.07080665929072179,
+            "madhubani": 0.9199536116633231,
+            "pattachitra": 0.007272693907455647,
+            "warli": 0.001967035138499381
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.001093721900725828,
+            "madhubani": 0.035880061089791,
+            "pattachitra": 0.9444569953141208,
+            "warli": 0.018569221695362327
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 5.062719336897862e-05,
+            "madhubani": 0.002360324714868609,
+            "pattachitra": 0.9963135346345127,
+            "warli": 0.0012755134572498342
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.00629561995783091,
+            "madhubani": 0.10246295940367785,
+            "pattachitra": 0.8837074468108362,
+            "warli": 0.007533973827655025
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.005304997828509628,
+            "madhubani": 0.888351802222582,
+            "pattachitra": 0.0012704292086102346,
+            "warli": 0.10507277074029805
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.6021724801318232,
+            "madhubani": 0.09400673053533792,
+            "pattachitra": 0.00459513430559881,
+            "warli": 0.2992256550272401
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.045352853314536576,
+            "madhubani": 0.934881588901439,
+            "pattachitra": 0.015207966956541193,
+            "warli": 0.0045575908274834735
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.00553023957294761,
+            "madhubani": 0.6981153159580678,
+            "pattachitra": 0.15419847296212846,
+            "warli": 0.14215597150685613
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0002301554126950368,
+            "madhubani": 0.0017732314070389222,
+            "pattachitra": 0.97967252768062,
+            "warli": 0.01832408549964592
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 1.8518004590491064e-05,
+            "madhubani": 0.00089694767568447,
+            "pattachitra": 6.224320499305131e-05,
+            "warli": 0.999022291114732
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 1.703770904693144e-05,
+            "madhubani": 0.0007951445370094343,
+            "pattachitra": 6.319462417304382e-05,
+            "warli": 0.9991246231297707
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 3.546901273906806e-05,
+            "madhubani": 4.298908646381865e-05,
+            "pattachitra": 0.00018102509032209921,
+            "warli": 0.999740516810475
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 1.993104542418658e-05,
+            "madhubani": 2.6341578167584657e-05,
+            "pattachitra": 0.00016089901498679337,
+            "warli": 0.9997928283614215
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.00015650015138813438,
+            "madhubani": 0.00011092942342102404,
+            "pattachitra": 0.00048757319054353423,
+            "warli": 0.9992449972346473
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.00037450920354388084,
+            "madhubani": 2.371430105893991e-05,
+            "pattachitra": 0.0009574352082986231,
+            "warli": 0.9986443412870984
+          }
+        }
+      ],
+      "training_seconds": 0.1804324200056726,
+      "head_ms_median": 0.26610000350046903,
+      "head_bytes": 206129,
+      "artifact": "ml/artifacts/experimental/pilot-clip-v1-384465197381/small_mlp.joblib",
+      "trials": [
+        {
+          "parameters": {
+            "activation": "relu",
+            "alpha": 0.01,
+            "batch_size": "auto",
+            "beta_1": 0.9,
+            "beta_2": 0.999,
+            "early_stopping": false,
+            "epsilon": 1e-08,
+            "hidden_layer_sizes": [
+              32
+            ],
+            "learning_rate": "constant",
+            "learning_rate_init": 0.001,
+            "max_fun": 15000,
+            "max_iter": 450,
+            "momentum": 0.9,
+            "n_iter_no_change": 10,
+            "nesterovs_momentum": true,
+            "power_t": 0.5,
+            "random_state": 42,
+            "shuffle": true,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "validation_fraction": 0.1,
+            "verbose": false,
+            "warm_start": false
+          },
+          "macro_f1": 0.7888888888888889,
+          "training_seconds": 0.1804324200056726
+        },
+        {
+          "parameters": {
+            "activation": "relu",
+            "alpha": 0.1,
+            "batch_size": "auto",
+            "beta_1": 0.9,
+            "beta_2": 0.999,
+            "early_stopping": false,
+            "epsilon": 1e-08,
+            "hidden_layer_sizes": [
+              32
+            ],
+            "learning_rate": "constant",
+            "learning_rate_init": 0.001,
+            "max_fun": 15000,
+            "max_iter": 450,
+            "momentum": 0.9,
+            "n_iter_no_change": 10,
+            "nesterovs_momentum": true,
+            "power_t": 0.5,
+            "random_state": 42,
+            "shuffle": true,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "validation_fraction": 0.1,
+            "verbose": false,
+            "warm_start": false
+          },
+          "macro_f1": 0.7888888888888889,
+          "training_seconds": 0.13521856399893295
+        }
+      ],
+      "selected_parameters": {
+        "activation": "relu",
+        "alpha": 0.01,
+        "batch_size": "auto",
+        "beta_1": 0.9,
+        "beta_2": 0.999,
+        "early_stopping": false,
+        "epsilon": 1e-08,
+        "hidden_layer_sizes": [
+          32
+        ],
+        "learning_rate": "constant",
+        "learning_rate_init": 0.001,
+        "max_fun": 15000,
+        "max_iter": 450,
+        "momentum": 0.9,
+        "n_iter_no_change": 10,
+        "nesterovs_momentum": true,
+        "power_t": 0.5,
+        "random_state": 42,
+        "shuffle": true,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "validation_fraction": 0.1,
+        "verbose": false,
+        "warm_start": false
+      }
+    },
+    "production_frozen_overlap": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.324737663583384,
+            "brier_multiclass": 0.12975119070150634,
+            "ece_5_bins": 0.2609560434153498,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.37974057906828185,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.4,
+                "n": 10,
+                "confidence": 0.5272977842970097,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 18,
+                "confidence": 0.7380014173070754,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 19,
+                "confidence": 0.8703876832893409,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.9444444444444444,
+          "balanced_accuracy": 0.9375,
+          "macro_f1": 0.9365079365079365,
+          "weighted_f1": 0.9435626102292769,
+          "per_class": {
+            "gond": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.3156850985886358,
+            "brier_multiclass": 0.12823817962539413,
+            "ece_5_bins": 0.1994220135610223,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 3,
+                "confidence": 0.5102536010585927,
+                "accuracy": 0.6666666666666666
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 7,
+                "confidence": 0.7172960681878812,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 8,
+                "confidence": 0.8573213094263316,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.9375,
+          "balanced_accuracy": 0.9375,
+          "macro_f1": 0.9142857142857143,
+          "weighted_f1": 0.9392857142857143,
+          "per_class": {
+            "gond": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1-score": 0.8,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.3769993441941756,
+            "brier_multiclass": 0.17318763459527214,
+            "ece_5_bins": 0.20556611191052368,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 1,
+                "confidence": 0.37251149290590396,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.4,
+                "n": 4,
+                "confidence": 0.5066547966826231,
+                "accuracy": 0.75
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 4,
+                "confidence": 0.7462297121380824,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 7,
+                "confidence": 0.9038418116061279,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.03136309126715343,
+            "madhubani": 0.4553068846517077,
+            "pattachitra": 0.2415587778566572,
+            "warli": 0.2717712462244817
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.49656648669310427,
+            "madhubani": 0.3276847013258488,
+            "pattachitra": 0.09400566109400546,
+            "warli": 0.0817431508870417
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.028801221201836886,
+            "madhubani": 0.14121519732041,
+            "pattachitra": 0.775901556371037,
+            "warli": 0.05408202510671613
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.015568057471394945,
+            "madhubani": 0.045347060705169084,
+            "pattachitra": 0.9137658581287443,
+            "warli": 0.025319023694691706
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.15025529943591878,
+            "madhubani": 0.315285312558078,
+            "pattachitra": 0.37251149290590396,
+            "warli": 0.16194789510009938
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.5034094969453881,
+            "madhubani": 0.18664015489857286,
+            "pattachitra": 0.11197972312000695,
+            "warli": 0.19797062503603205
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.7795841502344153,
+            "madhubani": 0.07161174372497435,
+            "pattachitra": 0.047681422250559234,
+            "warli": 0.10112268379005117
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.19283001002891254,
+            "madhubani": 0.6500739879353998,
+            "pattachitra": 0.11978041145681052,
+            "warli": 0.037315590578877074
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.0419020371774529,
+            "madhubani": 0.5713363184402924,
+            "pattachitra": 0.24761016700608474,
+            "warli": 0.13915147737616984
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.030597416795129156,
+            "madhubani": 0.10260478333633266,
+            "pattachitra": 0.7793591540114773,
+            "warli": 0.08743864585706096
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.018144517377659295,
+            "madhubani": 0.020794921424252412,
+            "pattachitra": 0.045142485458042295,
+            "warli": 0.915918075740046
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.008436369419884664,
+            "madhubani": 0.035942540914621415,
+            "pattachitra": 0.012424805837561337,
+            "warli": 0.9431962838279325
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.017014331409648278,
+            "madhubani": 0.05576667778744865,
+            "pattachitra": 0.020794249099698077,
+            "warli": 0.9064247417032051
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.006305093878670996,
+            "madhubani": 0.046263087959041146,
+            "pattachitra": 0.005577125479149118,
+            "warli": 0.9418546926831387
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.029783455226731443,
+            "madhubani": 0.06674801221096859,
+            "pattachitra": 0.03675302468501187,
+            "warli": 0.8667155078772882
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0625176663276113,
+            "madhubani": 0.057048260577700245,
+            "pattachitra": 0.041416551812148705,
+            "warli": 0.8390175212825397
+          }
+        }
+      ],
+      "training_seconds": null,
+      "head_ms_median": 0.313934993755538,
+      "head_bytes": 17431,
+      "artifact": "backend/clf.joblib"
+    },
+    "zero_name": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 0.8541666666666666,
+          "balanced_accuracy": 0.84375,
+          "macro_f1": 0.8220985155195681,
+          "weighted_f1": 0.8466486729644623,
+          "per_class": {
+            "gond": {
+              "precision": 0.5833333333333334,
+              "recall": 0.875,
+              "f1-score": 0.7,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1-score": 0.9473684210526315,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 0.95,
+              "recall": 1.0,
+              "f1-score": 0.9743589743589743,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              6,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.6245515847196511,
+            "brier_multiclass": 0.225767120718956,
+            "ece_5_bins": 0.07661546145876245,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 6,
+                "confidence": 0.5109499096870422,
+                "accuracy": 0.3333333333333333
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 5,
+                "confidence": 0.7110955715179443,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 37,
+                "confidence": 0.950468122959137,
+                "accuracy": 0.918918918918919
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.8333333333333334,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7777777777777777,
+          "weighted_f1": 0.8148148148148148,
+          "per_class": {
+            "gond": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.4326656203002867,
+            "brier_multiclass": 0.2562176585197449,
+            "ece_5_bins": 0.10369790262646143,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 6,
+                "confidence": 0.5209833979606628,
+                "accuracy": 0.6666666666666666
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 2,
+                "confidence": 0.726158857345581,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 10,
+                "confidence": 0.9444780349731445,
+                "accuracy": 0.9
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8125,
+          "macro_f1": 0.820054945054945,
+          "weighted_f1": 0.8729395604395604,
+          "per_class": {
+            "gond": {
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1-score": 0.5,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.8571428571428571,
+              "recall": 1.0,
+              "f1-score": 0.9230769230769231,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.4531603263117686,
+            "brier_multiclass": 0.25614532828330994,
+            "ece_5_bins": 0.13938800245523453,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 1,
+                "confidence": 0.4843934178352356,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 2,
+                "confidence": 0.713032603263855,
+                "accuracy": 1.0
+              },
+              {
+                "lo": 0.8,
+                "n": 13,
+                "confidence": 0.9338974356651306,
+                "accuracy": 0.8461538461538461
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.26624584197998047,
+            "madhubani": 0.6497775912284851,
+            "pattachitra": 0.06689459830522537,
+            "warli": 0.017082028090953827
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.8786080479621887,
+            "madhubani": 0.10861115902662277,
+            "pattachitra": 0.011095582507550716,
+            "warli": 0.0016852421686053276
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.009721757844090462,
+            "madhubani": 0.08564449846744537,
+            "pattachitra": 0.9027217030525208,
+            "warli": 0.0019120578654110432
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.005757961887866259,
+            "madhubani": 0.04367230832576752,
+            "pattachitra": 0.9422048330307007,
+            "warli": 0.008364835754036903
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.01644766330718994,
+            "madhubani": 0.20570750534534454,
+            "pattachitra": 0.7762876152992249,
+            "warli": 0.0015571495750918984
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.05106499046087265,
+            "madhubani": 0.048159241676330566,
+            "pattachitra": 0.03574156388640404,
+            "warli": 0.8650342226028442
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.988324761390686,
+            "madhubani": 0.005988246761262417,
+            "pattachitra": 0.0023611977230757475,
+            "warli": 0.003325880505144596
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.11755318939685822,
+            "madhubani": 0.8346019387245178,
+            "pattachitra": 0.04710082709789276,
+            "warli": 0.0007440909976139665
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.4276494085788727,
+            "madhubani": 0.4843934178352356,
+            "pattachitra": 0.06657860428094864,
+            "warli": 0.021378494799137115
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0001891895371954888,
+            "madhubani": 0.0020052315667271614,
+            "pattachitra": 0.9971795082092285,
+            "warli": 0.0006261533126235008
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0014295390574261546,
+            "madhubani": 0.0004569734737742692,
+            "pattachitra": 0.00013669296458829194,
+            "warli": 0.9979768395423889
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.008376223966479301,
+            "madhubani": 0.0030911534558981657,
+            "pattachitra": 0.02846391312777996,
+            "warli": 0.9600687026977539
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.00039829686284065247,
+            "madhubani": 0.0007094804313965142,
+            "pattachitra": 0.003574257018044591,
+            "warli": 0.9953179359436035
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0019996603950858116,
+            "madhubani": 0.0008501093252561986,
+            "pattachitra": 0.002202241914346814,
+            "warli": 0.9949479103088379
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0008951359195634723,
+            "madhubani": 0.0023093335330486298,
+            "pattachitra": 0.025337066501379013,
+            "warli": 0.9714584946632385
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.00798461027443409,
+            "madhubani": 0.008065536618232727,
+            "pattachitra": 0.17172665894031525,
+            "warli": 0.8122231960296631
+          }
+        }
+      ],
+      "head_bytes": 8192,
+      "head_ms_median": null,
+      "training_seconds": null
+    },
+    "zero_descriptive": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 0.8125,
+          "balanced_accuracy": 0.8055555555555556,
+          "macro_f1": 0.7581232492997199,
+          "weighted_f1": 0.7904645191409898,
+          "per_class": {
+            "gond": {
+              "precision": 0.6153846153846154,
+              "recall": 1.0,
+              "f1-score": 0.7619047619047619,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.8,
+              "recall": 0.3333333333333333,
+              "f1-score": 0.47058823529411764,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 0.7272727272727273,
+              "recall": 0.8888888888888888,
+              "f1-score": 0.8,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              4,
+              3,
+              0
+            ],
+            [
+              0,
+              1,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.7771320755720525,
+            "brier_multiclass": 0.27716681361198425,
+            "ece_5_bins": 0.07400480161110562,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 5,
+                "confidence": 0.4888043999671936,
+                "accuracy": 0.4
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 5,
+                "confidence": 0.6857615113258362,
+                "accuracy": 0.4
+              },
+              {
+                "lo": 0.8,
+                "n": 38,
+                "confidence": 0.965247392654419,
+                "accuracy": 0.9210526315789473
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.7777777777777778,
+          "balanced_accuracy": 0.6875,
+          "macro_f1": 0.6888888888888888,
+          "weighted_f1": 0.7358024691358025,
+          "per_class": {
+            "gond": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.25,
+              "f1-score": 0.4,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1-score": 0.8,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.4957753862239264,
+            "brier_multiclass": 0.2994329333305359,
+            "ece_5_bins": 0.09720854295624627,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 1,
+                "confidence": 0.5207016468048096,
+                "accuracy": 0.0
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 4,
+                "confidence": 0.7399352788925171,
+                "accuracy": 0.75
+              },
+              {
+                "lo": 0.8,
+                "n": 13,
+                "confidence": 0.9375994801521301,
+                "accuracy": 0.8461538461538461
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8125,
+          "macro_f1": 0.820054945054945,
+          "weighted_f1": 0.8729395604395604,
+          "per_class": {
+            "gond": {
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1-score": 0.5,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.8571428571428571,
+              "recall": 1.0,
+              "f1-score": 0.9230769230769231,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.361972762637391,
+            "brier_multiclass": 0.2019120454788208,
+            "ece_5_bins": 0.06078211963176726,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 6,
+                "confidence": 0.5540375709533691,
+                "accuracy": 0.6666666666666666
+              },
+              {
+                "lo": 0.8,
+                "n": 10,
+                "confidence": 0.9703260660171509,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.07780525833368301,
+            "madhubani": 0.557587206363678,
+            "pattachitra": 0.35523274540901184,
+            "warli": 0.009374831803143024
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.49819469451904297,
+            "madhubani": 0.4954768717288971,
+            "pattachitra": 0.006062950473278761,
+            "warli": 0.0002654744603205472
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.001149639138020575,
+            "madhubani": 0.006884060334414244,
+            "pattachitra": 0.9917784333229065,
+            "warli": 0.00018787862791214138
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0015120672760531306,
+            "madhubani": 0.024524707347154617,
+            "pattachitra": 0.9717269539833069,
+            "warli": 0.002236323431134224
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.005121665541082621,
+            "madhubani": 0.39441409707069397,
+            "pattachitra": 0.5997257828712463,
+            "warli": 0.0007384456694126129
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.08709762245416641,
+            "madhubani": 0.30454960465431213,
+            "pattachitra": 0.021688584238290787,
+            "warli": 0.5866641998291016
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.9945342540740967,
+            "madhubani": 0.002802327275276184,
+            "pattachitra": 0.002217529807239771,
+            "warli": 0.0004459463234525174
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.017768949270248413,
+            "madhubani": 0.9774941205978394,
+            "pattachitra": 0.004580622538924217,
+            "warli": 0.0001562486868351698
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.048025574535131454,
+            "madhubani": 0.5018172860145569,
+            "pattachitra": 0.43982765078544617,
+            "warli": 0.010329441167414188
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 4.8556961701251566e-05,
+            "madhubani": 0.000975794973783195,
+            "pattachitra": 0.9988149404525757,
+            "warli": 0.00016075462917797267
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.002002103952690959,
+            "madhubani": 9.341470286017284e-05,
+            "pattachitra": 0.00045355880865827203,
+            "warli": 0.9974508881568909
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.009458137676119804,
+            "madhubani": 0.014652485959231853,
+            "pattachitra": 0.16977620124816895,
+            "warli": 0.8061131834983826
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0010335257975384593,
+            "madhubani": 0.0007852966664358974,
+            "pattachitra": 0.0035459769424051046,
+            "warli": 0.9946351647377014
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.002770880935713649,
+            "madhubani": 0.00348022673279047,
+            "pattachitra": 0.004756288602948189,
+            "warli": 0.9889926314353943
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0017871747259050608,
+            "madhubani": 0.00101417675614357,
+            "pattachitra": 0.01547875627875328,
+            "warli": 0.9817199110984802
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.013152454979717731,
+            "madhubani": 0.061634361743927,
+            "pattachitra": 0.3449767827987671,
+            "warli": 0.5802363753318787
+          }
+        }
+      ],
+      "head_bytes": 8192,
+      "head_ms_median": null,
+      "training_seconds": null
+    },
+    "zero_ensemble": {
+      "metrics": {
+        "train": {
+          "n": 48,
+          "accuracy": 0.8541666666666666,
+          "balanced_accuracy": 0.84375,
+          "macro_f1": 0.8220985155195681,
+          "weighted_f1": 0.8466486729644623,
+          "per_class": {
+            "gond": {
+              "precision": 0.5833333333333334,
+              "recall": 0.875,
+              "f1-score": 0.7,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 12.0
+            },
+            "pattachitra": {
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1-score": 0.9473684210526315,
+              "support": 9.0
+            },
+            "warli": {
+              "precision": 0.95,
+              "recall": 1.0,
+              "f1-score": 0.9743589743589743,
+              "support": 19.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              6,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.5872019900854104,
+            "brier_multiclass": 0.22760267555713654,
+            "ece_5_bins": 0.04057478904724117,
+            "bins": [
+              {
+                "lo": 0.2,
+                "n": 2,
+                "confidence": 0.39022117853164673,
+                "accuracy": 0.5
+              },
+              {
+                "lo": 0.4,
+                "n": 3,
+                "confidence": 0.508502185344696,
+                "accuracy": 0.3333333333333333
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 4,
+                "confidence": 0.6856309175491333,
+                "accuracy": 0.75
+              },
+              {
+                "lo": 0.8,
+                "n": 39,
+                "confidence": 0.9473089575767517,
+                "accuracy": 0.9230769230769231
+              }
+            ]
+          }
+        },
+        "validation": {
+          "n": 18,
+          "accuracy": 0.7777777777777778,
+          "balanced_accuracy": 0.6875,
+          "macro_f1": 0.7192460317460317,
+          "weighted_f1": 0.7627865961199294,
+          "per_class": {
+            "gond": {
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1-score": 0.8888888888888888,
+              "support": 8.0
+            },
+            "madhubani": {
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "f1-score": 0.5714285714285714,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1-score": 0.75,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              3,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.34418541286138876,
+            "brier_multiclass": 0.2109498381614685,
+            "ece_5_bins": 0.11973627077208625,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 4,
+                "confidence": 0.5161930322647095,
+                "accuracy": 0.25
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 3,
+                "confidence": 0.7474566102027893,
+                "accuracy": 0.6666666666666666
+              },
+              {
+                "lo": 0.8,
+                "n": 11,
+                "confidence": 0.9228990077972412,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "test": {
+          "n": 16,
+          "accuracy": 0.875,
+          "balanced_accuracy": 0.8125,
+          "macro_f1": 0.820054945054945,
+          "weighted_f1": 0.8729395604395604,
+          "per_class": {
+            "gond": {
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1-score": 0.5,
+              "support": 2.0
+            },
+            "madhubani": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "pattachitra": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "warli": {
+              "precision": 0.8571428571428571,
+              "recall": 1.0,
+              "f1-score": 0.9230769230769231,
+              "support": 6.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "probability_diagnostics": {
+            "nll": 0.2749694814644918,
+            "brier_multiclass": 0.15417972207069397,
+            "ece_5_bins": 0.06060516834259033,
+            "bins": [
+              {
+                "lo": 0.4,
+                "n": 2,
+                "confidence": 0.5592350959777832,
+                "accuracy": 0.5
+              },
+              {
+                "lo": 0.6000000000000001,
+                "n": 2,
+                "confidence": 0.6755417585372925,
+                "accuracy": 0.5
+              },
+              {
+                "lo": 0.8,
+                "n": 12,
+                "confidence": 0.9583225846290588,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "test_predictions": [
+        {
+          "image_id": "commons-111481147",
+          "sha256": "0ad3ac4dc4cc68f549e54d0de5568f489e78fdd506055610de9bf8e0859ffc35",
+          "art_form": "madhubani",
+          "file": "commons-111481147.jpg",
+          "group_id": "commons-111481147",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.04794735461473465,
+            "madhubani": 0.8991300463676453,
+            "pattachitra": 0.048620644956827164,
+            "warli": 0.004301964771002531
+          }
+        },
+        {
+          "image_id": "commons-156711893",
+          "sha256": "39aaedda34c68f6b3e24f454e8f2e46e673d034dea33a87ea64d08e14a983220",
+          "art_form": "madhubani",
+          "file": "commons-156711893.jpg",
+          "group_id": "commons-156711893",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.5638870596885681,
+            "madhubani": 0.42920857667922974,
+            "pattachitra": 0.006603676360100508,
+            "warli": 0.00030068308115005493
+          }
+        },
+        {
+          "image_id": "commons-194185780",
+          "sha256": "53105ea3b7e5ff56904a6bd8275b55d996e9704e023437360d73c0d9c0cf9c55",
+          "art_form": "pattachitra",
+          "file": "commons-194185780.jpg",
+          "group_id": "commons-194185780",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0031484917271882296,
+            "madhubani": 0.06836608797311783,
+            "pattachitra": 0.9279587864875793,
+            "warli": 0.0005266990046948195
+          }
+        },
+        {
+          "image_id": "commons-27292066",
+          "sha256": "c8b95752ec9d422c89e58d342540e39c11989b0fecd57d9d7be9a087d68c5b93",
+          "art_form": "pattachitra",
+          "file": "commons-27292066.jpg",
+          "group_id": "commons-27292066",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.0008009233279153705,
+            "madhubani": 0.06302745640277863,
+            "pattachitra": 0.9350138902664185,
+            "warli": 0.0011577839031815529
+          }
+        },
+        {
+          "image_id": "commons-54539405",
+          "sha256": "2088535ca590b5d99539ab0320f709a4f0ff5924efc7b5f5ab9221ea81391298",
+          "art_form": "pattachitra",
+          "file": "commons-54539405.jpg",
+          "group_id": "commons-54539405",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 0.006780180614441633,
+            "madhubani": 0.43809255957603455,
+            "pattachitra": 0.5545831322669983,
+            "warli": 0.0005441514076665044
+          }
+        },
+        {
+          "image_id": "gond-050",
+          "sha256": "e7277b9a990623d5a360378947ffb031381aadc533129b825654fffdbe53d3c2",
+          "art_form": "gond",
+          "file": "gond-050.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.12135031074285507,
+            "madhubani": 0.22938552498817444,
+            "pattachitra": 0.01585727371275425,
+            "warli": 0.633406937122345
+          }
+        },
+        {
+          "image_id": "gond-052",
+          "sha256": "135b9c534321e9c8897f4b97517bec38c6c85b583b677278a9688609cab0c83e",
+          "art_form": "gond",
+          "file": "gond-052.jpg",
+          "group_id": "gond-050",
+          "split": "test",
+          "prediction": "gond",
+          "probabilities": {
+            "gond": 0.9909277558326721,
+            "madhubani": 0.006823522504419088,
+            "pattachitra": 0.0013948787236586213,
+            "warli": 0.0008538669790141284
+          }
+        },
+        {
+          "image_id": "madhubani-023",
+          "sha256": "258bc948199399c71c1afc6164b0688aec3c7897a9f54452007e29456558a67f",
+          "art_form": "madhubani",
+          "file": "madhubani-023.jpg",
+          "group_id": "madhubani-023",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.016835739836096764,
+            "madhubani": 0.9729784727096558,
+            "pattachitra": 0.010138150304555893,
+            "warli": 4.754841575049795e-05
+          }
+        },
+        {
+          "image_id": "madhubani-026",
+          "sha256": "acc9f4f3195cc0ef5b5c895cca13a5a27950e4fb7caa27c60750766bafa9083d",
+          "art_form": "madhubani",
+          "file": "madhubani-026.jpg",
+          "group_id": "madhubani-026",
+          "split": "test",
+          "prediction": "madhubani",
+          "probabilities": {
+            "gond": 0.05294842645525932,
+            "madhubani": 0.8687931299209595,
+            "pattachitra": 0.07371773570775986,
+            "warli": 0.004540593363344669
+          }
+        },
+        {
+          "image_id": "pattachitra-022",
+          "sha256": "ae2cfa2a79620f72d8ef70b450aeb23fcf365b9d7be003b47d003bc9f37eaba7",
+          "art_form": "pattachitra",
+          "file": "pattachitra-022.jpg",
+          "group_id": "pattachitra-022",
+          "split": "test",
+          "prediction": "pattachitra",
+          "probabilities": {
+            "gond": 7.161238318076357e-05,
+            "madhubani": 0.001897522946819663,
+            "pattachitra": 0.9975866079330444,
+            "warli": 0.0004443031793925911
+          }
+        },
+        {
+          "image_id": "warli-001",
+          "sha256": "0bd26ec3d881054af59285a2993feaa1078b699c039031cedfe35ca355be9663",
+          "art_form": "warli",
+          "file": "warli-001.jpg",
+          "group_id": "warli-001",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0013096194015815854,
+            "madhubani": 0.0007534768665209413,
+            "pattachitra": 0.00016137737839017063,
+            "warli": 0.9977754950523376
+          }
+        },
+        {
+          "image_id": "warli-015",
+          "sha256": "0e34cf3db9a65ad5345994558fd889668bff94b49576b7217fbf81a787a694ba",
+          "art_form": "warli",
+          "file": "warli-015.jpg",
+          "group_id": "warli-015",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.006433309055864811,
+            "madhubani": 0.015539808198809624,
+            "pattachitra": 0.05242420732975006,
+            "warli": 0.9256026148796082
+          }
+        },
+        {
+          "image_id": "warli-040",
+          "sha256": "01a4b54411d35b4387ed8e75dc6163cd1ba17d18eb7f705e627272f5f787b9f2",
+          "art_form": "warli",
+          "file": "warli-040.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0005432702018879354,
+            "madhubani": 0.0007406386430375278,
+            "pattachitra": 0.001171150361187756,
+            "warli": 0.9975449442863464
+          }
+        },
+        {
+          "image_id": "warli-041",
+          "sha256": "f1643e289d9bc305aa8d7d50d44ff3ed745e8eadd0d7dd88ec6a3c994e80209b",
+          "art_form": "warli",
+          "file": "warli-041.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0014930516481399536,
+            "madhubani": 0.0015776506625115871,
+            "pattachitra": 0.0012172784190624952,
+            "warli": 0.9957120418548584
+          }
+        },
+        {
+          "image_id": "warli-043",
+          "sha256": "99cc333c27b96c35ac211a3833abfd26e6d4be14a815777b97b5dfd638ef0491",
+          "art_form": "warli",
+          "file": "warli-043.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.0006445118924602866,
+            "madhubani": 0.0015270158182829618,
+            "pattachitra": 0.006981623824685812,
+            "warli": 0.9908468127250671
+          }
+        },
+        {
+          "image_id": "warli-056",
+          "sha256": "a82d3c9a49f02e92be06aded0d9d037bab1e03f886a8b080aaf325aef1d9896c",
+          "art_form": "warli",
+          "file": "warli-056.jpg",
+          "group_id": "warli-040",
+          "split": "test",
+          "prediction": "warli",
+          "probabilities": {
+            "gond": 0.01000727154314518,
+            "madhubani": 0.03293805196881294,
+            "pattachitra": 0.23937809467315674,
+            "warli": 0.71767657995224
+          }
+        }
+      ],
+      "head_bytes": 8192,
+      "head_ms_median": null,
+      "training_seconds": null
+    }
+  }
+}

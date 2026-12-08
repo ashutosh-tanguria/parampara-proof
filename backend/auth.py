@@ -98,7 +98,8 @@ def current_user(request: Request):
     if uid is None:
         return None
     with request.app.state.db.connect() as db:
-        return db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        row = db.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        return None if row and row["is_demo"] and request.app.state.settings.production else row
 
 
 def _check_origin(request: Request) -> None:
@@ -211,14 +212,15 @@ def login(req: LoginRequest, request: Request, response: Response, _l: None = De
     with request.app.state.db.connect() as db:
         row = db.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
     ok = verify_password(req.password, row["password_hash"] if row else _DUMMY_HASH)
-    if not row or not ok:
+    if not row or not ok or (row["is_demo"] and request.app.state.settings.production):
         raise AppError(401, "invalid_credentials", "That username or password is not correct.")
     _set_cookie(request, response, row["id"])
     return {"user": own_user(row)}
 
 
 @router.post("/logout")
-def logout(response: Response):
+def logout(request: Request, response: Response):
+    _check_origin(request)
     response.delete_cookie(SESSION_COOKIE, path="/")
     return {"ok": True}
 

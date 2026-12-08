@@ -16,32 +16,25 @@ CATALOGUE: dict[str, tuple[str, str, str | None]] = {
     "madhubani": ("Vibrant stories from Bihar", "Painting", "madhubani"),
     "warli": ("Minimalist tribal art from Maharashtra", "Tribal Art", "warli"),
     "gond": ("Nature-inspired tribal art from Madhya Pradesh", "Tribal Art", "gond"),
-    "pattachitra": ("Classical narrative scroll art from Odisha", "Painting", None),  # no image yet: see docs/ASSET_GAPS.md
+    "pattachitra": ("Classical narrative scroll art from Odisha", "Painting", "pattachitra"),
     "kalamkari": ("Hand-painted textile art from Andhra Pradesh", "Textile", "kalamkari"),
     "pottery": ("Timeless clay craftsmanship across India", "Pottery", "pottery"),
 }
 
 GALLERY: dict[str, list[tuple[str, str]]] = {
-    "madhubani": [("Madhubani-style peacock and fish (AI-generated illustration)", "madhubani"), ("Madhubani-style woman and peacock (AI-generated illustration)", "madhubani-woman-peacock")],
+    "madhubani": [("Photograph of a Mithila painting in acrylic", "madhubani-reference"), ("Madhubani-style peacock and fish (AI-generated illustration)", "madhubani"), ("Madhubani-style woman and peacock (AI-generated illustration)", "madhubani-woman-peacock")],
     "warli": [
+        ("Photograph of a Warli painting", "warli-reference"),
         ("Warli-style village scene (AI-generated illustration)", "warli"),
         ("Warli-style row of dancers (AI-generated illustration)", "warli-brushes"),
         ("Warli-style village and dance circle (AI-generated illustration)", "warli-village"),
         ("Warli-style ring dance (AI-generated illustration)", "warli-dance"),
     ],
-    "gond": [("Gond-style tree of life (AI-generated illustration)", "gond")],
-    "pattachitra": [],
+    "gond": [("Gond painting by Durgabai Vyam, © Sarmaya Arts Foundation", "gond")],
+    "pattachitra": [("Photograph of an Odisha Pattachitra depicting Lord Jagannath", "pattachitra")],
     "kalamkari": [("Kalamkari-style textile (AI-generated illustration)", "kalamkari")],
     "pottery": [("Painted terracotta pots (AI-generated illustration)", "pottery")],
 }
-
-LESSONS = [
-    {"id": "l-1", "title": "Getting Started with Warli", "art_form": "warli", "summary": "Materials, the white-on-earth look and your first border."},
-    {"id": "l-2", "title": "Basic Shapes and Motifs", "art_form": "warli", "summary": "Circles, triangles and lines that make up the visual vocabulary."},
-    {"id": "l-3", "title": "Human Figures", "art_form": "warli", "summary": "Building people from a circle and two triangles."},
-    {"id": "l-4", "title": "Nature and Daily Life Themes", "art_form": "warli", "summary": "Trees, huts, animals and village scenes."},
-    {"id": "l-5", "title": "Putting a Composition Together", "art_form": "warli", "summary": "Arranging figures, borders and open space on one sheet."},
-]
 
 COMMON_MISTAKES = [
     {"art_form": "Warli", "mistake": "Adding multi-coloured pigments", "fix": "Keep to white on an earthy red-brown background."},
@@ -54,7 +47,7 @@ SAMPLE_POSTS = [
     {"id": "sample-1", "title": "Sample post: a Warli village scene", "art_form": "warli", "image_slug": "warli-village"},
     {"id": "sample-2", "title": "Sample post: painted terracotta pots", "art_form": "pottery", "image_slug": "pottery"},
     {"id": "sample-3", "title": "Sample post: a Madhubani peacock", "art_form": "madhubani", "image_slug": "madhubani"},
-    {"id": "sample-4", "title": "Sample post: a Gond tree of life", "art_form": "gond", "image_slug": "gond"},
+    {"id": "sample-4", "title": "Sample post: a Gond painting by Durgabai Vyam", "art_form": "gond", "image_slug": "gond"},
 ]
 
 
@@ -87,3 +80,21 @@ def load_credits(path: Path) -> list[dict]:
                 "art": (r.get("art") or "").strip(),
             })
     return rows
+
+
+def guidance_report(kb: dict, target: str, user_note: str | None, model_version: str = "Written guidance") -> dict:
+    info = kb.get(target, {})
+    name = info.get("name", target.capitalize())
+    return {
+        "target_art_form": target, "target_name": name, "automated_supported": False,
+        "model_version": model_version, "probabilities": {}, "predicted_art_form": None,
+        "style_match_score": 0.0, "overall_score": None, "looks_like_artwork": True,
+        "overall_assessment": f"{name} has no trained classifier yet, so no automated analysis was run and no probabilities are shown. Use the characteristics below to review your own work.",
+        "style_match_comment": "Automated style analysis covers Madhubani, Warli, Gond and Pattachitra only.",
+        "confidence_note": "Not applicable: no model was run for this art form.",
+        "feature_checks": [{**{key: item.get(key, "") for key in ("id", "title", "description", "tip")}, "status": "manual_review"}
+                           for item in info.get("key_characteristics", [])],
+        "warnings": [], "strengths": [], "areas_for_improvement": [],
+        "next_exercise": info.get("next_exercise") or "Practise basic border patterns and single-stroke outlines of this style.",
+        "reference_image_slug": hero_image(target), "user_note": user_note, "language": "English",
+    }

@@ -19,7 +19,7 @@ def test_art_forms_include_pattachitra_and_six_forms(client_no_model):
     forms = client_no_model.get("/api/art-forms").json()["art_forms"]
     by = {f["slug"]: f for f in forms}
     assert len(forms) == 6 and set(by) == {"madhubani", "warli", "gond", "pattachitra", "kalamkari", "pottery"}
-    assert by["pattachitra"]["automated_supported"] is True and by["pattachitra"]["image_slug"] is None
+    assert by["pattachitra"]["automated_supported"] is True and by["pattachitra"]["image_slug"] == "pattachitra"
     assert by["kalamkari"]["automated_supported"] is False and by["pottery"]["automated_supported"] is False
 
 
@@ -30,7 +30,8 @@ def test_art_form_detail_variants(client_no_model):
     r = c.get("/api/art-forms/nope")
     assert r.status_code == 404 and r.json()["error"]["code"] == "art_form_not_found"
     d = c.get("/api/art-forms/pattachitra").json()  # has features missing from other tables (e.g. mythology); must not crash
-    assert d["gallery"] == [] and d["image_slug"] is None
+    assert d["gallery"][0]["image_slug"] == d["image_slug"] == "pattachitra"
+    assert d["region"] == "Odisha" and d["sources"]
 
 
 def test_unknown_route_is_json_404(client_no_model):
@@ -41,7 +42,10 @@ def test_unknown_route_is_json_404(client_no_model):
 def test_lessons_have_no_fake_durations_or_instructors(client_no_model):
     body = client_no_model.get("/api/lessons").json()
     text = json.dumps(body).lower()
-    assert all(le["status"] == "coming_soon" for le in body["lessons"])
+    assert {lesson["art_form"] for lesson in body["lessons"]} == {"madhubani", "warli", "gond", "pattachitra", "kalamkari", "pottery"}
+    assert all(le["status"] == "available" and le["minutes"] > 0 and len(le["steps"]) >= 3 for le in body["lessons"])
+    assert client_no_model.get("/api/lessons/l-3").json()["title"] == "Human Figures"
+    assert client_no_model.get("/api/lessons/missing").status_code == 404
     for banned in ("duration", "instructor", "master ramesh", "expert"):
         assert banned not in text
 
@@ -72,7 +76,7 @@ def test_share_artwork_validation(client_no_model):
     r = c.post("/api/artworks", json={"title": "  My \x00 painting  ", "art_form": "Warli"})
     assert r.status_code == 201
     p = r.json()
-    assert p["title"] == "My  painting" and p["artist"] == "Guest" and p["is_sample"] is False
+    assert p["title"] == "My  painting" and p["artist"] == "Learner" and p["is_sample"] is False and p["is_mine"] is True
     assert c.get("/api/community").json()["artworks"][0]["id"] == p["id"]
 
 
@@ -185,12 +189,14 @@ def test_spa_fallback_and_path_traversal(settings, tmp_path):
 
     dist = tmp_path / "dist"
     (dist / "assets").mkdir(parents=True)
-    (dist / "index.html").write_text("<html>app</html>", encoding="utf-8")
+    base_html = '<html><!-- pp-home-preload-start<link rel="preload" as="image">pp-home-preload-end -->app</html>'
+    (dist / "index.html").write_text(base_html, encoding="utf-8")
     (dist / "assets" / "a.js").write_text("1", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
     settings.dist_dir = dist
     with TestClient(create_app(settings, load_model=False)) as c:
-        assert c.get("/art-forms/warli").text == "<html>app</html>"
+        assert c.get("/").text == '<html><link rel="preload" as="image">app</html>'
+        assert c.get("/art-forms/warli").text == base_html
         assert c.get("/assets/a.js").text == "1"
         assert c.get("/assets/missing.js").status_code == 404
         assert c.get("/api/nope").json()["error"]["code"] == "not_found"

@@ -4,6 +4,7 @@ Limits and messages MUST stay identical to frontend/src/lib/validate.ts.
 """
 import io
 import logging
+import re
 import time
 import uuid
 from pathlib import Path
@@ -109,3 +110,32 @@ def cleanup_uploads(upload_dir: Path, ttl_seconds: float, now: float | None = No
         except OSError:
             log.warning("could not remove %s", f.name)
     return removed
+
+
+class AnalysisBodyLimit:
+    """Limit bytes even for chunked multipart requests before the parser can spool them."""
+
+    def __init__(self, app, max_bytes: int):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if (scope["type"] != "http" or scope["method"] != "POST" or
+                not (scope["path"] == "/api/analyze" or re.fullmatch(r"/api/research/studies/[^/]+/artwork", scope["path"]))):
+            await self.app(scope, receive, send)
+            return
+
+        from starlette.formparsers import MultiPartException
+
+        remaining = self.max_bytes
+
+        async def bounded_receive():
+            nonlocal remaining
+            message = await receive()
+            remaining -= len(message.get("body", b""))
+            if remaining < 0:
+                # Starlette closes already-spooled files when this exception interrupts parsing.
+                raise MultiPartException("The artwork upload request exceeds the allowed size.")
+            return message
+
+        await self.app(scope, bounded_receive, send)

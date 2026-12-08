@@ -143,12 +143,12 @@ function Gate({ id }: { id?: string }) {
   const { user } = useAuth()
   const { data, error, loading, reload } = useApi<{ video: VideoItem }>(id ? `/api/videos/${id}` : null)
   if (user && user.role !== 'craftsperson') {
-    return <div className="container-page py-12"><EmptyState title="Craftsperson accounts only" text="Only craftsperson accounts can add or edit videos. You can sign up again as a Craftsperson with another username." action={<LinkButton to="/teachers" variant="outline">Back to videos</LinkButton>} /></div>
+    return <div className="container-page py-12"><EmptyState as="h1" title="Craftsperson accounts only" text="Only craftsperson accounts can add or edit videos. You can sign up again as a Craftsperson with another username." action={<LinkButton to="/teachers" variant="outline">Back to videos</LinkButton>} /></div>
   }
   if (id) {
     if (loading) return <div className="container-page py-8"><Skeleton className="h-64" /></div>
     if (error) return <div className="container-page py-12"><ErrorState message={error.message} onRetry={reload} /></div>
-    if (data && data.video.teacher.id !== user?.id) return <div className="container-page py-12"><EmptyState title="Not your video" text="You can only edit your own videos." action={<LinkButton to="/teachers">Back to videos</LinkButton>} /></div>
+    if (data && data.video.teacher.id !== user?.id) return <div className="container-page py-12"><EmptyState as="h1" title="Not your video" text="You can only edit your own videos." action={<LinkButton to="/teachers">Back to videos</LinkButton>} /></div>
     return <Form existing={data!.video} />
   }
   return <Form />

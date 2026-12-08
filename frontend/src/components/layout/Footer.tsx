@@ -3,7 +3,7 @@ import { Logo } from './Navbar'
 
 export function Footer() {
   return (
-    <footer className="no-print mt-16 bg-forest pb-28 pt-12 text-white/90 md:pb-12">
+    <footer className="no-print mt-16 bg-forest pb-[calc(5rem+env(safe-area-inset-bottom))] pt-12 text-white/90 md:pb-12">
       <div className="container-page grid gap-8 md:grid-cols-3">
         <div>
           <Logo light />
@@ -21,7 +21,7 @@ export function Footer() {
           <Link className="py-2 hover:underline" to="/credits">Credits</Link>
         </nav>
         <div className="text-sm text-white/80">
-          <p>Illustrations are AI-generated and are not photographs of real artworks or artists.</p>
+          <p>Artwork, image licences and teaching sources are listed in Credits. Generated illustrations are labelled.</p>
           <p className="mt-2">Built by Ashutosh Tanguria, Prithika Banerjee and Shreesh Tripathi, IIT Kharagpur. Code is MIT licensed.</p>
         </div>
       </div>

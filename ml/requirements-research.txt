@@ -1,0 +1,2 @@
+# Install on top of the app environment, or in a separate environment with requirements.txt.
+matplotlib==3.10.8

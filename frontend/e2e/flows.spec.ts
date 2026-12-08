@@ -17,7 +17,7 @@ for (const [sample, name] of [
     await expect(page.getByRole('heading', { name: 'Analysis Results' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Style similarity' })).toBeVisible()
     await expect(page.getByText(/style-similarity estimate from a small model/i)).toBeVisible()
-    await expect(page.getByRole('img', { name: /^Style similarity: \d+ percent$/ })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Model probabilities for the four supported styles' })).toBeVisible()
     await expect(page.getByText('Feature checks')).toBeVisible()
     await expectNoHorizontalOverflow(page)
     const text = await page.locator('main').innerText()
@@ -26,13 +26,14 @@ for (const [sample, name] of [
   })
 }
 
-test('Pattachitra is selectable and shows the pattern placeholder, not a fake image', async ({ page }) => {
+test('Pattachitra is selectable and shows its credited reference artwork', async ({ page }) => {
   await page.goto('/analyse')
   await page.getByRole('button', { name: 'Use the warli sample image' }).click()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.getByRole('button', { name: /Pattachitra/ })).toBeVisible()
   await page.goto('/art-forms/pattachitra')
-  await expect(page.getByRole('img', { name: /coming soon/i }).first()).toBeVisible()
+  await expect(page.getByRole('img', { name: /Odisha Pattachitra depicting Lord Jagannath/i }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aaronwarnerella' }).first()).toBeVisible()
 })
 
 for (const [sample, name] of [
@@ -44,7 +45,7 @@ for (const [sample, name] of [
     await expect(page.getByText('Guidance only').first()).toBeVisible()
     await expect(page.getByText(/no trained classifier/i)).toBeVisible()
     await expect(page.getByText('Looks most like')).toHaveCount(0)
-    await expect(page.getByRole('img', { name: /Style similarity: \d+ percent/ })).toHaveCount(0)
+    await expect(page.getByRole('list', { name: 'Model probabilities for the four supported styles' })).toHaveCount(0)
   })
 }
 
@@ -131,7 +132,7 @@ test('results survive a refresh, and the analysis appears in the portfolio', asy
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Analysis Results' })).toBeVisible()
   await page.goto('/portfolio')
-  await expect(page.getByText(/Style similarity \d+%|Gond/).first()).toBeVisible()
+  await expect(page.getByText(/Style similarity.*%|Gond/).first()).toBeVisible()
   expect(url).toMatch(/\/analysis\//)
 })
 
@@ -146,15 +147,31 @@ test('download report uses the print stylesheet (window.print)', async ({ page }
   await page.getByRole('button', { name: 'Download report' }).click()
   expect(await page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1)
   await page.emulateMedia({ media: 'print' })
-  await expect(page.locator('header')).toBeHidden()
+  await expect(page.locator('header.no-print')).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Analysis Results' })).toBeVisible()
 })
 
-test('share falls back to copying the link when Web Share is missing', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined)
+test('share prepares a public artwork post while the report stays private', async ({ page, browser }) => {
   await analyseSample(page, 'warli', 'Warli')
-  await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }))
-  await page.getByRole('button', { name: 'Share' }).click()
-  await expect(page.getByText(/Link copied|Could not copy/)).toBeVisible()
+  const privateUrl = page.url()
+  const other = await browser.newContext()
+  try {
+    const outsider = await other.newPage()
+    await outsider.goto(privateUrl)
+    await expect(outsider.getByText('We could not find this analysis')).toBeVisible()
+    await page.getByRole('link', { name: 'Share artwork' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Share your artwork' })
+    await expect(dialog.getByText(/Sharing makes your title and attached image public/)).toBeVisible()
+    const title = `Shared study ${test.info().project.name}-${Date.now()}`
+    await dialog.getByLabel('Title').fill(title)
+    await dialog.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(page.getByRole('listitem', { name: title })).toContainText('Shared by you')
+    await outsider.goto('/community')
+    await expect(outsider.getByRole('listitem', { name: title })).toContainText('Shared by a learner')
+    await expect(outsider.getByAltText(`Artwork: ${title}`)).toBeVisible()
+  } finally {
+    await other.close()
+  }
 })
 
 test('chat: answers from notes, keeps history, explains missing voice support', async ({ page }) => {
@@ -175,28 +192,33 @@ test('chat: answers from notes, keeps history, explains missing voice support', 
 test('community: sample tags, optimistic like with rollback on failure, share validation', async ({ page }) => {
   await page.goto('/community')
   await expect(page.getByText('Sample', { exact: true }).first()).toBeVisible()
-  const like = page.getByRole('button', { name: /Like this post/ }).first()
+  const sample = page.getByRole('listitem', { name: 'Sample post: a Warli village scene' })
+  const like = sample.getByRole('button', { name: /Like this post/ })
   await like.click()
-  await expect(page.getByRole('button', { name: /Unlike this post, 1 likes/ }).first()).toBeVisible()
-  await page.route('**/api/community/*/like', (route) => route.abort())
-  await page.getByRole('button', { name: /Like this post/ }).nth(1).click()
+  const unlike = sample.getByRole('button', { name: /Unlike this post/ })
+  await expect(unlike).toHaveAttribute('aria-pressed', 'true')
+  await expect(unlike).toBeEnabled()
+  await unlike.click()
+  await expect(like).toBeEnabled()
+  await page.route('**/api/community/*/like', (route) => route.fulfill({ status: 500, body: 'fail' }))
+  await like.click()
   await expect(page.getByText(/Could not save your like/)).toBeVisible()
-  await expect(page.getByRole('button', { name: /Like this post, 0 likes/ }).first()).toBeVisible()
-
+  await expect(like).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('button', { name: 'Share your artwork' }).click()
   await page.getByRole('button', { name: 'Share', exact: true }).click()
   await expect(page.getByText(/at least 3 characters/)).toBeVisible()
   await expect(page.getByText(/choose an art form/i)).toBeVisible()
-  await page.getByLabel('Title').fill('My first Warli village')
+  const title = `My first Warli village ${test.info().project.name}-${Date.now()}`
+  await page.getByLabel('Title').fill(title)
   await page.getByLabel('Art form', { exact: true }).selectOption('warli')
   await page.getByRole('button', { name: 'Share', exact: true }).click()
-  await expect(page.getByText('Shared by you')).toBeVisible()
+  await expect(page.getByRole('listitem', { name: title })).toContainText('Shared by you')
 })
 
 test('server down: pages show an error with retry', async ({ page }) => {
   await page.route('**/api/art-forms', (route) => route.abort())
   await page.goto('/art-forms')
-  await expect(page.getByRole('alert')).toContainText(/Could not reach the server/)
+  await expect(page.getByRole('alert')).toContainText(/could not be reached/i)
   await page.unroute('**/api/art-forms')
   await page.getByRole('button', { name: /try again/i }).click()
   await expect(page.getByRole('heading', { name: 'Madhubani / Mithila Painting' }).or(page.getByText('Madhubani').first())).toBeVisible()
@@ -222,4 +244,38 @@ test('very long note and unicode input are accepted', async ({ page }) => {
   const note = page.getByLabel(/Tell us about your artwork/)
   await note.fill('وارلي '.repeat(200) + ' 🎨 ' + 'x'.repeat(2000))
   expect((await note.inputValue()).length).toBeLessThanOrEqual(500)
+})
+
+test('lesson practice, persisted progress and contextual coach', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Explore Art Forms', exact: true }).click()
+  await page.getByRole('link', { name: /Warli/ }).first().click()
+  await page.getByRole('link', { name: 'Start a lesson' }).click()
+  await expect(page.getByRole('heading', { name: 'Getting Started with Warli' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save lesson' }).click()
+  await page.getByRole('button', { name: 'Mark lesson complete' }).click()
+  await page.getByRole('link', { name: 'Open drawing workspace' }).click()
+  const canvas = page.getByRole('img', { name: 'Your practice drawing' })
+  await expect(canvas).toBeVisible()
+  await canvas.scrollIntoViewIfNeeded()
+  const bounds = (await canvas.boundingBox())!
+  await page.mouse.move(bounds.x + 25, bounds.y + 25)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + 75, bounds.y + 75, { steps: 5 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(page.getByRole('button', { name: 'Use this drawing for analysis' })).toBeEnabled()
+  // The paper-upload alternative remains accessible on both browser projects.
+  await page.getByRole('button', { name: 'Mark practice complete' }).click()
+  await page.getByRole('link', { name: 'Upload your study' }).click()
+  await expect(page).toHaveURL(/art_form=warli&lesson=l-1/)
+  await page.goto('/portfolio')
+  await page.getByRole('tab', { name: /^Lessons/ }).click()
+  await expect(page.getByRole('link', { name: 'Getting Started with Warli' })).toBeVisible()
+  await expect(page.getByText('Practised', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Getting Started with Warli' }).click()
+  await page.getByRole('link', { name: 'Ask the Art Coach' }).click()
+  await page.getByRole('button', { name: 'What should I practise next?' }).click()
+  await expect(page.getByRole('log').getByText(/From Getting Started with Warli/)).toBeVisible()
 })

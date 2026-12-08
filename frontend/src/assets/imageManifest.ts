@@ -9,9 +9,84 @@ export interface ImageMeta {
   color: string;
   credit: string;
   aiGenerated: boolean;
+  sourceUrl: string;
+  license: string;
+  licenseUrl: string;
 }
 
 export const imageManifest = {
+  "studio-hero": {
+    "group": "hero",
+    "widths": [
+      480,
+      768,
+      1152,
+      1448
+    ],
+    "width": 1448,
+    "height": 1086,
+    "alt": "An intricate ochre painting of lotus flowers, fish and birds with repeated patterns.",
+    "focal": "50% 50%",
+    "color": "#9d6525",
+    "credit": "AI-generated editorial illustration for Parampara Proof",
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
+  },
+  "pattachitra": {
+    "group": "art-forms",
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2322,
+    "height": 3200,
+    "alt": "Odisha Pattachitra depicting Lord Jagannath within detailed painted borders.",
+    "focal": "50% 48%",
+    "color": "#a09481",
+    "credit": "Aaronwarnerella",
+    "aiGenerated": false,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pattachitra_art.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "warli-reference": {
+    "group": "gallery",
+    "widths": [
+      480,
+      960,
+      1200
+    ],
+    "width": 1200,
+    "height": 795,
+    "alt": "A photographed example of Warli painting.",
+    "focal": "50% 50%",
+    "color": "#865851",
+    "credit": "Sahakol41",
+    "aiGenerated": false,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Warli_art_form.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "madhubani-reference": {
+    "group": "gallery",
+    "widths": [
+      480,
+      960
+    ],
+    "width": 960,
+    "height": 1280,
+    "alt": "A photographed example of colourful Madhubani painting in acrylic.",
+    "focal": "50% 50%",
+    "color": "#787269",
+    "credit": "Aaronwarnerella",
+    "aiGenerated": false,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Madhubani_folk_art.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
   "home-hero": {
     "group": "hero",
     "widths": [
@@ -25,7 +100,10 @@ export const imageManifest = {
     "focal": "62% 55%",
     "color": "#8e6033",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "madhubani": {
     "group": "art-forms",
@@ -40,7 +118,10 @@ export const imageManifest = {
     "focal": "55% 45%",
     "color": "#8c5e35",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "warli": {
     "group": "art-forms",
@@ -55,22 +136,27 @@ export const imageManifest = {
     "focal": "55% 50%",
     "color": "#864f2d",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "gond": {
     "group": "art-forms",
     "widths": [
       480,
-      960,
-      1536
+      496
     ],
-    "width": 1536,
-    "height": 1024,
-    "alt": "A Gond-style painting of a tree of life with birds and deer filled with dots and dashes.",
-    "focal": "45% 50%",
-    "color": "#845e34",
-    "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "width": 496,
+    "height": 644,
+    "alt": "Durgabai Vyam\u2019s painting of a flowering tree with birds and two people underneath.",
+    "focal": "50% 50%",
+    "color": "#ae9e7b",
+    "credit": "Durgabai Vyam \u00a9 Sarmaya Arts Foundation",
+    "aiGenerated": false,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2015.2.24_Durga_Bai_Gond.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
   "kalamkari": {
     "group": "art-forms",
@@ -85,7 +171,10 @@ export const imageManifest = {
     "focal": "50% 50%",
     "color": "#875e38",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "pottery": {
     "group": "art-forms",
@@ -100,7 +189,10 @@ export const imageManifest = {
     "focal": "68% 45%",
     "color": "#804e2a",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "warli-brushes": {
     "group": "gallery",
@@ -115,7 +207,10 @@ export const imageManifest = {
     "focal": "45% 50%",
     "color": "#86482b",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "warli-village": {
     "group": "gallery",
@@ -130,7 +225,10 @@ export const imageManifest = {
     "focal": "50% 50%",
     "color": "#9d492f",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "warli-dance": {
     "group": "gallery",
@@ -145,7 +243,10 @@ export const imageManifest = {
     "focal": "50% 50%",
     "color": "#a04c32",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "madhubani-woman-peacock": {
     "group": "gallery",
@@ -160,7 +261,10 @@ export const imageManifest = {
     "focal": "45% 50%",
     "color": "#895f45",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   },
   "painting-together": {
     "group": "community",
@@ -175,7 +279,10 @@ export const imageManifest = {
     "focal": "58% 42%",
     "color": "#814f2f",
     "credit": "AI-generated illustration (team-supplied)",
-    "aiGenerated": true
+    "aiGenerated": true,
+    "sourceUrl": "",
+    "license": "",
+    "licenseUrl": ""
   }
 } as const satisfies Record<string, ImageMeta>;
 

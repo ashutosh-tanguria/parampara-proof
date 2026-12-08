@@ -4,7 +4,7 @@
   "description": "Learn traditional Indian art and compare your painting with reference styles.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#153828",
+  "background_color": "#F9F5EB",
+  "theme_color": "#203C31",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

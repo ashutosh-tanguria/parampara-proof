@@ -1,16 +1,25 @@
-"""Download the CLIP weights into the Hugging Face cache so the app can later run offline.
-
-    python scripts/download_model.py            # uses HF_HOME if set
-    HF_HUB_OFFLINE=1 uvicorn backend.main:app   # afterwards, no network is needed
-"""
+"""Download the bundled model's CLIP dependency into the configured Hugging Face cache."""
 import json
+import sys
 from pathlib import Path
 
-from transformers import CLIPModel, CLIPProcessor
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-meta = json.loads((Path(__file__).resolve().parent.parent / "backend" / "model_meta.json").read_text(encoding="utf-8"))
-name = meta["clip_model"]
-print("Downloading", name)
-CLIPModel.from_pretrained(name)
-CLIPProcessor.from_pretrained(name)
-print("Done. Set HF_HUB_OFFLINE=1 to run without network access.")
+
+def main() -> None:
+    from backend.config import load_settings
+
+    settings = load_settings()
+    # The Hugging Face cache settings are read when these libraries are imported.
+    from transformers import CLIPModel, CLIPProcessor
+
+    name = json.loads((settings.model_dir / "model_meta.json").read_text(encoding="utf-8"))["clip_model"]
+    print("Downloading", name, flush=True)
+    CLIPModel.from_pretrained(name)
+    CLIPProcessor.from_pretrained(name)
+    print("Done. Set HF_HUB_OFFLINE=1 to run without network access.")
+
+
+if __name__ == "__main__":
+    main()

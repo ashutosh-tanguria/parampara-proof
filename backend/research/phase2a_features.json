@@ -1,0 +1,6 @@
+{
+  "gond": ["pattern_fill_marks", "flowing_line_repetition", "animal_plant_motif", "palette_relationship"],
+  "madhubani": ["parallel_border_lines", "regional_pattern_fill", "motif_identity", "line_and_palette_relationship", "figure_eye_shape"],
+  "pattachitra": ["defined_outline_segments", "decorative_border", "figure_eye_shape", "narrative_panels", "visible_palette"],
+  "warli": ["geometric_figure_construction", "linework", "group_arrangement", "circular_arrangement", "foreground_background_contrast"]
+}

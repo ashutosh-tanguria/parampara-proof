@@ -23,7 +23,7 @@ export default function ListingDetailPage() {
   usePageTitle(data?.listing.title ?? 'Listing')
 
   if (loading && !data) return <div className="container-page py-8"><Skeleton className="h-96" /></div>
-  if (error?.status === 404) return <div className="container-page py-12"><EmptyState title="We could not find that listing" text="It may have been deleted." action={<LinkButton to="/marketplace">See all listings</LinkButton>} /></div>
+  if (error?.status === 404) return <div className="container-page py-12"><EmptyState as="h1" title="We could not find that listing" text="It may have been deleted." action={<LinkButton to="/marketplace">See all listings</LinkButton>} /></div>
   if (error || !data) return <div className="container-page py-12"><ErrorState message={error?.message ?? 'Could not load this listing.'} onRetry={reload} /></div>
 
   const l = data.listing

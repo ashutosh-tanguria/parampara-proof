@@ -89,7 +89,7 @@ export const ART_IMAGE: Record<string, string | null> = {
   madhubani: 'madhubani',
   warli: 'warli',
   gond: 'gond',
-  pattachitra: null,
+  pattachitra: 'pattachitra',
   kalamkari: 'kalamkari',
   pottery: 'pottery',
 }

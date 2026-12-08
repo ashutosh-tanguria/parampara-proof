@@ -9,6 +9,7 @@ import { DemoBadge } from '../components/ui/extras'
 import { useToast } from '../components/ui/Toast'
 import { ApiError, apiFetch } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { FIRST_LESSON } from '../lib/learning'
 import { useApi, usePageTitle } from '../lib/hooks'
 import type { Person, VideoItem } from '../typesCraft'
 
@@ -52,7 +53,7 @@ export default function VideoDetailPage() {
   usePageTitle(data?.video.title ?? 'Video')
 
   if (loading && !data) return <div className="container-page py-8"><Skeleton className="mb-4 h-8 w-1/2" /><Skeleton className="aspect-video w-full" /></div>
-  if (error?.status === 404) return <div className="container-page py-12"><EmptyState title="We could not find that video" text="It may have been deleted." action={<LinkButton to="/teachers">See all videos</LinkButton>} /></div>
+  if (error?.status === 404) return <div className="container-page py-12"><EmptyState as="h1" title="We could not find that video" text="It may have been deleted." action={<LinkButton to="/teachers">See all videos</LinkButton>} /></div>
   if (error || !data) return <div className="container-page py-12"><ErrorState message={error?.message ?? 'Could not load this video.'} onRetry={reload} /></div>
 
   const { video: v, teacher, related } = data
@@ -80,6 +81,7 @@ export default function VideoDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <Player v={v} />
+          {v.kind === 'placeholder' && <LinkButton variant="outline" className="mt-3" to={`/learn/${v.art_form === 'warli' ? 'l-3' : FIRST_LESSON[v.art_form]}`}>Open an illustrated lesson</LinkButton>}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <DemoBadge show={v.is_demo} />
             <Badge tone="neutral" className="capitalize">{v.art_form}</Badge>

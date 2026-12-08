@@ -19,3 +19,12 @@ data/
 e2e_run.log
 *.log
 backend/data/
+
+# Phase 2A research image bytes, caches, and local experiment outputs
+/ml/datasets/raw/
+/ml/datasets/processed/
+/ml/datasets/rejected/
+/ml/embeddings/
+/ml/artifacts/
+/ml/reports/local/
+/ml/phase2b/candidates/

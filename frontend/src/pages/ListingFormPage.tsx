@@ -164,12 +164,12 @@ function Gate({ id }: { id?: string }) {
   const { user } = useAuth()
   const { data, error, loading, reload } = useApi<{ listing: ListingItem }>(id ? `/api/listings/${id}` : null)
   if (user && user.role !== 'craftsperson') {
-    return <div className="container-page py-12"><EmptyState title="Craftsperson accounts only" text="Only craftsperson accounts can add or edit listings." action={<LinkButton to="/marketplace" variant="outline">Back to the marketplace</LinkButton>} /></div>
+    return <div className="container-page py-12"><EmptyState as="h1" title="Craftsperson accounts only" text="Only craftsperson accounts can add or edit listings." action={<LinkButton to="/marketplace" variant="outline">Back to the marketplace</LinkButton>} /></div>
   }
   if (id) {
     if (loading) return <div className="container-page py-8"><Skeleton className="h-64" /></div>
     if (error) return <div className="container-page py-12"><ErrorState message={error.message} onRetry={reload} /></div>
-    if (data && data.listing.craftsperson.id !== user?.id) return <div className="container-page py-12"><EmptyState title="Not your listing" text="You can only edit your own listings." action={<LinkButton to="/marketplace">Back</LinkButton>} /></div>
+    if (data && data.listing.craftsperson.id !== user?.id) return <div className="container-page py-12"><EmptyState as="h1" title="Not your listing" text="You can only edit your own listings." action={<LinkButton to="/marketplace">Back</LinkButton>} /></div>
     return <Form existing={data!.listing} />
   }
   return <Form />

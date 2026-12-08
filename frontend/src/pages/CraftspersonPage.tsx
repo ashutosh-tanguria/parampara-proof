@@ -14,7 +14,7 @@ export default function CraftspersonPage() {
   usePageTitle(data?.craftsperson.display_name ?? 'Craftsperson')
 
   if (loading && !data) return <div className="container-page py-8"><Skeleton className="h-40" /></div>
-  if (error?.status === 404) return <div className="container-page py-12"><EmptyState title="We could not find that craftsperson" action={<LinkButton to="/teachers">See videos</LinkButton>} /></div>
+  if (error?.status === 404) return <div className="container-page py-12"><EmptyState as="h1" title="We could not find that craftsperson" action={<LinkButton to="/teachers">See videos</LinkButton>} /></div>
   if (error || !data) return <div className="container-page py-12"><ErrorState message={error?.message ?? 'Could not load this profile.'} onRetry={reload} /></div>
   const c = data.craftsperson
 

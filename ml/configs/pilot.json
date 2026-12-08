@@ -1,0 +1,19 @@
+{
+  "dataset_version": "commons-reconstructed-pilot-v1",
+  "split_version": "grouped-v1",
+  "seed": 42,
+  "folds": 5,
+  "batch_size": 4,
+  "threads": 2,
+  "encoders": {
+    "clip": {"model": "openai/clip-vit-base-patch32", "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268", "dimensions": 512},
+    "dinov2": {"model": "facebook/dinov2-small", "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056", "dimensions": 384},
+    "siglip2": {"model": "google/siglip2-base-patch16-224", "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2", "dimensions": 768}
+  },
+  "prompts": {
+    "gond": ["a Gond painting", "a contemporary Gond painting with repeated decorative patterns", "an Indian Gond artwork with rhythmic linework and pattern-filled forms"],
+    "madhubani": ["a Madhubani painting", "a Mithila painting with patterned linework or colour fills", "an Indian Madhubani artwork with decorative outlines and repeated patterns"],
+    "pattachitra": ["an Odisha Pattachitra painting", "an Odisha Pattachitra painted narrative with outlined figures", "an Odia Pattachitra artwork with decorative borders and intricate details"],
+    "warli": ["a Warli painting", "a Warli painting with geometric line figures and group arrangements", "a Warli artwork with simplified people and rhythmic compositions"]
+  }
+}

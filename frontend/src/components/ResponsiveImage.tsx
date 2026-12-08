@@ -36,14 +36,14 @@ interface Props {
 }
 
 export function ResponsiveImage({ slug, sizes = '100vw', priority, alt, fallbackLabel, className, imgClassName, ratio }: Props) {
-  const [failed, setFailed] = useState(false)
+  const [failedSlug, setFailedSlug] = useState<string | null>(null)
   const meta = slug ? (imageManifest as Record<string, (typeof imageManifest)[ImageSlug]>)[slug] : undefined
   const aspect = ratio ?? (meta ? `${meta.width} / ${meta.height}` : '4 / 3')
 
-  if (!meta || failed) {
+  if (!meta || failedSlug === slug) {
     return (
       <div className={cn('overflow-hidden', className)} style={{ aspectRatio: aspect }}>
-        <PatternBlock label={fallbackLabel ?? 'Reference image coming soon'} />
+        <PatternBlock label={fallbackLabel ?? 'Image unavailable'} />
       </div>
     )
   }
@@ -66,9 +66,8 @@ export function ResponsiveImage({ slug, sizes = '100vw', priority, alt, fallback
           height={meta.height}
           loading={priority ? 'eager' : 'lazy'}
           decoding={priority ? 'sync' : 'async'}
-          // @ts-expect-error fetchpriority is valid HTML but missing from older React typings
-          fetchpriority={priority ? 'high' : 'auto'}
-          onError={() => setFailed(true)}
+          fetchPriority={priority ? 'high' : 'auto'}
+          onError={() => setFailedSlug(slug ?? null)}
           className={cn('h-full w-full object-cover', imgClassName)}
           style={{ objectPosition: meta.focal }}
         />

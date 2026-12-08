@@ -23,8 +23,8 @@ RUN python scripts/verify_model.py && python scripts/download_model.py
 COPY --from=frontend /app/frontend/dist ./frontend/dist
 
 # From here on the container needs no network access.
-ENV HF_HUB_OFFLINE=1 STRICT_MODEL_CHECK=1 PORT=8000 UPLOAD_DIR=/data/uploads ALLOWED_ORIGINS=http://localhost:8000
-RUN useradd --create-home app && mkdir -p /data/uploads && chown -R app /data /opt/hf-cache
+ENV HF_HUB_OFFLINE=1 STRICT_MODEL_CHECK=1 PORT=8000 UPLOAD_DIR=/data/uploads DATA_DIR=/data/app ALLOWED_ORIGINS=http://localhost:8000
+RUN useradd --create-home app && mkdir -p /data/uploads /data/app && chown -R app /data /opt/hf-cache
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

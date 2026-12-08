@@ -57,6 +57,17 @@ class Settings:
     cleanup_interval_s: float = 600.0
     strict_model_check: bool = False
     frame_ancestors: str = "'none'"
+    production: bool = False
+    coach_provider: str = "local"
+    coach_base_url: str = ""
+    coach_model: str = ""
+    coach_api_key: str = field(default="", repr=False)
+    coach_timeout_s: float = 8.0
+    coach_max_output_tokens: int = 450
+    vision_advanced_feedback: bool = False
+    vision_model_mode: str = "legacy"
+    vision_shadow: bool = False
+    vision_review_token: str = field(default="", repr=False)
     version: str = "1.1.0"
 
     @property
@@ -94,5 +105,16 @@ def load_settings() -> Settings:
     s.analyze_timeout_s = _float("ANALYZE_TIMEOUT_S", s.analyze_timeout_s)
     s.cleanup_interval_s = _float("CLEANUP_INTERVAL_S", s.cleanup_interval_s)
     s.strict_model_check = env("STRICT_MODEL_CHECK", "0") == "1"
+    s.production = env("APP_ENV", "development").lower() == "production"
+    s.coach_provider = env("AI_COACH_PROVIDER", "local").strip().lower()
+    s.coach_base_url = env("AI_COACH_BASE_URL", "").strip()
+    s.coach_model = env("AI_COACH_MODEL", "").strip()
+    s.coach_api_key = env("AI_COACH_API_KEY", "").strip()
+    s.coach_timeout_s = min(12.0, max(1.0, _float("AI_COACH_TIMEOUT_SECONDS", 8.0)))
+    s.coach_max_output_tokens = min(1000, max(100, _int("AI_COACH_MAX_OUTPUT_TOKENS", 450)))
     s.frame_ancestors = env("FRAME_ANCESTORS", s.frame_ancestors)
+    s.vision_advanced_feedback = env("VISION_ADVANCED_FEEDBACK_ENABLED", "0") == "1"
+    s.vision_model_mode = env("VISION_MODEL_MODE", "legacy").strip().lower()
+    s.vision_shadow = env("VISION_SHADOW_MODE", "0") == "1"
+    s.vision_review_token = env("VISION_REVIEW_TOKEN", "")
     return s

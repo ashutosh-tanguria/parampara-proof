@@ -1,0 +1,15 @@
+candidate,representation,training,size_reference,CPU_feasibility,licence_or_terms,role,status,primary
+CLIP ViT-B/32,512-D aligned image-text,freeze plus linear head,605 MB HF weights,measured i3,OpenAI MIT upstream and HF card terms,classification retrieval prompts,executed,https://github.com/openai/CLIP
+OpenCLIP ViT-B/32,aligned image-text,freeze plus linear head,checkpoint specific,likely similar to CLIP,MIT code and checkpoint-specific terms,independent pretraining control,research only,https://github.com/mlfoundations/open_clip
+SigLIP base,aligned image-text,freeze plus linear head,base checkpoint,resource dependent,Apache-2.0 card,language comparator,research only,https://huggingface.co/google/siglip-base-patch16-224
+SigLIP2 base patch16 224,768-D aligned image-text,freeze plus linear head,base dual tower,Colab prepared,Apache-2.0 card,stronger language comparator,prepared,https://huggingface.co/google/siglip2-base-patch16-224
+DINOv2 small,384-D CLS and patch vectors,freeze plus linear head,88.25 MB safetensors,measure locally,Apache-2.0 card,compact visual and retrieval comparator,local benchmark,https://huggingface.co/facebook/dinov2-small
+DINOv3 ViT-S,image-only global and dense features,freeze plus linear head,checkpoint specific,small variants candidate,custom terms and access,region representation,research only,https://github.com/facebookresearch/dinov3
+ResNet-18,pooled convolutional vectors,freeze then consider limited tuning,11.7M params CPU,low cost,Torchvision code and weight provenance separately,classic transfer control,research only,https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html
+EfficientNet-B0,pooled convolutional vectors,freeze then consider limited tuning,5.3M params,low cost,card and checkpoint-specific provenance,compact transfer control,research only,https://arxiv.org/abs/1905.11946
+MobileNetV3-Small,pooled convolutional vectors,freeze plus linear head,2.5M params,low cost,card and checkpoint-specific provenance,mobile control,research only,https://arxiv.org/abs/1905.02244
+ConvNeXt-T,pooled convolutional vectors,freeze plus linear head,about 29M params,possible,checkpoint-specific,architecture control,research only,https://arxiv.org/abs/2201.03545
+ViT-B/16,image patch features,freeze plus linear head,about 86M vision params,Colab if local RAM limited,checkpoint-specific,architecture control,research only,https://arxiv.org/abs/2010.11929
+Grounding DINO,text-conditioned boxes,prompt plus annotated evaluation,variant specific,prefer GPU for throughput,Apache-2.0 upstream,region proposals,research only,https://github.com/IDEA-Research/GroundingDINO
+OWLv2 Base,text-conditioned boxes,prompt plus annotated evaluation,base checkpoint,prefer GPU for throughput,checkpoint card,region proposals,research only,https://huggingface.co/google/owlv2-base-patch16-ensemble
+SAM,prompted masks,box or point prompt,variant specific,prefer GPU for throughput,Apache-2.0 upstream,region refinement,research only,https://github.com/facebookresearch/segment-anything
