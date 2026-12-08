@@ -83,6 +83,7 @@ def research_line_texture(image: Image.Image) -> dict:
 def make_report(image: Image.Image, quality: ImageQuality, legacy: dict, references: Sequence[Reference],
                 *, model_unavailable: bool = False) -> AdvancedReport:
     art = legacy["target_art_form"]
+    is_v4 = legacy.get("experimental_model") == "v4"
     lesson = LESSON_BY_ID[FOUNDATIONS[art]]
     if quality.limited_visibility:
         state = "insufficient_visibility"
@@ -92,7 +93,9 @@ def make_report(image: Image.Image, quality: ImageQuality, legacy: dict, referen
         state = "guided_review"
     elif not legacy["looks_like_artwork"]:
         state = "artwork_unconfirmed"
-    elif max(legacy["probabilities"].values(), default=0) < LOW_CONFIDENCE or legacy["predicted_art_form"] != art:
+    elif (legacy["predicted_art_form"] != art
+          or legacy.get("uncertain_prediction")
+          or (not is_v4 and max(legacy["probabilities"].values(), default=0) < LOW_CONFIDENCE)):
         state = "uncertain_style"
     else:
         state = "style_estimate"
@@ -110,12 +113,17 @@ def make_report(image: Image.Image, quality: ImageQuality, legacy: dict, referen
                                  limitations=["Lighting, surface and background affect the palette. Pigments are unknown."],
                                  related_lesson_ids=[lesson["id"]]))
     if state in {"style_estimate", "uncertain_style"}:
+        style_limits = (
+            ["Experimental V4 model: probabilities are uncalibrated; calibration, rights verification, and OOD validation remain pending.",
+             "Mixed, unfamiliar and unfinished work can resemble any of the four classes."]
+            if is_v4 else
+            ["Mixed, unfamiliar and unfinished work can resemble any of the four classes."]
+        )
         evidence.append(Evidence(feature_id="style_estimate", category="style",
                                  observation=(f"Closest of four styles: {legacy['predicted_art_form'].capitalize()}."
                                               if legacy["predicted_art_form"] else "The style is uncertain."),
                                  method=legacy["model_version"], evidence_type="classification_prediction",
-                                 validation_status="preliminary", limitations=[
-                                     "Mixed, unfamiliar and unfinished work can resemble any of the four classes."]))
+                                 validation_status="preliminary", limitations=style_limits))
     evidence.append(Evidence(feature_id="motifs_and_technique", category="feature",
                              observation="Review motifs, tools and technique with the lesson or an art teacher.",
                              method="evidence-policy-v1", evidence_type="curated_educational_guidance",

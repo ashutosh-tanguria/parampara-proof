@@ -80,9 +80,10 @@ class Settings:
     payment_webhook_secret: str = field(default="", repr=False)
     analysis_enhancement: bool = False
     vision_advanced_feedback: bool = False
-    vision_model_mode: str = "legacy"
+    vision_model_mode: str = "auto"
     vision_shadow: bool = False
     vision_review_token: str = field(default="", repr=False)
+    v4_artifact_dir: Path = field(default_factory=lambda: ROOT / "research_artifacts" / "v4")
     version: str = "1.1.0"
 
     @property
@@ -156,7 +157,22 @@ def load_settings() -> Settings:
     s.analysis_enhancement = env("AI_ANALYSIS_ENHANCEMENT_ENABLED") == "1"
     s.frame_ancestors = env("FRAME_ANCESTORS", s.frame_ancestors)
     s.vision_advanced_feedback = env("VISION_ADVANCED_FEEDBACK_ENABLED", "0") == "1"
-    s.vision_model_mode = env("VISION_MODEL_MODE", "legacy").strip().lower()
+    default_mode = "legacy" if hardened else "auto"
+    raw_mode = env("VISION_MODEL_MODE", default_mode).strip().lower()
+    mode_aliases = {
+        "auto": "auto",
+        "legacy": "legacy",
+        "review": "review",
+        "v4": "v4_experimental",
+        "v4_experimental": "v4_experimental",
+        "compare": "v4_compare",
+        "v4_compare": "v4_compare",
+    }
+    s.vision_model_mode = mode_aliases.get(raw_mode, default_mode)
     s.vision_shadow = env("VISION_SHADOW_MODE", "0") == "1"
     s.vision_review_token = env("VISION_REVIEW_TOKEN", "")
+    if env("VISION_V4_DIR"):
+        s.v4_artifact_dir = Path(env("VISION_V4_DIR"))
+        if not s.v4_artifact_dir.is_absolute():
+            s.v4_artifact_dir = ROOT / s.v4_artifact_dir
     return s

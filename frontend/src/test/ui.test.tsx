@@ -105,6 +105,26 @@ describe('ResultsView', () => {
     fireEvent.error(screen.getByAltText('Your uploaded artwork'))
     expect(screen.getByText(/deleted after 24 hours/i)).toBeInTheDocument()
   })
+
+  it('handles uncertain V4 predictions calmly without displaying misleading confidence or developer controls', () => {
+    wrap(
+      <ResultsView
+        report={makeReport({
+          experimental_model: 'v4',
+          uncertain_prediction: true,
+          model_version: 'CLIP openai/clip-vit-base-patch32 + LogisticRegression V4 (experimental) [uncalibrated]',
+          probabilities: { warli: 0.42, madhubani: 0.25, gond: 0.2, pattachitra: 0.13 },
+          style_match_score: 0.42,
+          confidence_note: 'Style estimate is uncertain. Mixed styles, lighting, framing, or unfamiliar subjects can produce ambiguous results.',
+        })}
+      />,
+    )
+    expect(screen.getByText('Style estimate is uncertain')).toBeInTheDocument()
+    expect(screen.queryByText(/Looks most like/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Low confidence: no style reaches 50%/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Developer comparison mode/)).not.toBeInTheDocument()
+    expect(screen.getByText(/style-similarity estimate from a small model/i)).toBeInTheDocument()
+  })
 })
 
 describe('ResponsiveImage', () => {

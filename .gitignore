@@ -34,3 +34,6 @@ backend/data/
 /ml/artifacts/
 /ml/reports/local/
 /ml/phase2b/candidates/
+
+# Private research artifacts and unverified dataset provenance
+/research_artifacts/

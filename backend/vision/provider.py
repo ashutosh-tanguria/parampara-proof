@@ -23,7 +23,9 @@ class VisionProvider(Protocol):
                           note: str | None) -> dict: ...
 
 
-def analyze_with_evidence(provider: VisionProvider, image: Image.Image, art: str, note: str | None):
+def analyze_with_evidence(provider: VisionProvider, image: Image.Image, art: str, note: str | None, *, v4_head=None):
     """Reuse the original embedding and guard in the opt-in visual evidence path."""
     embedding = provider.embed(image)
+    if v4_head is not None:
+        return provider.analyze_embedding(embedding, art, provider.artwork_probability(embedding), note, v4_head=v4_head), embedding
     return provider.analyze_embedding(embedding, art, provider.artwork_probability(embedding), note), embedding

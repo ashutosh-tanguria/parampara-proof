@@ -158,6 +158,8 @@ def artwork_reply(kb, message, question, art, lesson, analysis, previous, intent
         text = f"{record['observation']}. " + " ".join(advanced["quality"]["guidance"][:2])
     elif wanted == "motifs_and_technique":
         text = "This review cannot assess that motif or technique. Use the linked lesson to check the construction yourself."
+    elif wanted == "style_estimate" and analysis.get("predicted_art_form"):
+        text = f"Closest style estimate: {analysis['predicted_art_form'].capitalize()}. {analysis['confidence_note']} Try a lesson-based self-check to decide what to work on next."
     else:
         text = f"{analysis['confidence_note']} Try a lesson-based self-check to decide what to work on next."
     if not record:

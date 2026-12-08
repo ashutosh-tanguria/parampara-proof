@@ -196,21 +196,36 @@ class ModelService:
     def guidance_only(self, target: str, user_note: str | None = None) -> dict:
         return guidance_report(self.knowledge.kb, target, user_note, self.model_version)
 
-    def analyze_embedding(self, emb: np.ndarray, target: str, art_prob: float, user_note: str | None = None) -> dict:
+    def analyze_embedding(
+        self,
+        emb: np.ndarray,
+        target: str,
+        art_prob: float,
+        user_note: str | None = None,
+        *,
+        v4_head=None,
+    ) -> dict:
         info = self.knowledge.kb.get(target, {})
         name = info.get("name", target.capitalize())
-        probs_arr = self.clf.predict_proba([emb])[0]
-        probs = {str(c): round(float(p), 4) for c, p in zip(self.clf.classes_, probs_arr)}
-        top = max(probs, key=probs.get)
-        match = probs.get(target, 0.0)
+        is_v4 = v4_head is not None
+        active_version = v4_head.model_version if is_v4 else self.model_version
+        experimental_model = "v4" if is_v4 else None
 
         if art_prob < ARTWORK_THRESHOLD:
             return self._shape(
                 target=target, name=name, supported=True, probs={}, predicted=None, match=0.0, looks_like_artwork=False,
                 assessment="This image does not look like a painting or drawing, so no style estimate is shown. Try a clear, well-lit picture of the artwork itself.",
                 comment="", confidence_note="No style estimate was produced.", checks=[], strengths=[], improvements=[],
-                warnings=[], user_note=user_note, info=info,
+                warnings=[], user_note=user_note, info=info, model_version=active_version, experimental_model=experimental_model,
             )
+
+        if is_v4:
+            probs = v4_head.predict(emb)
+        else:
+            probs_arr = self.clf.predict_proba([emb])[0]
+            probs = {str(c): round(float(p), 4) for c, p in zip(self.clf.classes_, probs_arr)}
+        top = max(probs, key=probs.get)
+        match = probs.get(target, 0.0)
 
         checks, strengths, improvements = [], [], []
         for f in self.knowledge.clip_kb.get(target, {}).get("features", []):
@@ -230,28 +245,52 @@ class ModelService:
             strengths.append("No feature could be measured reliably enough to call out a strength.")
 
         warnings = []
-        if top == "madhubani" or target == "madhubani":
-            warnings.append("Madhubani is the model's weakest style (F1 0.49 in cross-validation), so results involving it are less reliable.")
-        assessment = f"The model's closest style is {top.capitalize()} ({probs[top] * 100:.0f}%). This is a style-similarity estimate, not a judgement of quality or authenticity."
-        if top != target:
-            assessment += f" It differs from your selected art form ({name})."
-        if probs[top] < LOW_CONFIDENCE:
-            note = "Low confidence: no style reaches 50%. Treat this result with caution."
+        uncertain_prediction = False
+        if is_v4:
+            ranked_probs = sorted(probs.values(), reverse=True)
+            margin = ranked_probs[0] - ranked_probs[1] if len(ranked_probs) > 1 else ranked_probs[0]
+            uncertain_prediction = (top != target) or (margin < 0.15) or (ranked_probs[0] < 0.5)
+            if uncertain_prediction:
+                assessment = (
+                    "The style signal is uncertain for this photograph. "
+                    "Use the reference example and lesson steps to review your work directly."
+                )
+                note = "Style estimate is uncertain. Mixed styles, lighting, framing, or unfamiliar subjects can produce ambiguous results."
+                comment = f"Uncertain style match for {name}; compare your artwork directly with the reference example."
+            else:
+                assessment = (
+                    f"This study shares visual characteristics with {name}. "
+                    "This is a style-similarity estimate, not a judgement of quality or authenticity."
+                )
+                note = "Uncalibrated style-similarity estimate. Treat percentages as relative visual similarity across four styles, not calibrated accuracy."
+                comment = f"Relative style-similarity estimate for {name}. These are model outputs, not measures of artistic correctness."
+            warnings.append("Style probabilities are uncalibrated estimates across four classes and can be wrong for unfamiliar or mixed artwork.")
         else:
-            note = "A rough estimate from a small model (about 79% accuracy in cross-validation). It can be wrong."
+            if top == "madhubani" or target == "madhubani":
+                warnings.append("Madhubani is the model's weakest style (F1 0.49 in cross-validation), so results involving it are less reliable.")
+            assessment = f"The model's closest style is {top.capitalize()} ({probs[top] * 100:.0f}%). This is a style-similarity estimate, not a judgement of quality or authenticity."
+            if top != target:
+                assessment += f" It differs from your selected art form ({name})."
+            if probs[top] < LOW_CONFIDENCE:
+                note = "Low confidence: no style reaches 50%. Treat this result with caution."
+            else:
+                note = "A rough estimate from a small model (about 79% accuracy in cross-validation). It can be wrong."
+            comment = f"Classifier probability for {name}: {match * 100:.0f}%. These are model outputs, not measures of artistic correctness."
         return self._shape(
             target=target, name=name, supported=True, probs=probs, predicted=top, match=match, looks_like_artwork=True,
-            assessment=assessment,
-            comment=f"Classifier probability for {name}: {match * 100:.0f}%. These are model outputs, not measures of artistic correctness.",
-            confidence_note=note, checks=checks, strengths=strengths[:3], improvements=improvements[:3], warnings=warnings,
-            user_note=user_note, info=info,
+            assessment=assessment, comment=comment, confidence_note=note, checks=checks,
+            strengths=strengths[:3], improvements=improvements[:3], warnings=warnings,
+            user_note=user_note, info=info, model_version=active_version, experimental_model=experimental_model,
+            uncertain_prediction=uncertain_prediction if is_v4 else None,
         )
 
     def _shape(self, *, target, name, supported, probs, predicted, match, looks_like_artwork, assessment, comment,
-               confidence_note, checks, strengths, improvements, warnings, user_note, info) -> dict:
-        return {
+               confidence_note, checks, strengths, improvements, warnings, user_note, info,
+               model_version: str | None = None, experimental_model: str | None = None,
+               uncertain_prediction: bool | None = None) -> dict:
+        out = {
             "target_art_form": target, "target_name": name, "automated_supported": supported,
-            "model_version": self.model_version, "probabilities": probs, "predicted_art_form": predicted,
+            "model_version": model_version or self.model_version, "probabilities": probs, "predicted_art_form": predicted,
             "style_match_score": round(match, 4), "overall_score": None,
             "overall_assessment": assessment, "style_match_comment": comment,
             "looks_like_artwork": looks_like_artwork, "confidence_note": confidence_note, "warnings": warnings,
@@ -259,3 +298,8 @@ class ModelService:
             "next_exercise": info.get("next_exercise") or "Practise basic border patterns and single-stroke outlines of this style.",
             "reference_image_slug": hero_image(target), "user_note": user_note, "language": "English",
         }
+        if experimental_model is not None:
+            out["experimental_model"] = experimental_model
+        if uncertain_prediction is not None:
+            out["uncertain_prediction"] = uncertain_prediction
+        return out

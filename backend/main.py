@@ -518,10 +518,23 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             result = await run_in_threadpool(educational, legacy, model_unavailable=True)
         else:
             def analyze_ready():
-                if not vision.advanced:
+                v4_head = vision.active_v4(svc)
+                compare = vision.v4_compare_active()
+                if not vision.advanced and v4_head is None and not compare:
                     return svc.analyze_image(im, art, note)
-                legacy, embedding = analyze_with_evidence(svc, im, art, note)
-                return educational(legacy, embedding)
+                report, embedding = analyze_with_evidence(svc, im, art, note, v4_head=v4_head)
+                if vision.advanced:
+                    report = educational(report, embedding)
+                if compare:
+                    art_prob = svc.artwork_probability(embedding) if report.get("looks_like_artwork") else 0.0
+                    cmp_result = vision.compare_embedding(embedding, art, report, art_prob, svc)
+                    # Model comparison stays strictly developer-only (server log / review API, never public UI).
+                    log.info("developer_model_comparison", extra={
+                        "art_form": art, "agreement": cmp_result.get("agreement"),
+                        "legacy": cmp_result["legacy"]["predicted_art_form"],
+                        "v4": cmp_result["v4"].get("predicted_art_form"),
+                    })
+                return report
 
             t0 = time.perf_counter()
             result = await run_inference(analyze_ready)

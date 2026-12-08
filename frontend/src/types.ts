@@ -56,6 +56,8 @@ export interface AreaForImprovement {
 export interface AnalysisReport {
   hybrid_report?: HybridReport
   advanced_analysis?: AdvancedAnalysis
+  experimental_model?: 'v4'
+  uncertain_prediction?: boolean
   id: string
   image_url: string
   target_art_form: string

@@ -72,12 +72,15 @@ def local_report(report: dict, index: KnowledgeIndex, external: bool, progress: 
             "id": review.id + "-compare", "title": "Repeat and compare", "minutes": 10,
             "activity": "Repeat a small section, changing only one technique. Compare the two studies side by side.",
         }), difficulty=item["stage"]))
+    limitations = ["The result cannot establish artistic quality, provenance, materials or maker identity."]
+    if report.get("experimental_model") == "v4":
+        limitations.append("Experimental V4 style probabilities are uncalibrated; independent test, rights verification, and OOD validation remain pending.")
     return HybridReport(
         evidence=ArtworkEvidence(
             intended_art_form=art, predicted_art_form=report.get("predicted_art_form"),
             class_probabilities=probabilities, model_version=report.get("model_version") if probabilities else None,
             assessment_status=state, confidence_warning=warning,
-            limitations=["The result cannot establish artistic quality, provenance, materials or maker identity."],
+            limitations=limitations,
             reference_ids=[item["id"] for item in advanced.get("references", ())],
             capture_guidance=measured.get("quality", {}).get("guidance", []),
             measured_palette=measured.get("palette", []),

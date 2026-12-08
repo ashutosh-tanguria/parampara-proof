@@ -53,8 +53,10 @@ function UploadedImage({ src }: { src: string }) {
 export function ResultsView({ report }: { report: AnalysisReport }) {
   const probs = report.probabilities ?? {}
   const top = Math.max(0, ...Object.values(probs))
+  const isV4 = report.experimental_model === 'v4'
+  const isUncertain = !!report.uncertain_prediction
   const showEstimate = report.automated_supported && report.looks_like_artwork
-  const lowConfidence = showEstimate && top < LOW_CONFIDENCE
+  const lowConfidence = showEstimate && !isV4 && top < LOW_CONFIDENCE
   const differs = !!report.predicted_art_form && report.predicted_art_form !== report.target_art_form
   const reference = REFERENCE_SLUG[report.target_art_form] ?? report.reference_image_slug
   const present = report.feature_checks.filter((feature) => feature.status === 'present')
@@ -90,15 +92,21 @@ export function ResultsView({ report }: { report: AnalysisReport }) {
               <p className="mt-2">{report.overall_assessment}</p>
               <p className="mt-2 text-sm">Flatten the artwork, turn off flash, and fill the frame with the sheet. Photograph an in-progress study once its main shapes are visible.</p>
               <LinkButton to={`/analyse?art_form=${report.target_art_form}`} variant="dark" className="mt-4">Try another image</LinkButton>
-            </div> : showEstimate ? <>
+            </div> : showEstimate ? (isUncertain ? <div className="space-y-3">
+              <p className="font-semibold">Style estimate is uncertain</p>
+              <p className="rounded-control bg-ochre-50 p-3 text-sm" role="status">{report.confidence_note || 'The visual signal is ambiguous. Use the reference example and lesson task to review your work directly.'}</p>
+              {differs && <p className="text-sm text-muted">Your selection stays {report.target_name}. Mixed styles, lighting, or unfinished work can make automated matching uncertain.</p>}
+            </div> : <>
               <p className="font-semibold">Looks most like <span className="capitalize">{report.predicted_art_form}</span></p>
               <p className="my-2 text-sm text-muted">Style similarity for {report.target_name} · {Math.round(report.style_match_score * 100)}%</p>
               <ProbabilityBars probabilities={probs} target={report.target_art_form} />
               {differs && <p className="mt-4 rounded-control bg-ochre-50 p-3 text-sm" role="status">Your selection stays {report.target_name}. The model found this study more similar to <span className="capitalize">{report.predicted_art_form}</span>. Mixed styles, modern interpretations and unfinished work can make these predictions less useful.</p>}
               {lowConfidence && <p className="mt-4 rounded-control bg-ochre-50 p-3 text-sm" role="alert">Low confidence: no style reaches 50%. Use the reference and the practice task to review your work.</p>}
-            </> : <div><Badge tone="ochre">Guidance only</Badge><p className="mt-3">{report.overall_assessment}</p></div>}
+            </>) : <div><Badge tone="ochre">Guidance only</Badge><p className="mt-3">{report.overall_assessment}</p></div>}
             {report.warnings.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-terracotta-dark">{report.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
-            {report.automated_supported && <p className="mt-4 flex items-start gap-2 border-t border-parchment-300 pt-3 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />This is a style-similarity estimate from a small model trained on 132 images. The bars show predictions across four styles.</p>}
+            {report.automated_supported && <p className="mt-4 flex items-start gap-2 border-t border-parchment-300 pt-3 text-sm text-muted"><Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{isV4
+              ? 'This is a style-similarity estimate from a small model (uncalibrated across four styles; mixed or unfamiliar artwork can be misclassified).'
+              : 'This is a style-similarity estimate from a small model trained on 132 images. The bars show predictions across four styles.'}</p>}
           </Card>
           {report.looks_like_artwork && <Card className="p-5"><h2 className="mb-2 text-xl font-semibold text-forest">Your next practice</h2><p className="leading-7">{report.next_exercise}</p></Card>}
         </section>
