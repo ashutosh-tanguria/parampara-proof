@@ -5,6 +5,12 @@ __pycache__/
 *.pyc
 .venv/
 .env
+.env.local
+.env.production
+.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.production
 uploads/
 backend/uploads/
 .DS_Store
