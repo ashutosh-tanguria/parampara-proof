@@ -119,6 +119,7 @@ test('reviewed artisan, booking, sandbox order and learner journal', async ({ pa
     }), 201)
     await checked(await h.request.put(`/api/shop/listings/${listing.id}/stock`, { data: { available: 1 } }))
     await l.goto(`/marketplace/${listing.id}`)
+    await capture(l, 'marketplace')
     await l.getByRole('button', { name: 'Add to cart' }).click()
     await l.getByRole('link', { name: 'View cart' }).click()
     await l.getByRole('button', { name: 'Reserve sandbox order' }).click()

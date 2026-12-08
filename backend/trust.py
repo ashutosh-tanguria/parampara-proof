@@ -242,6 +242,9 @@ def operations(request: Request, operator=Depends(staff), offset: int = Query(de
                    ORDER BY r.status IN ('submitted','under_review') DESC,r.id DESC LIMIT 60 OFFSET ?""", (offset,))]
             sections["audit"] = [dict(row) for row in conn.execute(
                 "SELECT * FROM product_audit ORDER BY id DESC LIMIT 60 OFFSET ?", (offset,))]
+            sections["deletion_requests"] = [dict(row) for row in conn.execute("""
+                SELECT d.user_id,d.requested_at,u.display_name FROM account_deletion_requests d
+                JOIN users u ON u.id=d.user_id ORDER BY d.requested_at LIMIT 60 OFFSET ?""", (offset,))]
             sections["knowledge"] = [{"id": doc.document_id, "title": doc.title, "status": doc.review_status}
                                      for doc in research.refresh_knowledge(request.app).docs.values()]
         if granted & {"administrator", "support"}:
@@ -254,6 +257,16 @@ def operations(request: Request, operator=Depends(staff), offset: int = Query(de
                  WHERE u.is_demo=0 AND julianday(p.viewed_at)>julianday('now','-30 days')) active_learning_accounts_30d,
                 (SELECT count(*) FROM lesson_progress p JOIN users u ON u.id=p.user_id WHERE u.is_demo=0 AND p.completed=1) completions,
                 (SELECT count(*) FROM lesson_progress p JOIN users u ON u.id=p.user_id WHERE u.is_demo=0 AND p.practised=1) lessons_practised,
+                (SELECT count(*) FROM guided_project_steps WHERE done=1) guided_steps_completed,
+                (SELECT count(*) FROM teaching_courses WHERE state='published') published_instructor_courses,
+                (SELECT count(*) FROM teaching_enrollments) free_course_enrollments,
+                (SELECT count(*) FROM teaching_progress) instructor_lessons_completed,
+                (SELECT count(*) FROM education_assignments) classroom_assignments,
+                (SELECT count(*) FROM teaching_ledger WHERE event='sale') sandbox_teaching_sales,
+                (SELECT count(*) FROM teaching_ledger WHERE event='refund') sandbox_teaching_refunds,
+                (SELECT coalesce(sum(net_minor),0) FROM teaching_ledger) sandbox_teaching_net_minor,
+                (SELECT count(*) FROM product_orders WHERE state='pending' AND mode='razorpay_test'
+                  AND expires_at<unixepoch() AND gateway_claim_until IS NOT NULL) test_orders_needing_reconciliation,
                 (SELECT count(*) FROM coach_turns) stored_coach_turns,
                 (SELECT count(*) FROM workshop_bookings WHERE state='confirmed') confirmed_bookings,
                 (SELECT count(*) FROM workshop_bookings WHERE state='attended') attendances,

@@ -1,15 +1,15 @@
 # Runtime dependencies.
 # Install CPU-only PyTorch first (much smaller than the default build):
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
-fastapi>=0.115,<1
+#   pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+fastapi>=0.163.2,<1
 uvicorn[standard]>=0.30,<1
-python-multipart>=0.0.9
+python-multipart>=0.0.34
 pydantic>=2.7,<3
-pillow>=10.3
+pillow>=13.0
 numpy>=1.26,<3
 joblib>=1.4
 filelock>=4.3.3,<5
 setuptools>=84.2.1,<85
 scikit-learn==1.6.1   # must match model_meta.json: the model was saved with this version
-transformers==4.57.6  # Phase 1 verified CLIP runtime, including the saved processor defaults
-torch>=2.6  # Transformers requires this minimum for the downloaded CLIP weight format
+transformers==5.24.1  # CLIP runs with the explicit PIL processor on the frozen revision
+torch==2.13.0  # verified against the existing CPU model cache

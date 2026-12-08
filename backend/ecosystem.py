@@ -1,16 +1,19 @@
 """Artisan publication, teaching and private learning support."""
 import json
+import time
 from datetime import UTC, datetime
 from typing import Literal
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from . import auth
+from . import auth, payments
 from .db import like_pattern
 from .errors import AppError
 from .lessons import LESSONS
+from .observability import request_id_var
 
 router = APIRouter(prefix="/api/studio")
 LANGUAGES = Literal["en", "hi", "bn", "or", "mr"]
@@ -22,8 +25,8 @@ class Body(BaseModel):
 
 
 def audit(conn, actor: int | None, action: str, subject: str, reason: str = ""):
-    conn.execute("INSERT INTO product_audit(actor_id,activity,subject,reason) VALUES (?,?,?,?)",
-                 (actor, action, subject, reason))
+    conn.execute("INSERT INTO product_audit(actor_id,activity,subject,reason,request_id) VALUES (?,?,?,?,?)",
+                 (actor, action, subject, reason, request_id_var.get()))
 
 
 def roles(conn, uid: int):
@@ -191,7 +194,9 @@ def create_workshop(req: Workshop, request: Request, user=Depends(auth.require_c
 PUBLIC_WORKSHOPS = """SELECT w.id,w.artisan_id,w.kind,w.title,w.art_form,w.description,w.skill,w.language,w.format,
         w.starts_at,w.minutes,w.capacity,w.price_minor,w.materials,w.outcomes,w.cancellation_policy,w.location,
         u.display_name,
-        w.capacity-(SELECT count(*) FROM workshop_bookings b WHERE b.workshop_id=w.id AND b.state!='cancelled') seats
+        w.capacity-(SELECT count(*) FROM workshop_bookings b WHERE b.workshop_id=w.id AND b.state!='cancelled')
+        -(SELECT count(*) FROM teaching_sales s JOIN product_orders o ON o.id=s.order_id
+          WHERE s.workshop_id=w.id AND o.state='pending' AND o.expires_at>unixepoch()) seats
         FROM workshops w JOIN users u ON u.id=w.artisan_id JOIN artisan_profiles a ON a.user_id=w.artisan_id
         JOIN product_reviews r ON r.user_id=w.artisan_id AND r.scope='artisan' AND r.subject='' AND r.status='approved'
         WHERE w.state='published' AND a.publication=1 AND u.is_demo=0
@@ -211,7 +216,7 @@ def workshops(request: Request, art: str | None = None, language: LANGUAGES | No
             AND (w.title LIKE ? ESCAPE '\\' OR w.description LIKE ? ESCAPE '\\') ORDER BY w.starts_at LIMIT 100""",
                             (datetime.now(UTC).isoformat(), art, art, language, language, skill, skill, max_price,
                              max_price, artisan_id, artisan_id, like_pattern(q), like_pattern(q)))
-        return {"workshops": [dict(row) for row in rows]}
+        return {"workshops": [dict(row) for row in rows], "paid_booking": payments.enabled(request.app.state.settings) == "local_test"}
 
 
 class WorkshopState(Body):
@@ -231,7 +236,16 @@ def workshop_state(wid: int, req: WorkshopState, request: Request, user=Depends(
                     or not row["meeting_url" if row["format"] == "online" else "location"]):
                 raise AppError(409, "workshop_state", "Only future drafts with a location or meeting link can be published.")
         else:
-            conn.execute("UPDATE workshop_bookings SET state='cancelled' WHERE workshop_id=? AND state='confirmed'", (wid,))
+            if row["price_minor"] and row["starts_at"] <= datetime.now(UTC).isoformat():
+                raise AppError(409, "workshop_started", "A paid session can only be cancelled before it starts.")
+            conn.execute("""INSERT INTO product_refunds(order_id,amount,state)
+                         SELECT o.id,o.subtotal+o.tax+o.fees,'completed' FROM product_orders o
+                         JOIN teaching_sales s ON s.order_id=o.id
+                         WHERE s.workshop_id=? AND o.state='sandbox_paid' AND o.mode='local_test'""", (wid,))
+            conn.execute("""UPDATE product_orders SET state=CASE state WHEN 'sandbox_paid' THEN 'sandbox_refunded'
+                         ELSE 'cancelled' END WHERE mode='local_test' AND state IN ('sandbox_paid','pending')
+                         AND id IN (SELECT order_id FROM teaching_sales WHERE workshop_id=?)""", (wid,))
+            conn.execute("UPDATE workshop_bookings SET state='cancelled',shared_analysis=NULL WHERE workshop_id=? AND state='confirmed'", (wid,))
         conn.execute("UPDATE workshops SET state=? WHERE id=?", (req.state, wid))
         audit(conn, user["id"], "workshop_" + req.state, str(wid))
     return {"ok": True}
@@ -247,23 +261,48 @@ def book(wid: int, request: Request, user=Depends(auth.require_user)):
         if not row or row["artisan_id"] == uid:
             raise AppError(404, "workshop_missing", "This workshop cannot be booked.")
         previous = conn.execute("SELECT id,state FROM workshop_bookings WHERE workshop_id=? AND learner_id=?", (wid, uid)).fetchone()
-        if previous and previous["state"] == "confirmed":
+        if previous and previous["state"] != "cancelled":
             return dict(previous)
-        if not row["seats"]:
-            raise AppError(409, "workshop_full", "This session is full.")
         if row["price_minor"]:
-            raise AppError(409, "paid_workshops_disabled", "Paid workshop bookings await activation.")
+            return reserve_paid_session(conn, request, row, uid)
+        if row["seats"] <= 0:
+            raise AppError(409, "workshop_full", "This session is full.")
         booking = conn.execute("""INSERT INTO workshop_bookings(workshop_id,learner_id,state) VALUES (?,?,'confirmed')
                                   ON CONFLICT(workshop_id,learner_id) DO UPDATE SET state='confirmed',shared_analysis=NULL,feedback=''
                                   RETURNING id,state""", (wid, uid)).fetchone()
         return dict(booking)
 
 
+def reserve_paid_session(conn, request, workshop, uid):
+    from . import commerce
+
+    if payments.enabled(request.app.state.settings) != "local_test":
+        raise AppError(409, "paid_workshops_disabled", "Paid session booking is available in the local sandbox.")
+    commerce.expire(conn)
+    existing = conn.execute("""SELECT o.id,s.workshop_id FROM product_orders o
+        LEFT JOIN teaching_sales s ON s.order_id=o.id WHERE o.buyer_id=? AND o.state='pending'""", (uid,)).fetchone()
+    if existing:
+        if existing["workshop_id"] == workshop["id"]:
+            return {"order_id": existing["id"], "state": "pending_payment"}
+        raise AppError(409, "pending_order", "Resolve your pending order before booking.")
+    if workshop["seats"] <= 0:
+        raise AppError(409, "workshop_full", "This session is full.")
+    oid = uuid4().hex
+    expiry = min(int(time.time()) + 1800, int(datetime.fromisoformat(workshop["starts_at"]).timestamp()))
+    amount = workshop["price_minor"]
+    conn.execute("""INSERT INTO product_orders(id,buyer_id,request_id,state,subtotal,mode,expires_at)
+                    VALUES (?,?,?,'pending',?,'local_test',?)""", (oid, uid, oid, amount, expiry))
+    conn.execute("""INSERT INTO teaching_sales(order_id,workshop_id,creator_id,title,gross_minor,fee_minor)
+                    VALUES (?,?,?,?,?,0)""", (oid, workshop["id"], workshop["artisan_id"], workshop["title"], amount))
+    audit(conn, uid, "session_sandbox_order_reserved", oid)
+    return {"order_id": oid, "state": "pending_payment"}
+
+
 @router.get("/bookings")
 def bookings(request: Request, user=Depends(auth.require_user)):
     uid = user["id"]
     with request.app.state.db.connect() as conn:
-        rows = conn.execute("""SELECT b.*,w.title,w.kind,w.starts_at,w.artisan_id,u.display_name AS learner,
+        rows = conn.execute("""SELECT b.*,w.title,w.kind,w.starts_at,w.artisan_id,w.price_minor,u.display_name AS learner,
                  CASE WHEN b.state='confirmed' AND w.state='published' THEN w.meeting_url ELSE '' END meeting_url
                  FROM workshop_bookings b JOIN workshops w ON w.id=b.workshop_id JOIN users u ON u.id=b.learner_id
                  WHERE b.learner_id=? OR w.artisan_id=? ORDER BY w.starts_at DESC LIMIT 150""", (uid, uid))
@@ -290,6 +329,10 @@ def update_booking(bid: int, req: BookingUpdate, request: Request, user=Depends(
         elif row["state"] != "confirmed":
             raise AppError(409, "booking_state", "Only confirmed bookings can be changed.")
         elif req.action == "cancel" and row["starts_at"] > datetime.now(UTC).isoformat():
+            if conn.execute("""SELECT 1 FROM teaching_sales s JOIN product_orders o ON o.id=s.order_id
+                    WHERE s.workshop_id=? AND o.buyer_id=? AND o.state='sandbox_paid'""",
+                    (row["workshop_id"], row["learner_id"])).fetchone():
+                raise AppError(409, "refund_required", "Use the sandbox order to refund this paid reservation.")
             conn.execute("UPDATE workshop_bookings SET state='cancelled',shared_analysis=NULL WHERE id=?", (bid,))
         elif req.action in {"attended", "no_show"} and row["artisan_id"] == uid and row["starts_at"] <= datetime.now(UTC).isoformat():
             conn.execute("UPDATE workshop_bookings SET state=?,feedback=?,shared_analysis=NULL WHERE id=?",

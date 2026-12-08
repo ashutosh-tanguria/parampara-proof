@@ -11,6 +11,7 @@ type Review = { id: number; scope: string; display_name: string; status: string;
 type Report = { id: number; resource_type: string; resource_id: string; category: string; detail: string; status: string; rationale: string }
 type Operations = {
   roles: string[]; reviews?: Review[]; reports?: Report[]; metrics?: Record<string, number | null>; provider?: Record<string, string>
+  deletion_requests?: { user_id: number; requested_at: string; display_name: string }[]
   audit?: { id: number; activity: string; created_at: string; subject: string; reason: string }[]
   knowledge?: { id: string; title: string; status: string }[]
   orders?: { id: string; state: string; mode: string; created_at: string }[]
@@ -96,6 +97,12 @@ export default function OperationsPage() {
       </section>}
       {data.orders && <section className={panel}><h2 className="text-2xl font-semibold">Test orders and refunds</h2>
         {data.orders.length ? <ul className="mt-3 space-y-2">{data.orders.map((item) => <li key={item.id}>{item.id.slice(0, 8)} · {displayStatus(item.state)} · {displayStatus(item.mode)} · {item.created_at} UTC</li>)}</ul> : <p>No test orders in this view.</p>}
+      </section>}
+      {data.deletion_requests && <section className={panel}>
+        <h2 className="text-2xl font-semibold">Account deletion requests</h2>
+        {data.deletion_requests.length ? <ul className="mt-3 space-y-2">{data.deletion_requests.map((item) =>
+          <li key={item.user_id}>{item.display_name} · Account {item.user_id} · {item.requested_at} UTC</li>)}</ul>
+          : <p>No requests in this view.</p>}
       </section>}
       {data.audit && <details className={panel}><summary className="min-h-11 cursor-pointer py-2 text-xl font-semibold">Audit events</summary>
         <ul className="space-y-2">{data.audit.map((item) => <li key={item.id}>{item.created_at} UTC · {displayStatus(item.activity)} · {item.subject} {item.reason}</li>)}</ul>

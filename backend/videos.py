@@ -32,9 +32,14 @@ def parse_youtube(url: str) -> str:
     """Return the 11-character video id from a YouTube link, or raise a 400."""
     from urllib.parse import parse_qs, urlparse
 
-    u = urlparse((url or "").strip())
-    host = (u.hostname or "").lower()
-    if u.scheme not in ("http", "https") or host not in YOUTUBE_HOSTS:
+    try:
+        u = urlparse((url or "").strip())
+        host = (u.hostname or "").lower()
+        allowed = (u.scheme in ("http", "https") and host in YOUTUBE_HOSTS
+                   and u.username is None and u.port in (None, 443 if u.scheme == "https" else 80))
+    except ValueError:
+        allowed = False
+    if not allowed:
         raise AppError(400, "invalid_youtube_link", "Please paste a YouTube link, for example https://www.youtube.com/watch?v=...")
     if host == "youtu.be":
         vid = u.path.lstrip("/").split("/")[0]

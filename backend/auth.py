@@ -263,6 +263,12 @@ def export_account(request: Request, user=Depends(require_user)):
     with request.app.state.db.connect() as db:
         queries = {
             "lesson_progress": "SELECT lesson_id,saved,completed,practised,viewed_at FROM lesson_progress WHERE user_id=?",
+            "course_enrollments": "SELECT course_id,created_at FROM teaching_enrollments WHERE learner_id=?",
+            "course_progress": "SELECT lesson_id,completed_at FROM teaching_progress WHERE learner_id=?",
+            "course_submissions": "SELECT lesson_id,reflection,feedback,submitted_at,reviewed_at FROM teaching_submissions WHERE learner_id=?",
+            "classroom_memberships": "SELECT group_id,joined_at FROM education_members WHERE learner_id=?",
+            "notification_preferences": "SELECT category,enabled FROM notification_preferences WHERE user_id=?",
+            "guided_project_progress": "SELECT project_id,project_version,step_id,done,note,updated_at FROM guided_project_steps WHERE user_id=?",
             "practice_plans": "SELECT analysis_id,art_form,reflection,exercises,updated_at FROM practice_plans WHERE user_id=?",
             "learning_goal": "SELECT goal,weekly_minutes,next_practice FROM learning_goals WHERE user_id=?",
             "personal_records": "SELECT id,kind,subject,summary,public,status FROM product_records WHERE owner_id=?",

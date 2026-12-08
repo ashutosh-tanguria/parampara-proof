@@ -1,7 +1,6 @@
 """Parampara Proof API. Run from the repository root: uvicorn backend.main:app"""
 import asyncio
 import contextlib
-import contextvars
 import json
 import logging
 import os
@@ -18,8 +17,25 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import auth, coach_provider, coach_threads, commerce, community_tools, ecosystem, hybrid, listings, messaging, trust, videos
+from . import (
+    activity,
+    auth,
+    classrooms,
+    coach_provider,
+    coach_threads,
+    commerce,
+    community_tools,
+    ecosystem,
+    hybrid,
+    listings,
+    messaging,
+    studio_learning,
+    teaching,
+    trust,
+    videos,
+)
 from . import chat as chat_module
 from .coach_knowledge import SemanticSearch, documents, normalize
 from .coach_workflow import FOLLOWUP, Preferences, answer
@@ -29,6 +45,7 @@ from .db import Database
 from .errors import AppError, error_response, install_error_handlers
 from .lessons import CONTEXT, LESSON_BY_ID, LESSONS, sources
 from .model_service import Knowledge, ModelService, friendly_model_error
+from .observability import request_id_var
 from .research import participation, reporting, reviews
 from .research import store as research
 from .stores import BoundedStore, RateLimiter
@@ -40,7 +57,6 @@ from .vision.registry import VisionRegistry
 from .vision.visual import assess_image, make_report, palette
 
 log = logging.getLogger("parampara")
-request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 
@@ -147,7 +163,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
 
     async def load_model_task(app: FastAPI):
         """Load CLIP and the classifier. Runs in the background so the API (and the content pages) are available
-        immediately, even during the first-run download of the CLIP weights."""
+        immediately while the approved cached weights are loading."""
         try:
             app.state.model = await run_in_threadpool(build_model)
             app.state.model_state = "ready"
@@ -215,6 +231,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
 
     app.add_middleware(coach_threads.CoachBodyLimit)
     app.add_middleware(AnalysisBodyLimit, max_bytes=settings.max_upload_bytes + 1024 * 1024)
+    if settings.trusted_hosts:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts, www_redirect=False)
     app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_credentials=False, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type"])
 
     @app.middleware("http")
@@ -230,16 +248,16 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
             limit = (videos.MAX_VIDEO_BYTES if path == "/api/videos/upload" else 4 * listings.MAX_IMAGE_BYTES if path.endswith("/images") else settings.max_upload_bytes) + 1024 * 1024
             coach_request = path == "/api/chat" or path.startswith("/api/coach/threads")
             research_request = path.startswith("/api/research/")
-            if coach_request or path.startswith(("/api/shop", "/api/studio", "/api/trust", "/api/community")):
+            if coach_request or path.startswith(("/api/shop", "/api/studio", "/api/trust", "/api/community", "/api/guided-projects", "/api/courses", "/api/classrooms", "/api/activity")):
                 limit = 64 * 1024 if path.endswith("/webhooks/razorpay") else 16 * 1024
             if research_request and not re.fullmatch(r"/api/research/studies/[^/]+/artwork", path):
                 limit = min(limit, 96 * 1024)
-            if request.method in {"POST", "PATCH"} and length and length.isdigit() and int(length) > limit:
+            if request.method in {"POST", "PUT", "PATCH"} and length and length.isdigit() and int(length) > limit:
                 response = error_response(413, "request_too_large", "The request is too large.")
             else:
                 response = await call_next(request)
             h = response.headers
-            if coach_request or research_request or path.startswith(("/api/auth", "/api/shop", "/api/studio", "/api/trust", "/api/conversations", "/api/community", "/api/analysis")):
+            if coach_request or research_request or path.startswith(("/api/auth", "/api/shop", "/api/studio", "/api/guided-projects/", "/api/courses", "/api/classrooms", "/api/activity", "/api/trust", "/api/conversations", "/api/community", "/api/analysis")):
                 h["Cache-Control"] = "private, no-store"
             h["X-Request-ID"] = rid
             h["X-Content-Type-Options"] = "nosniff"
@@ -254,7 +272,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                 log_path = "/api/coach/threads/{id}"
             if research_request:
                 log_path = "/api/research/{route}"
-            if path.startswith(("/api/studio/", "/api/trust/", "/api/shop/", "/api/community/")):
+            if path.startswith(("/api/studio/", "/api/trust/", "/api/shop/", "/api/community/", "/api/courses/", "/api/classrooms/", "/api/activity/")):
                 log_path = "/".join(path.split("/")[:3]) + "/{route}"
             log.info("request", extra={"method": request.method, "path": log_path, "status": response.status_code, "ms": round((time.perf_counter() - start) * 1000)})
             return response
@@ -783,6 +801,10 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
 
     app.include_router(community_tools.router)
     app.include_router(ecosystem.router)
+    app.include_router(studio_learning.router)
+    app.include_router(teaching.router)
+    app.include_router(classrooms.router)
+    app.include_router(activity.router)
     app.include_router(commerce.router)
     app.include_router(trust.router)
     app.include_router(auth.router)

@@ -37,14 +37,16 @@ class ModelIntegrityError(RuntimeError):
     """The model files are missing, changed, or incompatible with this environment."""
 
 
+CLIP_REVISION = "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"
+
 def friendly_model_error(e: Exception) -> str:
     """A short, plain-English reason for the UI and /api/health. Full details go to the server log only."""
     if isinstance(e, ModelIntegrityError):
         return str(e)
     text = f"{type(e).__name__} {e}".lower()
     if any(k in text for k in ("offline", "connect", "resolve", "timeout", "timed out", "max retries", "network", "ssl", "localentrynotfound", "couldn't find", "cannot find the requested files")):
-        return ("The CLIP model (about 600 MB) is not on this computer and could not be downloaded. "
-                "Connect to the internet once and restart the server, or run: python scripts/download_model.py")
+        return ("The approved CLIP model (about 600 MB) is missing from the local cache. "
+                "Mount the approved cache and restart the server.")
     if "memory" in text:
         return "Not enough memory to load the model. Close other programs (2 GB of free RAM is needed) and restart the server."
     return "The model could not be loaded. See the server log for details."
@@ -123,8 +125,8 @@ class ModelService:
         if threads:
             torch.set_num_threads(threads)
         t0 = time.perf_counter()
-        model = CLIPModel.from_pretrained(self.clip_name).eval()
-        processor = CLIPProcessor.from_pretrained(self.clip_name)
+        model = CLIPModel.from_pretrained(self.clip_name, revision=CLIP_REVISION, local_files_only=True).eval()
+        processor = CLIPProcessor.from_pretrained(self.clip_name, revision=CLIP_REVISION, local_files_only=True, backend="pil")
         self._clip = (model, processor, torch)
         prompts = GUARD_ART_PROMPTS + GUARD_OTHER_PROMPTS
         with torch.no_grad():
@@ -163,9 +165,9 @@ class ModelService:
             return {}
         model, processor, _ = self._clip
         # The research cache uses the original slow PIL pipeline.
-        if processor.image_processor.__class__.__name__ != "CLIPImageProcessor":
+        if processor.image_processor.__class__.__name__ != "CLIPImageProcessorPil":
             return {}
-        return {"model": self.clip_name, "revision": model.config._commit_hash, "dimensions": model.config.projection_dim}
+        return {"model": self.clip_name, "revision": CLIP_REVISION, "dimensions": model.config.projection_dim}
 
     def artwork_probability(self, emb: np.ndarray) -> float:
         """Zero-shot probability that the image is a painting or drawing rather than a photo, screenshot or document."""

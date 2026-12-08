@@ -59,6 +59,8 @@ export function Navbar() {
             <Search className="h-5 w-5" aria-hidden="true" />
           </Link>
           <Menu label={unread ? `${t('Menu')}, ${unread} unread messages` : t('Menu')} button={<><Grid2x2 className="h-5 w-5" aria-hidden="true" /><span lang={language} className="hidden lg:inline">{t('Menu')}</span><Badge n={unread} /></>}>
+            <Link to="/interactive-studio" role="menuitem" className={menuItem} lang={language}>{t('Interactive Art Studio')}</Link>
+            <Link to="/courses" role="menuitem" className={menuItem} lang={language}>{t('Courses')}</Link>
             <Link to="/teachers" role="menuitem" className={menuItem} lang={language}>{t('Artisans')}</Link>
             <Link to="/artisans" role="menuitem" className={menuItem}>Approved artisan directory</Link>
             <Link to="/workshops" role="menuitem" className={menuItem} lang={language}>{t('Workshops')}</Link>
@@ -79,6 +81,7 @@ export function Navbar() {
                 Signed in as <strong>{user.display_name}</strong> ({user.role === 'craftsperson' ? 'Craftsperson' : 'Learner'})
               </p>
               <Link to="/account" role="menuitem" className={menuItem}>My profile</Link>
+              <Link to="/notifications" role="menuitem" className={menuItem}>Notifications</Link>
               <Link to="/orders" role="menuitem" className={menuItem}>{t('Orders')}</Link>
               <Link to="/records" role="menuitem" className={menuItem}>My records</Link>
               {user.role === 'craftsperson' && <Link to="/artisan-studio" role="menuitem" className={menuItem}>{t('Artisan studio')}</Link>}

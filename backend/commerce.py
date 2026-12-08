@@ -2,6 +2,7 @@
 import json
 import time
 import uuid
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, Request
@@ -55,8 +56,10 @@ def buyer_order(conn, uid, order_id):
 def serialize(conn, row):
     items = conn.execute("SELECT listing_id,title,unit_price,quantity,fulfillment FROM product_order_items WHERE order_id=?",
                          (row["id"],))
+    teaching = conn.execute("SELECT course_id,workshop_id,title FROM teaching_sales WHERE order_id=?", (row["id"],)).fetchone()
+    offer = {"course" if teaching["course_id"] else "workshop": dict(teaching)} if teaching else {}
     return {key: row[key] for key in ("id", "state", "subtotal", "tax", "fees", "currency", "mode", "expires_at", "gateway_url")} | {
-        "items": [dict(item) for item in items]}
+        "items": [dict(item) for item in items], **offer}
 
 
 CART = """SELECT c.listing_id,l.owner_id,l.title,c.quantity,l.price_inr*100 unit_price,
@@ -213,6 +216,10 @@ def transition(oid: str, action: Literal["cancel","local-pay","refund","gateway-
             restore_stock(conn, oid)
             conn.execute("UPDATE product_orders SET state='cancelled' WHERE id=?", (oid,))
         elif action == "refund" and row["state"] == "sandbox_paid":
+            workshop = conn.execute("""SELECT w.starts_at FROM teaching_sales s
+                                    JOIN workshops w ON w.id=s.workshop_id WHERE s.order_id=?""", (oid,)).fetchone()
+            if workshop and datetime.fromisoformat(workshop["starts_at"]).timestamp() <= time.time():
+                raise AppError(409, "refund_window_closed", "This workshop refund window closed when the session started.")
             state = "requested" if row["mode"] == "razorpay_test" else "completed"
             if state == "completed":
                 restore_stock(conn, oid)

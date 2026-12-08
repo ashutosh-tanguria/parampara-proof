@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ReportContent } from '../components/ReportContent'
 import { Arts, Languages, ProductAccount, ProductData, ProductPage } from '../components/ProductUI'
 import { MessageButton } from '../components/MessageButton'
@@ -17,7 +17,7 @@ export type Workshop = {
 }
 type Booking = {
   id: number; title: string; kind: string; state: string; starts_at: string; artisan_id: number; learner_id: number
-  learner: string; meeting_url: string; shared_analysis: string | null; feedback: string
+  learner: string; meeting_url: string; shared_analysis: string | null; feedback: string; price_minor: number
 }
 type SharedPractice = { target_art_form: string; next_exercise: string; overall_assessment: string }
 
@@ -35,7 +35,8 @@ function BookingRow({ booking, userId, reload }: { booking: Booking; userId: num
     {booking.meeting_url && <a className="inline-flex min-h-11 items-center underline" href={booking.meeting_url} rel="noreferrer">Open meeting link</a>}
     {booking.feedback && <p className="mt-2">Host feedback · {booking.feedback}</p>}
     <div className="mt-2 flex flex-wrap gap-2">
-      {confirmed && future && <Button variant="outline" disabled={action.pending} onClick={() => void action.send(base, 'PATCH', { action: 'cancel' })}>Cancel booking</Button>}
+      {confirmed && future && !!booking.price_minor && !instructor && <Link className="editorial-link" to="/orders">Manage paid reservation</Link>}
+      {confirmed && future && !booking.price_minor && <Button variant="outline" disabled={action.pending} onClick={() => void action.send(base, 'PATCH', { action: 'cancel' })}>Cancel booking</Button>}
       {confirmed && !future && instructor && <form className="w-full" onSubmit={(e) => {
         e.preventDefault()
         const data = new FormData(e.currentTarget, e.nativeEvent instanceof SubmitEvent ? e.nativeEvent.submitter : null)
@@ -96,7 +97,8 @@ export default function WorkshopsPage() {
     const artisan = params.get('artisan')
     return artisan && /^\d+$/.test(artisan) ? 'artisan_id=' + artisan : ''
   })
-  const results = useApi<{ workshops: Workshop[] }>(`/api/studio/workshops?${query}`)
+  const results = useApi<{ workshops: Workshop[]; paid_booking: boolean }>(`/api/studio/workshops?${query}`)
+  const navigate = useNavigate()
   const bookings = useApi<{ bookings: Booking[] }>(user ? `/api/studio/bookings?account=${user.id}` : null)
   const action = useProductAction(() => { results.reload(); bookings.reload() })
   return <ProductPage title={t('Workshops')}>
@@ -115,7 +117,7 @@ export default function WorkshopsPage() {
       <Button type="submit">Find sessions</Button>
     </form>
     <p role="status">{action.notice}</p>
-    <ProductData result={results}>{({ workshops }) => workshops.length ? <ul className="grid gap-4 md:grid-cols-2">
+    <ProductData result={results}>{({ workshops, paid_booking }) => workshops.length ? <ul className="grid gap-4 md:grid-cols-2">
       {workshops.map((workshop) => <li className={panel} key={workshop.id}>
         <p className="capitalize text-muted">{workshop.kind} · {workshop.art_form} · {languages[workshop.language]}</p>
         <h2 className="my-1 text-2xl font-semibold">{workshop.title}</h2>
@@ -126,9 +128,13 @@ export default function WorkshopsPage() {
           <p>{workshop.materials}</p><p>{workshop.outcomes}</p><p>{workshop.cancellation_policy}</p>
         </details>
         <WorkshopReviews id={workshop.id} />
-        {workshop.price_minor > 0 ? <p className="text-sm">Paid bookings await activation.</p> : user
+        {workshop.price_minor > 0 && !paid_booking ? <p className="text-sm">Paid booking is available in the local sandbox.</p> : user
           ? <Button disabled={!workshop.seats || action.pending || user.id === workshop.artisan_id}
-            onClick={() => void action.send(`/api/studio/workshops/${workshop.id}/bookings`, 'POST', undefined, 'Booking confirmed.')}>Book a seat</Button>
+            onClick={async () => {
+              const result = await action.send<{ order_id?: string }>(`/api/studio/workshops/${workshop.id}/bookings`, 'POST', undefined,
+                workshop.price_minor ? 'Seat reserved for sandbox payment.' : 'Booking confirmed.')
+              if (typeof result === 'object' && result?.order_id) navigate('/orders')
+            }}>{workshop.price_minor > 0 ? 'Reserve sandbox seat' : 'Book a seat'}</Button>
           : <Link className="underline" to="/login">Log in to book</Link>}
         {user && user.id !== workshop.artisan_id && <div className="mt-3"><MessageButton toUserId={workshop.artisan_id} contextType="teacher" label="Ask the host" /><ReportContent resource="workshop" id={workshop.id} /></div>}
       </li>)}

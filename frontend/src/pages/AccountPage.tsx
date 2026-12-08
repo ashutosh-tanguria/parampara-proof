@@ -5,7 +5,8 @@ import { FieldError, RequireLogin, inputClass } from '../components/ui/extras'
 import { useToast } from '../components/ui/Toast'
 import { ApiError, apiFetch } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { usePageTitle } from '../lib/hooks'
+import { useApi, usePageTitle } from '../lib/hooks'
+import { useProductAction } from '../lib/product'
 import { jsonInit } from '../lib/upload'
 import { ART_FORM_OPTIONS, type Me } from '../typesCraft'
 
@@ -17,6 +18,8 @@ function ProfileForm({ me }: { me: Me }) {
   const [art, setArt] = useState(me.art_form ?? '')
   const [region, setRegion] = useState(me.region)
   const [error, setError] = useState<string | null>(null)
+  const deletion = useApi<{ requested_at: string | null }>(`/api/activity/deletion?account=${me.id}`)
+  const activity = useProductAction(deletion.reload)
   const craft = me.role === 'craftsperson'
 
   const save = async (e: FormEvent) => {
@@ -72,6 +75,22 @@ function ProfileForm({ me }: { me: Me }) {
         <h2 className="text-xl font-semibold">Account data</h2>
         <p className="mt-1 text-sm text-muted">Download your profile, lesson progress, practice journal and personal records. Manage research consent and data in the research workspace.</p>
         <a href="/api/auth/export" className="inline-flex min-h-11 items-center underline">Download my account data</a>
+        <div><Link className="editorial-link" to="/notifications">Notification preferences</Link></div>
+        <details className="mt-4 border-t border-parchment-400 pt-3">
+          <summary className="cursor-pointer font-semibold">Account deletion request</summary>
+          <p className="my-2 text-sm">A staff member reviews account deletion requests. Financial and operational records may have separate retention requirements.</p>
+          {deletion.data?.requested_at
+            ? <Button variant="outline" disabled={activity.pending} onClick={() => void activity.send('/api/activity/deletion', 'DELETE', undefined, 'Deletion request withdrawn.')}>Withdraw deletion request</Button>
+            : <form onSubmit={(event) => {
+              event.preventDefault()
+              const confirmation = new FormData(event.currentTarget).get('confirmation')
+              void activity.send('/api/activity/deletion', 'POST', { confirm: confirmation }, 'Deletion request submitted.')
+            }}>
+              <label className="block text-sm">Type REQUEST DELETION to confirm<input className={inputClass} name="confirmation" required maxLength={16} /></label>
+              <Button type="submit" className="mt-2" variant="outline" disabled={activity.pending || !deletion.data}>Request account deletion</Button>
+            </form>}
+          <p className="mt-2 text-sm" role="status">{activity.notice}</p>
+        </details>
       </section>
     </div>
   )

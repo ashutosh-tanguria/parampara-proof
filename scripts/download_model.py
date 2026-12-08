@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 def main() -> None:
     from backend.config import load_settings
+    from backend.model_service import CLIP_REVISION
 
     settings = load_settings()
     # The Hugging Face cache settings are read when these libraries are imported.
@@ -16,8 +17,8 @@ def main() -> None:
 
     name = json.loads((settings.model_dir / "model_meta.json").read_text(encoding="utf-8"))["clip_model"]
     print("Downloading", name, flush=True)
-    CLIPModel.from_pretrained(name)
-    CLIPProcessor.from_pretrained(name)
+    CLIPModel.from_pretrained(name, revision=CLIP_REVISION)
+    CLIPProcessor.from_pretrained(name, revision=CLIP_REVISION, backend="pil")
     print("Done. Set HF_HUB_OFFLINE=1 to run without network access.")
 
 

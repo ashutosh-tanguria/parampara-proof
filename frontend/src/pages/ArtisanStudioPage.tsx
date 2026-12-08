@@ -19,6 +19,7 @@ export default function ArtisanStudioPage() {
   return <ProductPage title={t('Artisan studio')}>
     <ProductAccount>{user?.role === 'craftsperson' ? <ProductData result={studio}>{({ profile, applications, workshops }) => <>
       <div className="flex flex-wrap gap-4 text-sm">
+        <Link className="underline" to="/creator-studio">Creator Studio and courses</Link>
         <Link className="underline" to="/account">Edit display name, region and bio</Link>
         <Link className="underline" to="/workshops">Manage bookings</Link>
         <Link className="underline" to="/orders">Manage seller orders</Link>

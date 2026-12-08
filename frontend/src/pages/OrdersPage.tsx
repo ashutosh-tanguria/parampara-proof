@@ -9,7 +9,7 @@ import { useLanguage } from '../lib/language'
 
 type Cart = { items: { listing_id: number; title: string; quantity: number; unit_price: number; available: number }[]; saved: { id: number; title: string }[]; subtotal: number }
 type Item = { listing_id: number; title: string; quantity: number; unit_price: number; fulfillment: string }
-type Order = { id: string; items: Item[]; state: string; mode: string; subtotal: number; tax: number; fees: number; gateway_url?: string }
+type Order = { id: string; items: Item[]; state: string; mode: string; subtotal: number; tax: number; fees: number; gateway_url?: string; course?: { course_id: string; title: string }; workshop?: { workshop_id: number; title: string } }
 type SellerLine = Item & { order_id: string; state: string; mode: string }
 const testState = (state: string) => displayStatus(state)
 
@@ -54,6 +54,8 @@ export default function OrdersPage() {
           return <li className={panel} key={order.id}>
             <h3 className="text-lg font-semibold">Order {order.id.slice(0, 8)} · {testState(order.state)}</h3>
             <p>Subtotal {rupees(order.subtotal)} · Tax {rupees(order.tax)} · Fees {rupees(order.fees)}</p>
+            {order.course && <p className="my-3"><Link className="editorial-link" to={`/courses/${order.course.course_id}`}>{order.course.title}</Link> · Course</p>}
+            {order.workshop && <p className="my-3"><Link className="editorial-link" to="/workshops">{order.workshop.title}</Link> · Session</p>}
             <ul className="my-3 space-y-2">{order.items.map((item) => <li key={item.listing_id}>
               {item.title} × {item.quantity} · {displayStatus(item.fulfillment)}
               {item.fulfillment === 'completed' && order.state === 'sandbox_paid' && <details>

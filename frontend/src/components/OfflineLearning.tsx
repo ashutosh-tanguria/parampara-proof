@@ -48,3 +48,34 @@ export function SaveLessonPack() {
     <span role="status" className="text-sm">{status}</span>
   </div>
 }
+
+const STUDIO_CACHE = 'pp-public-studio-v1'
+
+export function SaveStudioPack() {
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || !('caches' in window)) return null
+
+  async function save() {
+    setBusy(true)
+    setStatus('Saving illustrated projects and drawing tools…')
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js')
+      if (!registration.active) await navigator.serviceWorker.ready
+      const response = await fetch('/api/guided-projects/offline-assets', { credentials: 'omit', cache: 'no-store' })
+      if (!response.ok) throw new Error('No offline studio')
+      const { assets } = await response.json() as { assets: string[] }
+      if (assets.some((path) => path !== '/favicon.svg' && !/^\/assets\/[a-zA-Z0-9_.-]+\.(js|css)$/.test(path))) throw new Error('Invalid offline asset')
+      const cache = await caches.open(STUDIO_CACHE)
+      await cache.addAll([...assets, '/api/guided-projects', '/interactive-studio'].map((path) => new Request(path, { credentials: 'omit', cache: 'reload' })))
+      setStatus('Public Studio is ready for offline guest practice on this device.')
+    } catch {
+      setStatus('The Studio could not be saved. Try again when connected.')
+    } finally { setBusy(false) }
+  }
+
+  return <div className="mt-3 flex flex-wrap items-center gap-3">
+    <Button variant="outline" disabled={busy} onClick={() => void save()}>Save public Studio offline</Button>
+    <span className="text-sm" role="status">{status}</span>
+  </div>
+}

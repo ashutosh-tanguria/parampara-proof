@@ -34,7 +34,7 @@ export default function LearnPage() {
       <div className="max-w-3xl border-b border-ochre pb-6">
         <p className="eyebrow"><BookOpen size={15} aria-hidden="true" /> The practice studio</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight text-forest sm:text-6xl" lang={language}>{t('Learning paths')}</h1>
-        <SaveLessonPack />
+        <div className="mt-4 flex flex-wrap items-center gap-3"><LinkButton to="/interactive-studio">{t('Interactive Art Studio')}</LinkButton><LinkButton variant="outline" to="/courses">{t('Courses')}</LinkButton><SaveLessonPack /></div>
         <p className="mt-3 max-w-xl text-muted">Make your way from a first mark to a finished study. Every path includes written instructions, diagrams and a practice task. Lessons are in English.</p>
       </div>
       {recent && <LinkButton className="mt-5" to={`/learn/${recent.id}`} variant="outline">Resume {recent.title} <ArrowRight size={16} aria-hidden="true" /></LinkButton>}

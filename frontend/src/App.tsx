@@ -18,6 +18,11 @@ const AnalysePage = lazy(() => import('./pages/AnalysePage'))
 const ResultsPage = lazy(() => import('./pages/ResultsPage'))
 const LessonPage = lazy(() => import('./pages/LessonPage'))
 const LearnPage = lazy(() => import('./pages/LearnPage'))
+const ActivityPage = lazy(() => import('./pages/ActivityPage'))
+const ClassroomsPage = lazy(() => import('./pages/ClassroomsPage'))
+const CoursesPage = lazy(() => import('./pages/CoursesPage'))
+const CreatorStudioPage = lazy(() => import('./pages/CreatorStudioPage'))
+const InteractiveStudioPage = lazy(() => import('./pages/InteractiveStudioPage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const CommunityPage = lazy(() => import('./pages/CommunityPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
@@ -83,6 +88,16 @@ export function App() {
                 <Route path="/analysis/:id" element={<PilotIntervention><ResultsPage /></PilotIntervention>} />
                 <Route path="/learn" element={<LearnPage />} />
                 <Route path="/learn/:id" element={<LessonPage />} />
+                <Route path="/interactive-studio" element={<InteractiveStudioPage />} />
+                <Route path="/interactive-studio/:projectId" element={<InteractiveStudioPage />} />
+                <Route path="/courses" element={<CoursesPage />} />
+                <Route path="/courses/:courseId" element={<CoursesPage />} />
+                <Route path="/courses/:courseId/lessons/:lessonId" element={<CoursesPage />} />
+                <Route path="/creator-studio" element={<CreatorStudioPage />} />
+                <Route path="/creator-studio/:courseId" element={<CreatorStudioPage />} />
+                <Route path="/classrooms" element={<ClassroomsPage />} />
+                <Route path="/classrooms/:groupId" element={<ClassroomsPage />} />
+                <Route path="/notifications" element={<ActivityPage />} />
                 <Route path="/chat" element={<PilotIntervention><ChatPage /></PilotIntervention>} />
                 <Route path="/community" element={<CommunityPage />} />
                 <Route path="/portfolio" element={<PortfolioPage />} />

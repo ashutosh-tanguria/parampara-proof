@@ -11,7 +11,7 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/opt/hf-cache \
     PYTHONDONTWRITEBYTECODE=1 PORT=8000
 WORKDIR /app
 COPY requirements.txt ./
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+RUN pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
 COPY backend ./backend
 COPY scripts ./scripts
 RUN python scripts/verify_model.py \

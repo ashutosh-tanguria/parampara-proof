@@ -2,6 +2,7 @@
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -59,6 +60,7 @@ class Settings:
     strict_model_check: bool = False
     frame_ancestors: str = "'none'"
     production: bool = False
+    trusted_hosts: tuple[str, ...] = ()
     coach_provider: str = "local"
     coach_base_url: str = ""
     coach_model: str = ""
@@ -118,8 +120,22 @@ def load_settings() -> Settings:
     s.analyze_timeout_s = _float("ANALYZE_TIMEOUT_S", s.analyze_timeout_s)
     s.cleanup_interval_s = _float("CLEANUP_INTERVAL_S", s.cleanup_interval_s)
     s.strict_model_check = env("STRICT_MODEL_CHECK", "0") == "1"
-    s.production = env("APP_ENV", "development").lower() == "production"
-    s.auth_rate_limit_per_min = max(1 if s.production else 0, _int("AUTH_RATE_LIMIT_PER_MIN", 10))
+    profile = env("APP_ENV", "development").strip().lower()
+    if profile not in {"development", "test", "staging", "production"}:
+        raise RuntimeError("APP_ENV must be development, test, staging or production.")
+    s.production = profile == "production"
+    hardened = profile in {"staging", "production"}
+    if hardened:
+        origins = [urlsplit(origin) for origin in s.allowed_origins]
+        if not origins or any(origin.scheme != "https" or not origin.hostname or "*" in origin.hostname or origin.username is not None
+                              or origin.path or origin.query or origin.fragment for origin in origins):
+            raise RuntimeError("Staging and production require explicit HTTPS ALLOWED_ORIGINS.")
+        if not s.cookie_secure or len(s.session_secret) < 32 or s.session_secret == "change-me-to-a-long-random-string":
+            raise RuntimeError("Staging and production require secure cookies and a unique SESSION_SECRET.")
+        s.trusted_hosts = tuple(dict.fromkeys([origin.hostname for origin in origins] + ["localhost", "127.0.0.1"]))
+        s.rate_limit_per_min = max(1, s.rate_limit_per_min)
+        s.strict_model_check = True
+    s.auth_rate_limit_per_min = max(1 if hardened else 0, _int("AUTH_RATE_LIMIT_PER_MIN", 10))
     s.coach_provider = env("AI_COACH_PROVIDER", "local").strip().lower()
     s.coach_base_url = env("AI_COACH_BASE_URL", "").strip()
     s.coach_model = env("AI_COACH_MODEL", "").strip()
@@ -127,7 +143,7 @@ def load_settings() -> Settings:
     s.coach_timeout_s = min(12.0, max(1.0, _float("AI_COACH_TIMEOUT_SECONDS", 8.0)))
     s.coach_max_output_tokens = min(1000, max(100, _int("AI_COACH_MAX_OUTPUT_TOKENS", 450)))
     s.coach_allowed_hosts = tuple(host.strip().lower() for host in env("AI_COACH_ALLOWED_HOSTS", ",".join(s.coach_allowed_hosts)).split(",") if host.strip())
-    s.coach_allow_loopback = env("AI_COACH_ALLOW_LOOPBACK") == "1"
+    s.coach_allow_loopback = not hardened and env("AI_COACH_ALLOW_LOOPBACK") == "1"
     s.coach_max_retries = min(2, max(0, _int("AI_COACH_MAX_RETRIES", 1)))
     s.coach_reasoning_effort = env("AI_COACH_REASONING_EFFORT", "").strip()
     s.coach_daily_limit = max(0, _int("AI_DAILY_REQUEST_LIMIT", s.coach_daily_limit))

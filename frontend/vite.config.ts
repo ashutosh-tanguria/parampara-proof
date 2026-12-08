@@ -29,7 +29,7 @@ export default defineConfig({
   plugins: [react()],
   server: { port: 5173, proxy },
   preview: { port: 4173, proxy },
-  build: { sourcemap: false, chunkSizeWarningLimit: 600 },
+  build: { manifest: true, sourcemap: false, chunkSizeWarningLimit: 600 },
   test: {
     environment: 'jsdom',
     globals: true,

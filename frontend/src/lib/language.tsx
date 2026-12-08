@@ -25,7 +25,7 @@ const hindi = {
   'Enhanced AI is unavailable. The local report and practice plan are available above.': 'एआई व्याख्या उपलब्ध नहीं है। रिपोर्ट और अभ्यास योजना ऊपर उपलब्ध हैं।',
   'Share this tradition, assessment status and uncertainty flags with the configured AI provider for this request. The provider also receives public lessons and excerpts.':
     'इस अनुरोध के लिए कला परंपरा, आकलन की स्थिति और अनिश्चितता की जानकारी एआई सेवा से साझा करें। सेवा को सार्वजनिक पाठ और उनके अंश भी भेजे जाते हैं।',
-  Workshops: 'कार्यशालाएँ', 'Artisan studio': 'कलाकार का कार्यस्थल', Orders: 'ऑर्डर', Operations: 'संचालन',
+  'Interactive Art Studio': 'इंटरैक्टिव कला कार्यशाला', Courses: 'पाठ्यक्रम', Workshops: 'कार्यशालाएँ', 'Artisan studio': 'कलाकार का कार्यस्थल', Orders: 'ऑर्डर', Operations: 'संचालन',
   'Offline lessons': 'ऑफ़लाइन पाठ', 'You are offline': 'आप ऑफ़लाइन हैं', 'Interface language': 'इंटरफ़ेस की भाषा',
   'Regional navigation is a draft. Some pages and lessons use English.': 'क्षेत्रीय नेविगेशन का प्रारूप है। कुछ पृष्ठ और पाठ अंग्रेज़ी में हैं।',
 }
@@ -33,13 +33,13 @@ type Label = keyof typeof hindi
 export const languages = { en: 'English', hi: 'हिन्दी', bn: 'বাংলা', or: 'ଓଡ଼ିଆ', mr: 'मराठी' } as const
 type Language = keyof typeof languages
 const regional: Record<'bn' | 'or' | 'mr', Partial<Record<Label, string>>> = {
-  bn: { Explore: 'অন্বেষণ', Analyse: 'বিশ্লেষণ', Learn: 'শিখুন', 'Art Coach': 'শিল্প সহায়ক', Menu: 'মেনু', 'Log in': 'প্রবেশ করুন',
+  bn: { 'Interactive Art Studio': 'ইন্টারঅ্যাক্টিভ শিল্প কর্মশালা', Courses: 'পাঠক্রম', Explore: 'অন্বেষণ', Analyse: 'বিশ্লেষণ', Learn: 'শিখুন', 'Art Coach': 'শিল্প সহায়ক', Menu: 'মেনু', 'Log in': 'প্রবেশ করুন',
     Artisans: 'শিল্পী', Marketplace: 'বাজার', Community: 'সম্প্রদায়', Portfolio: 'কাজের সংগ্রহ', Workshops: 'কর্মশালা', Orders: 'অর্ডার',
     'Offline lessons': 'অফলাইন পাঠ', 'Interface language': 'ইন্টারফেসের ভাষা', 'You are offline': 'আপনি অফলাইনে আছেন' },
-  or: { Explore: 'ଅନ୍ୱେଷଣ', Analyse: 'ବିଶ୍ଳେଷଣ', Learn: 'ଶିଖନ୍ତୁ', 'Art Coach': 'କଳା ସହାୟକ', Menu: 'ମେନୁ', 'Log in': 'ଲଗ୍ ଇନ୍',
+  or: { 'Interactive Art Studio': 'ଇଣ୍ଟରାକ୍ଟିଭ୍ କଳା କର୍ମଶାଳା', Courses: 'ପାଠ୍ୟକ୍ରମ', Explore: 'ଅନ୍ୱେଷଣ', Analyse: 'ବିଶ୍ଳେଷଣ', Learn: 'ଶିଖନ୍ତୁ', 'Art Coach': 'କଳା ସହାୟକ', Menu: 'ମେନୁ', 'Log in': 'ଲଗ୍ ଇନ୍',
     Artisans: 'କଳାକାର', Marketplace: 'ବଜାର', Community: 'ସମୁଦାୟ', Portfolio: 'କାର୍ଯ୍ୟ ସଂଗ୍ରହ', Workshops: 'କର୍ମଶାଳା', Orders: 'ଅର୍ଡର',
     'Offline lessons': 'ଅଫଲାଇନ୍ ପାଠ', 'Interface language': 'ଇଣ୍ଟରଫେସର ଭାଷା', 'You are offline': 'ଆପଣ ଅଫଲାଇନ୍ ଅଛନ୍ତି' },
-  mr: { Explore: 'शोधा', Analyse: 'विश्लेषण', Learn: 'शिका', 'Art Coach': 'कला सहाय्यक', Menu: 'मेनू', 'Log in': 'लॉग इन',
+  mr: { 'Interactive Art Studio': 'परस्परसंवादी कला कार्यशाळा', Courses: 'अभ्यासक्रम', Explore: 'शोधा', Analyse: 'विश्लेषण', Learn: 'शिका', 'Art Coach': 'कला सहाय्यक', Menu: 'मेनू', 'Log in': 'लॉग इन',
     Artisans: 'कलाकार', Marketplace: 'बाजारपेठ', Community: 'समुदाय', Portfolio: 'कलाकृती संग्रह', Workshops: 'कार्यशाळा', Orders: 'ऑर्डर',
     'Offline lessons': 'ऑफलाइन धडे', 'Interface language': 'इंटरफेसची भाषा', 'You are offline': 'तुम्ही ऑफलाइन आहात' },
 }
