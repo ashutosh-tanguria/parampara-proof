@@ -18,6 +18,7 @@ OFF_TOPIC = re.compile(r"\b(weather|invoice|password|cryptocurrency|stock price|
                        r"javascript|write code|predict the lottery)\b")
 FOLLOWUP = re.compile(r"^(?:(?:and|what about) )?(?:why|how|tell me more|explain that|what does that mean|"
                       r"show me an example|more|can you explain|what about|how do i do that|why is that)(?: please| that| it)?$")
+CONTEXTUAL_FOLLOWUP = re.compile(r"\b(?:its|their|them|that part|this part|this step|those|it)\b")
 VISUAL = re.compile(r"\b(photo|my (?:work|painting|drawing|artwork)|result|observation|feedback|palette|swatch|"
                     r"weak|visibility|image|analysis|prediction|uncertain|confidence|pigments? did i use)\b")
 CONTEXT_NOTICE = "The private review is unavailable. Suggestions use the available learning context."
@@ -198,8 +199,12 @@ def answer(index: KnowledgeIndex, kb: dict, message: str, *, art_hint: str | Non
     lesson = lesson if lesson and lesson["art_form"] == art else None
     analysis = analysis if analysis and analysis["target_art_form"] == art else None
     is_followup = FOLLOWUP.fullmatch(question) and bool(last_question)
+    contextual_followup = (not is_followup and bool(last_question) and not explicit
+                           and bool(CONTEXTUAL_FOLLOWUP.search(question)))
     if is_followup:
         question = normalize(last_question)[:500]
+    elif contextual_followup:
+        question = f"{normalize(last_question)[:250]} {question}"[:500]
     review_reference = analysis and re.search(r"\b(references?|credited example)\b", question)
     if review_reference:
         intent = "artwork"
@@ -236,6 +241,9 @@ def answer(index: KnowledgeIndex, kb: dict, message: str, *, art_hint: str | Non
     if focus and topic in {None, "technique"}:
         chunk = index.docs[f"lesson-{focus}"]
         hits = [Hit(chunk, 1, "keyword"), *[h for h in hits if h.document.document_id != chunk.document_id][:2]]
+    if not hits and last_question and not is_followup and not contextual_followup:
+        hits = index.search(f"{normalize(last_question)[:250]} {query}", art=art, topic=topic,
+                            lesson=focus or (lesson["id"] if lesson else None), public_semantic=False)
     if not hits and topic:
         hits = index.search(topic, art=art, topic=topic)
     name = kb[art]["name"]

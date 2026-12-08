@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 _IMPORT_DATA = TemporaryDirectory(prefix="parampara-test-app-")
 os.environ.setdefault("DATA_DIR", str(Path(_IMPORT_DATA.name) / "data"))
 os.environ.setdefault("UPLOAD_DIR", str(Path(_IMPORT_DATA.name) / "uploads"))
+os.environ.setdefault("AI_COACH_PROVIDER", "local")
+os.environ.setdefault("AI_ANALYSIS_ENHANCEMENT_ENABLED", "0")
 
 from backend.config import load_settings  # noqa: E402
 from backend.main import create_app  # noqa: E402
@@ -30,6 +32,11 @@ def settings(tmp_path):
     s.rate_limit_per_min = 0  # disabled unless a test enables it
     s.data_dir = tmp_path / "data"
     s.dist_dir = tmp_path / "no-dist"
+    s.coach_provider = "local"
+    s.coach_base_url = ""
+    s.coach_model = ""
+    s.coach_api_key = ""
+    s.analysis_enhancement = False
     return s
 
 

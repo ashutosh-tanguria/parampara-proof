@@ -290,4 +290,7 @@ export interface HybridReport {
   teaching: Teaching[]
   next_upload: string
   external_available: boolean
+  enhancement?: { status: 'local_fallback' } | {
+    status: 'ai_assisted'; explanation: string; next_steps?: string[]; teaching: Teaching; exercise: CoachPractice; includes_observations?: boolean
+  } | null
 }

@@ -53,6 +53,7 @@ export interface AnalyzeOptions {
   onUploadProgress?: (fraction: number) => void
   onUploaded?: () => void
   timeoutMs?: number
+  shareArtworkEvidence?: boolean
 }
 
 /** XMLHttpRequest is used (not fetch) because it reports real upload progress and can be aborted. */
@@ -64,6 +65,7 @@ export function analyzeImage(file: File, artForm: string, note: string, opts: An
     form.append('art_form', artForm)
     if (note.trim()) form.append('user_note', note.trim().slice(0, 500))
     form.append('language', 'English')
+    if (opts.shareArtworkEvidence) form.append('share_artwork_evidence', 'true')
 
     xhr.open('POST', '/api/analyze')
     xhr.timeout = opts.timeoutMs ?? ANALYZE_TIMEOUT_MS

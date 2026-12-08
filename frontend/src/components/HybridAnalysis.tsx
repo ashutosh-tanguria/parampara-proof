@@ -16,24 +16,22 @@ function Readings({ item }: { item: Teaching }) {
   </details>
 }
 
-export function HybridAnalysis({ id, report }: { id: string; report: HybridReport }) {
+export function HybridAnalysis({ id, report }: { id?: string; report: HybridReport }) {
   const { t } = useLanguage()
   const { update, saving, progress, problem } = useLearning()
-  const [consent, setConsent] = useState(false)
+  const [override, setOverride] = useState<HybridReport['enhancement']>(null)
   const [pending, setPending] = useState(false)
-  const [explanation, setExplanation] = useState<{ explanation: string; teaching: Teaching } | null>(null)
   const [failed, setFailed] = useState(false)
+  const enhancement = override ?? report.enhancement
 
-  async function enhance() {
-    if (!consent || pending) return
+  async function tailorWithEvidence() {
+    if (!id || pending) return
     setPending(true)
-    setConsent(false)
     setFailed(false)
-    setExplanation(null)
     try {
-      const result = await apiFetch<{ status: string; explanation: string; teaching: Teaching }>(
-        `/api/analysis/${encodeURIComponent(id)}/explanation`, jsonInit('POST', { share_artwork_evidence: true }), 40000)
-      if (result.status === 'ai_assisted') setExplanation(result)
+      const result = await apiFetch<NonNullable<HybridReport['enhancement']>>(
+        `/api/analysis/${encodeURIComponent(id)}/explanation`, jsonInit('POST', { share_artwork_evidence: true }), 65000)
+      if (result.status === 'ai_assisted') setOverride(result)
       else setFailed(true)
     } catch {
       setFailed(true)
@@ -80,17 +78,30 @@ export function HybridAnalysis({ id, report }: { id: string; report: HybridRepor
       </dl>
       <ul className="mt-2">{report.evidence.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul>
     </details>
-    {report.external_available && <div className="no-print mt-5 border-t border-ochre pt-4">
-      <label className="flex min-h-11 items-start gap-3 text-sm">
-        <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-        {t('Share this tradition, assessment status and uncertainty flags with the configured AI provider for this request. The provider also receives public lessons and excerpts.')}
-      </label>
-      <Button disabled={!consent || pending} onClick={() => void enhance()}>{t('Request AI-assisted explanation')}</Button>
-      <div role="status" className="mt-3">
-        {pending && t('Preparing feedback')}
-        {failed && t('Enhanced AI is unavailable. The local report and practice plan are available above.')}
-        {explanation && <><h3 className="font-semibold">{t('AI-assisted explanation')}</h3><p>{explanation.explanation}</p><Readings item={explanation.teaching} /></>}
-      </div>
+    {enhancement && <div className="mt-5 border-t border-ochre pt-4">
+      {enhancement.status === 'local_fallback' ? <p className="text-sm text-muted">
+        {t('Enhanced AI is unavailable. The local report and practice plan are available above.')}
+      </p> : <>
+        <h3 className="font-semibold">{t('AI-assisted explanation')}</h3>
+        <p className="mt-1 whitespace-pre-line">{enhancement.explanation}</p>
+        {enhancement.next_steps && enhancement.next_steps.length > 0 && <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
+          {enhancement.next_steps.map((step) => <li key={step}>{step}</li>)}
+        </ol>}
+        <p className="mt-2 text-sm">{enhancement.exercise.activity}</p>
+        <Link className="inline-flex min-h-11 items-center underline" to={`/learn/${enhancement.exercise.lesson_id}`}>{enhancement.exercise.title}</Link>
+        <Readings item={enhancement.teaching} />
+      </>}
+      {id && report.external_available && (enhancement.status !== 'ai_assisted' || !enhancement.includes_observations) && (
+        <div className="no-print mt-4 border-t border-parchment-300 pt-3">
+          <p className="mb-2 text-xs text-muted">
+            Include minimized style probabilities and photo observations in the AI explanation. Your image and personal note are never sent.
+          </p>
+          <Button type="button" variant="outline" disabled={pending} onClick={() => void tailorWithEvidence()}>
+            {pending ? t('Preparing feedback') : 'Tailor explanation with visual observations'}
+          </Button>
+          {failed && <p role="status" className="mt-2 text-xs text-muted">{t('Enhanced AI is unavailable. The local report and practice plan are available above.')}</p>}
+        </div>
+      )}
     </div>}
   </section>
 }

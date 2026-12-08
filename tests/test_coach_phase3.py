@@ -213,7 +213,7 @@ def test_preliminary_signal_and_guidance_only(knowledge):
 
 
 @pytest.mark.parametrize("provider_case", ["disabled", "missing", "invalid_key", "timeout", "rate_limit", "malformed", "citation", "visual_claim", "valid"])
-def test_provider_fallback_and_consent(settings, monkeypatch, provider_case):
+def test_provider_is_automatic_and_keeps_raw_questions_local(settings, monkeypatch, provider_case):
     requests = []
     settings.coach_provider = "local" if provider_case == "disabled" else "openai-compatible"
     settings.coach_model = "controlled"
@@ -251,12 +251,62 @@ def test_provider_fallback_and_consent(settings, monkeypatch, provider_case):
     monkeypatch.setattr(coach_provider, "build_opener", lambda *_: Opener())
     with TestClient(create_app(settings, load_model=False)) as c:
         thread = new(c, art_form="warli")
-        send(c, thread, "What materials are used in Warli?")
-        send(c, thread, "What should I practise next?", allow_external=True)
-        assert not requests
-        reply = send(c, thread, "What materials are used in Warli?", allow_external=True).json()
+        question = "What materials are used in Warli? Private learner marker Q77."
+        reply = send(c, thread, question).json()
         expected = {"valid": "external", "disabled": "local"}.get(provider_case, "local_fallback")
         assert reply["provider"] == expected
         assert len(requests) == (0 if provider_case in {"disabled", "missing"} else 1)
         assert thread not in str(requests) and "test-secret" not in str(requests)
-        assert "What should I practise next?" not in str(requests)
+        assert "Q77" not in str(requests) and question not in str(requests)
+        if requests:
+            assert "Warli" in str(requests[0])
+
+
+def test_openrouter_free_router_fenced_json_and_retry(settings, monkeypatch):
+    calls = []
+    settings.coach_provider = "openai-compatible"
+    settings.coach_base_url = "https://openrouter.ai/api/v1"
+    settings.coach_model = "openrouter/free"
+    settings.coach_api_key = "or-secret"
+    settings.coach_max_retries = 1
+    monkeypatch.setattr(coach_provider.time, "sleep", lambda _s: None)
+
+    class FencedReply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def read(self, _):
+            content = '```json\n{"answer": "Warli uses thin rice paste painted with bamboo twigs on prepared surfaces.", "source_ids": ["warli-materials"]}\n```'
+            return json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": content}}]}).encode()
+
+    class Opener:
+        def open(self, request, timeout):
+            calls.append(json.loads(request.data))
+            if len(calls) == 1:
+                raise HTTPError(request.full_url, 429, "pool busy", None, None)
+            return FencedReply()
+
+    monkeypatch.setattr(coach_provider, "build_opener", lambda *_: Opener())
+    with TestClient(create_app(settings, load_model=False)) as c:
+        thread = new(c, art_form="warli")
+        reply = send(c, thread, "What materials are used in Warli?").json()
+        assert reply["provider"] == "external"
+        assert "rice paste" in reply["response"]
+        assert len(calls) == 2
+        assert calls[0]["provider"] == {"allow_fallbacks": True, "data_collection": "deny"}
+        assert calls[0]["reasoning"] == {"effort": "minimal"}
+        assert calls[0]["response_format"] == {"type": "json_object"}
+
+
+def test_followup_retains_warli_figure_context(settings):
+    with TestClient(create_app(settings, load_model=False)) as c:
+        thread = new(c, art_form="warli")
+        first = send(c, thread, "How do I draw a Warli human figure?").json()
+        assert first["lesson"]["id"] == "l-3"
+        followup = send(c, thread, "How should I draw its arms?").json()
+        assert followup["intent"] != "unsupported"
+        assert followup["lesson"]["id"] == "l-3"
+        assert followup["evidence"]

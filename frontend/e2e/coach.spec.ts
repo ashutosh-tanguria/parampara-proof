@@ -129,11 +129,10 @@ test('different signed-in sessions cannot load conversations or reviews', async 
   }
 })
 
-test('optional provider rate limit falls back to local teaching', async ({ page }) => {
+test('automatic provider rate limit falls back to local teaching', async ({ page }) => {
   test.skip(process.env.COACH_E2E_PROVIDER !== '1', 'Requires loopback provider fixture')
   await page.goto('/chat')
-  await page.getByRole('checkbox', { name: /Send this question to/ }).check()
   await ask(page, 'What materials are used in Warli?')
-  await expect(page.getByRole('log').getByText(/Optional provider unavailable. Answer from local notes/)).toBeVisible()
+  await expect(page.getByRole('log').getByText(/AI unavailable. Answer from local notes/)).toBeVisible()
   await expect(page.getByRole('log').getByText(/thin rice paste/)).toBeVisible()
 })

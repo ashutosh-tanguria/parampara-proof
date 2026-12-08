@@ -63,7 +63,7 @@ def test_legacy_upgrade_and_restore(tmp_path):
         assert len(conn.execute("SELECT version FROM product_migrations").fetchall()) >= 7
 
 
-def test_artwork_provider_consent_validation_and_owner(settings, monkeypatch):
+def test_artwork_auto_enhancement_and_legacy_evidence_consent(settings, monkeypatch):
     settings.analysis_enhancement = True
     settings.coach_provider = "openai-compatible"
     settings.coach_base_url = "https://api.groq.com/openai/v1"
@@ -102,17 +102,37 @@ def test_artwork_provider_consent_validation_and_owner(settings, monkeypatch):
         url = f"/api/analysis/{report['id']}/explanation"
         assert len(report["hybrid_report"]["practice"]) == 3
         assert not report["hybrid_report"]["evidence"]["class_probabilities"]
+        assert report["hybrid_report"]["enhancement"] == {"status": "local_fallback"}
+        assert len(calls) == 1
+        assert set(calls[0]) == {"tradition", "focus_options", "lessons", "public_excerpts"}
+        assert "PRIVATE-TEST-NOTE" not in str(calls[0]) and report["id"] not in str(calls[0])
         assert outsider.post(url, json={"share_artwork_evidence": True}).status_code == 404
         assert owner.post(url, json={"share_artwork_evidence": False}).status_code == 400
-        assert not calls
+        assert len(calls) == 1
         assert owner.post(url, json={"share_artwork_evidence": True}).json()["status"] == "local_fallback"
         mode["valid"] = True
         response = owner.post(url, json={"share_artwork_evidence": True})
         assert response.json()["status"] == "ai_assisted"
-        assert set(calls[-1]) == {"tradition", "assessment", "style_estimate_available", "has_warning", "focus_options",
-                                  "lessons", "public_excerpts"}
+        assert response.json()["includes_observations"] is True
+        assert {"tradition", "predicted_art_form", "model_probabilities", "assessment",
+                "style_estimate_available", "has_warning", "confidence_warning",
+                "capture_guidance", "measured_palette", "limitations",
+                "focus_options", "lessons", "public_excerpts"} <= set(calls[-1])
         assert "PRIVATE-TEST-NOTE" not in str(calls) and report["id"] not in str(calls)
         assert owner.get(f"/api/analysis/{report['id']}").json() == report
+        next_artwork = owner.post("/api/analyze", files={"image": ("sample.jpg", image_bytes(), "image/jpeg")},
+                                  data={"art_form": "pottery"}).json()
+        assert next_artwork["hybrid_report"]["enhancement"]["status"] == "ai_assisted"
+        assert next_artwork["hybrid_report"]["enhancement"]["includes_observations"] is False
+        opted_in = owner.post("/api/analyze", files={"image": ("sample.jpg", image_bytes(), "image/jpeg")},
+                              data={"art_form": "pottery", "share_artwork_evidence": "true",
+                                    "user_note": "PRIVATE-TEST-NOTE"}).json()
+        assert opted_in["hybrid_report"]["enhancement"]["status"] == "ai_assisted"
+        assert opted_in["hybrid_report"]["enhancement"]["includes_observations"] is True
+        assert "PRIVATE-TEST-NOTE" not in str(calls)
+        count = len(calls)
+        assert owner.get(f"/api/analysis/{next_artwork['id']}").json() == next_artwork
+        assert len(calls) == count
 
 
 def test_provider_configuration():

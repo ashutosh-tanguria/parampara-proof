@@ -65,8 +65,8 @@ class Settings:
     coach_base_url: str = ""
     coach_model: str = ""
     coach_api_key: str = field(default="", repr=False)
-    coach_timeout_s: float = 8.0
-    coach_max_output_tokens: int = 450
+    coach_timeout_s: float = 25.0
+    coach_max_output_tokens: int = 1500
     coach_allowed_hosts: tuple[str, ...] = ("api.groq.com", "api.openai.com", "openrouter.ai")
     coach_allow_loopback: bool = False
     coach_max_retries: int = 1
@@ -140,8 +140,8 @@ def load_settings() -> Settings:
     s.coach_base_url = env("AI_COACH_BASE_URL", "").strip()
     s.coach_model = env("AI_COACH_MODEL", "").strip()
     s.coach_api_key = env("AI_COACH_API_KEY", "").strip()
-    s.coach_timeout_s = min(12.0, max(1.0, _float("AI_COACH_TIMEOUT_SECONDS", 8.0)))
-    s.coach_max_output_tokens = min(1000, max(100, _int("AI_COACH_MAX_OUTPUT_TOKENS", 450)))
+    s.coach_timeout_s = min(35.0, max(1.0, _float("AI_COACH_TIMEOUT_SECONDS", 25.0)))
+    s.coach_max_output_tokens = min(2048, max(100, _int("AI_COACH_MAX_OUTPUT_TOKENS", 1500)))
     s.coach_allowed_hosts = tuple(host.strip().lower() for host in env("AI_COACH_ALLOWED_HOSTS", ",".join(s.coach_allowed_hosts)).split(",") if host.strip())
     s.coach_allow_loopback = not hardened and env("AI_COACH_ALLOW_LOOPBACK") == "1"
     s.coach_max_retries = min(2, max(0, _int("AI_COACH_MAX_RETRIES", 1)))

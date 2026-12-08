@@ -78,13 +78,11 @@ def test_contextual_local_and_external_coach(settings, monkeypatch):
     monkeypatch.setattr(coach_provider, "build_opener", lambda *_: Opener())
     with TestClient(create_app(settings, load_model=False)) as client:
         assert client.get("/api/coach/status").json() == {"external": "available"}
-        local = client.post("/api/chat", json={"message": "वारली अभ्यास", "lesson_id": "l-3"}).json()
-        assert local["provider"] == "local" and local["lesson"]["id"] == "l-3" and local["sources"]
-        assert not calls
-        data = {"message": "What materials does Warli use?", "allow_external": True}
+        data = {"message": "What materials does Warli use?"}
         private = client.post("/api/chat", json={**data, "analysis_id": "0" * 32}).json()
         assert private["provider"] == "local" and not calls
-        assert client.post("/api/chat", json=data).json()["provider"] == "external"
+        first = client.post("/api/chat", json={"message": "वारली अभ्यास", "lesson_id": "l-3"}).json()
+        assert first["provider"] == "external" and first["lesson"]["id"] == "l-3" and first["sources"]
         assert "curated_notes" in calls[0]["messages"][1]["content"] and "test-key" not in str(calls)
         fallback = client.post("/api/chat", json=data).json()
         assert fallback["provider"] == "local_fallback" and "Materials" in fallback["response"]

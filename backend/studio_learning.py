@@ -82,21 +82,54 @@ class Question(BaseModel):
 def step_coach(project_id: str, step_id: str, req: Question, request: Request):
     auth._check_origin(request)
     research.require_ai_access(request)
+    request.app.state.coach_rate_limit(request)
     item = find_project(project_id)
     index, step = find_step(item, step_id)
     words = set(re.findall(r"[^\W_]+", req.question.casefold()))
-    if words & {"materials", "tools", "supplies", "सामग्री"}:
+    language = "hi" if re.search(r"[\u0900-\u097f]", req.question) else "en"
+    next_step = item["steps"][index + 1] if index + 1 < len(item["steps"]) else None
+    if words & {"materials", "tools", "supplies", "colours", "colors", "colour", "color", "सामग्री", "रंग"}:
+        intent_label = "recommended materials and colours"
         reply = ", ".join(item["materials"]) + ". " + step["instruction"]
     elif words & {"next", "after", "अगला"}:
-        reply = (item["steps"][index + 1]["instruction"] if index + 1 < len(item["steps"])
+        intent_label = "what to draw next"
+        reply = (next_step["instruction"] if next_step
                  else step["check"] + " Add a reflection about one change you would try.")
-    elif words & {"why", "context", "tradition", "culture", "क्यों"}:
-        reply = item["context"]
-    elif words & {"explain", "simpler", "help", "difficulty", "check", "अनुभव", "समझाएँ", "कैसे"}:
+    elif words & {"why", "context", "tradition", "culture", "meaning", "pattern", "क्यों"}:
+        intent_label = "cultural context and why this pattern is used"
+        reply = item["context"] + " " + step["instruction"]
+    elif words & {"easier", "simpler", "simple", "beginner", "practice", "improve", "आसान", "अभ्यास"}:
+        intent_label = "an easier beginner practice variation and step-by-step guidance"
+        reply = step["instruction"] + " " + step["pitfall"] + " Self-check — " + step["check"]
+    elif words & {"explain", "help", "difficulty", "check", "part", "fill", "draw", "अनुभव", "समझाएँ", "कैसे"}:
+        intent_label = "step-by-step drawing guidance"
         reply = step["instruction"] + " " + step["pitfall"] + " Self-check — " + step["check"]
     else:
+        intent_label = "step-by-step exercise guidance"
         reply = "I can guide you through this exercise using the published steps. " + step["instruction"]
-    return {"text": reply, "source": "local", "step_title": step["title"], "references": item["sources"]}
+    source = "local"
+    if request.app.state.settings.coach_provider != "local":
+        step_notes = [
+            f"Art tradition: {item['art_form'].capitalize()}. Project: {item['title']} (Step {index + 1} of {len(item['steps'])}: {step['title']}).",
+            f"Materials: {', '.join(item['materials'])}.",
+            f"Step guidance: {reply}",
+            f"Common pitfall: {step['pitfall']}",
+            f"Self-check: {step['check']}",
+        ]
+        if next_step:
+            step_notes.append(f"Next step ({next_step['title']}): {next_step['instruction']}")
+        allowed = {f"{project_id}-{step_id}"}
+        kb_index = research.refresh_knowledge(request.app)
+        for hit in kb_index.search(f"{item['title']} {step['title']}", art=item["art_form"], limit=1):
+            step_notes.append(f"Background note ({hit.document.title}): {hit.document.content[:350]}")
+            allowed.add(hit.document.document_id)
+        rewritten = request.app.state.coach_gateway.rewrite(
+            f"Help a beginner with {intent_label} for the public exercise {item['title']}, step {step['title']}.",
+            "\n".join(step_notes), allowed, consent=True, language=language,
+        )
+        source = "external" if rewritten else "local_fallback"
+        reply = rewritten or reply
+    return {"text": reply, "source": source, "step_title": step["title"], "references": item["sources"]}
 
 
 @router.get("/offline-assets")

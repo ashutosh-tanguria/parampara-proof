@@ -208,3 +208,24 @@ def test_staging_configuration_and_trusted_hosts(settings, monkeypatch):
     with TestClient(create_app(settings, load_model=False), base_url="https://staging.example.invalid") as client:
         assert client.get("/api/health").status_code == 200
         assert client.get("/api/health", headers={"host": "outside.example.invalid"}).status_code == 400
+
+
+def test_studio_coach_uses_configured_ai_without_sharing_raw_question(settings, monkeypatch):
+    from backend.coach_provider import Gateway
+
+    settings.coach_provider = "openai-compatible"
+    calls = []
+
+    def rewrite(_gateway, prompt, notes, sources, **kwargs):
+        calls.append((prompt, notes, sources, kwargs))
+        return "Practise joining the triangle tips, then compare both widths."
+
+    monkeypatch.setattr(Gateway, "rewrite", rewrite)
+    with TestClient(create_app(settings, load_model=False)) as learner:
+        response = learner.post("/api/guided-projects/warli-standing/steps/step-1/coach",
+                                json={"question": "Explain this step. My private marker Q77."})
+        assert response.status_code == 200
+        assert response.json()["source"] == "external"
+        assert "compare both widths" in response.json()["text"]
+        assert len(calls) == 1 and "Q77" not in str(calls)
+        assert "Join the triangles" in calls[0][0]

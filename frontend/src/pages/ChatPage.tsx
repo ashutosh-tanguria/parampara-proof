@@ -95,7 +95,6 @@ function Coach({ storageKey, context, account, entryKey }: {
   const [text, setText] = useState('')
   const [pending, setPending] = useState(false)
   const [initial, setInitial] = useState(true)
-  const [allowExternal, setAllowExternal] = useState(false)
   const [notice, setNotice] = useState('')
   const { language } = useLanguage()
   const [voiceLang, setVoiceLang] = useState(`${language}-IN`)
@@ -194,7 +193,6 @@ function Coach({ storageKey, context, account, entryKey }: {
     setPreferences(DEFAULT_PREFS)
     setText('')
     setNotice('')
-    setAllowExternal(false)
     writeJSON(activeKey, null)
   }
 
@@ -202,7 +200,6 @@ function Coach({ storageKey, context, account, entryKey }: {
     const restored = await apiFetch<Thread>(`${ENDPOINT}/${id}`, { signal })
     setActive(threadConversation(restored))
     setPreferences(restored.preferences)
-    setAllowExternal(false)
     setText('')
     writeJSON(activeKey, id)
   })
@@ -242,15 +239,13 @@ function Coach({ storageKey, context, account, entryKey }: {
     const draft = { ...active, messages: history }
     setActive(draft)
     setText('')
-    const external = !retryId && canUseExternal && allowExternal
-    setAllowExternal(false)
     void perform(async (signal) => {
       const saved = draft.saved ? draft : await create(draft, signal)
       const done = Object.keys(progress).filter((key) => progress[key].completed || progress[key].practised)
       const result = await apiFetch<ChatReply>('/api/chat', { ...jsonInit('POST', {
         message, thread_id: saved.id, request_id: id, account_id: account,
-        allow_external: external, guest_done: account ? [] : done.slice(0, 30),
-      }), signal }, 24000)
+        guest_done: account ? [] : done.slice(0, 30),
+      }), signal }, 60000)
       const updated = { ...saved, title: saved.title === 'New chat' ?
         (saved.hasReview ? `${result.art_form ? result.art_form[0].toUpperCase() + result.art_form.slice(1) : 'Artwork'} review` : message.slice(0, 60)) : saved.title,
         art: result.art_form || saved.art, lessonId: result.art_form && saved.art && result.art_form !== saved.art ? null : saved.lessonId,
@@ -363,7 +358,7 @@ function Coach({ storageKey, context, account, entryKey }: {
                 <option value="">{label('Choose an art form', 'कला रूप चुनें')}</option>{forms.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}
               </select>
             </label>
-            <span className="mb-2 text-xs text-muted">{canUseExternal ? 'Local by default · optional AI available' : label('Local coach', 'स्थानीय मार्गदर्शक')}</span>
+            <span className="mb-2 text-xs text-muted">{canUseExternal ? 'AI Coach · grounded in public teaching notes' : label('Local coach', 'स्थानीय मार्गदर्शक')}</span>
           </div>
           {(active.saved || active.legacy) && <div className="flex flex-wrap gap-1">
             {active.saved && <Button variant="ghost" disabled={!ready} onClick={() => {
@@ -425,7 +420,7 @@ function Coach({ storageKey, context, account, entryKey }: {
               <div className={`max-w-[97%] break-words rounded-card px-4 py-3 sm:max-w-[92%] ${m.sender === 'user' ? 'bg-forest text-white' : m.error ? 'border border-terracotta/40 bg-terracotta-50' : 'bg-parchment-200'}`} dir="auto">
                 {m.sender === 'assistant' && !m.error ? <RichText text={m.text} /> : <p role={m.error ? 'alert' : undefined}>{m.text}</p>}
                 {m.contextNotice && <p className="mt-2 text-sm text-muted">{m.contextNotice}</p>}
-                {m.provider && m.provider !== 'local' && <p className="mt-2 text-xs text-muted">{m.provider === 'external' ? 'Reworded by the optional provider using curated notes' : 'Optional provider unavailable. Answer from local notes.'}</p>}
+                {m.provider && m.provider !== 'local' && <p className="mt-2 text-xs text-muted">{m.provider === 'external' ? 'AI Coach · based on curated notes' : 'AI unavailable. Answer from local notes.'}</p>}
                 {m.references?.map((slug) => <figure key={slug} className="mt-3 w-44 max-w-full text-xs text-muted">
                   <ResponsiveImage slug={slug} ratio="4 / 3" sizes="176px" imgClassName="!object-contain" /><figcaption className="mt-1"><ArtCredit slug={slug} /></figcaption>
                 </figure>)}
@@ -495,7 +490,6 @@ function Coach({ storageKey, context, account, entryKey }: {
             </div>
           </details>
           {listening && <p role="status" className="mb-2 text-sm text-forest">Listening…</p>}
-          {canUseExternal && <label className="mb-2 flex min-h-11 items-center gap-2 text-xs text-muted"><input checked={allowExternal} onChange={(e) => setAllowExternal(e.target.checked)} type="checkbox" /> Send this question to the configured AI provider. Include personal details only if you intend to share them.</label>}
           <div className="flex items-center gap-2" lang={hi ? 'hi' : 'en'}>
             <label htmlFor="chat-input" className="sr-only">{label('Type your message', 'अपना संदेश लिखें')}</label>
             <input id="chat-input" value={text} onChange={(e) => setText(e.target.value.slice(0, MAX_LEN))} dir="auto" maxLength={MAX_LEN} placeholder={label('Type your message', 'अपना संदेश लिखें')} className="min-h-12 min-w-0 flex-1 rounded-control border border-parchment-400 bg-white px-3" />

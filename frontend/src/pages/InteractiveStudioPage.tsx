@@ -19,7 +19,7 @@ const API = '/api/guided-projects'
 const FORMS = [['madhubani', 'Madhubani'], ['warli', 'Warli'], ['gond', 'Gond'], ['pattachitra', 'Pattachitra'], ['kalamkari', 'Kalamkari'], ['pottery', 'Pottery']]
 const nameOf = (slug: string) => FORMS.find(([id]) => id === slug)?.[1] ?? slug
 type Progress = Record<string, { done: boolean; note: string }>
-type CoachReply = { text: string; source: string; step_title: string; references: Project['sources'] }
+type CoachReply = { text: string; source: 'local' | 'external' | 'local_fallback'; step_title: string; references: Project['sources'] }
 
 function StepCoach({ project, step }: { project: Project; step: ProjectStep }) {
   const [question, setQuestion] = useState('')
@@ -30,7 +30,7 @@ function StepCoach({ project, step }: { project: Project; step: ProjectStep }) {
     setBusy(true)
     setStatus('')
     try {
-      const reply = await apiFetch<CoachReply>(`${API}/${project.id}/steps/${step.id}/coach`, jsonInit('POST', { question: text }))
+      const reply = await apiFetch<CoachReply>(`${API}/${project.id}/steps/${step.id}/coach`, jsonInit('POST', { question: text }), 60000)
       setHistory((turns) => [...turns.slice(-5), { question: text, reply }])
       setQuestion('')
     } catch (error) {
@@ -40,15 +40,15 @@ function StepCoach({ project, step }: { project: Project; step: ProjectStep }) {
   return <details className="rounded-card border border-parchment-400 bg-parchment-50 p-4">
     <summary className="cursor-pointer font-semibold text-forest">Art Coach · {step.title}</summary>
     <div className="mt-4 space-y-3">
-      <p className="text-sm text-muted">Local guidance in English based on the current exercise.</p>
+      <p className="text-sm text-muted">Guidance in English based on the current exercise.</p>
       <div className="flex flex-wrap gap-2">
-        {['Explain this step', 'What materials do I need?', 'What comes next?'].map((text) =>
+        {['Explain this step', 'Why is this pattern used?', 'What materials do I need?', 'Give me an easier exercise', 'What comes next?'].map((text) =>
           <Button key={text} variant="outline" disabled={busy} onClick={() => void ask(text)}>{text}</Button>)}
       </div>
       <div role="log" aria-label="Step Coach conversation" className="space-y-3">
         {history.map((item, index) => <div key={index} className="rounded-control bg-parchment-200 p-3 text-sm">
-          <p className="font-semibold">{item.question}</p><p className="my-2">{item.reply.text}</p>
-          <p className="text-muted">Source · {item.reply.step_title} and project readings</p>
+          <p className="font-semibold">{item.question}</p><p className="my-2 whitespace-pre-line">{item.reply.text}</p>
+          <p className="text-muted">{item.reply.source === 'external' ? 'AI Coach' : item.reply.source === 'local_fallback' ? 'AI unavailable · Local guidance' : 'Local guidance'} · {item.reply.step_title} and project readings</p>
           <ul>{item.reply.references.map((source) => <li key={source.url}><a className="editorial-link" href={source.url}>{source.title}</a></li>)}</ul>
         </div>)}
       </div>

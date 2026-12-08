@@ -24,6 +24,7 @@ const STAGES = [
   { id: 'preparing', label: 'Preparing feedback' },
 ] as const
 const NOTE_MAX = 500
+const AI_EVIDENCE_PREF_KEY = 'pp:ai_share_evidence'
 
 export default function AnalysePage() {
   usePageTitle('Analyse your artwork')
@@ -45,6 +46,9 @@ export default function AnalysePage() {
   const [warning, setWarning] = useState<string | null>(null)
   const [artForm, setArtForm] = useState<string>(params.get('art_form') ?? '')
   const [note, setNote] = useState('')
+  const [shareEvidence, setShareEvidence] = useState<boolean>(() => {
+    try { return localStorage.getItem(AI_EVIDENCE_PREF_KEY) === '1' } catch { return false }
+  })
   const [stage, setStage] = useState<RunStage>('uploading')
   const [uploadPct, setUploadPct] = useState(0)
   const [runError, setRunError] = useState<ApiError | null>(null)
@@ -121,6 +125,7 @@ export default function AnalysePage() {
         signal: ctrl.current.signal,
         onUploadProgress: (f) => setUploadPct(Math.round(f * 100)),
         onUploaded: () => setStage('analysing'),
+        shareArtworkEvidence: shareEvidence,
       })
       setStage('preparing')
       saveHistoryEntry({
@@ -275,6 +280,24 @@ export default function AnalysePage() {
             <p>{readiness.data.status === 'loading' ? 'The model is starting. Check again before submitting.' : 'The model is unavailable. You can still open a written lesson.'}</p>
             <button type="button" onClick={readiness.reload} className="min-h-11 font-semibold underline">Check model readiness</button>
           </div>}
+          <label className="mt-4 flex min-h-11 items-start gap-3 rounded-control border border-parchment-300 bg-parchment-50 p-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0"
+              checked={shareEvidence}
+              onChange={(e) => {
+                const next = e.target.checked
+                setShareEvidence(next)
+                try { localStorage.setItem(AI_EVIDENCE_PREF_KEY, next ? '1' : '0') } catch { /* ignore */ }
+              }}
+            />
+            <span>
+              <strong className="block font-medium">Include visual observations in automatic AI explanation</strong>
+              <span className="text-xs text-muted">
+                Shares only minimized style probabilities, uncertainty flags and photo-quality guidance with the configured AI provider. Your image and personal note are never sent.
+              </span>
+            </span>
+          </label>
           <div className="mt-6 flex justify-between">
             <Button variant="outline" onClick={() => setPhase('upload')}>{t('Back')}</Button>
             <Button disabled={!selectedForm || authLoading} onClick={run}>{selectedForm?.automated_supported === false ? 'Get written guidance' : t('Analyse artwork')}</Button>

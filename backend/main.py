@@ -222,6 +222,7 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
     posts = community_tools.PostStore(app.state.db, SAMPLE_POSTS)
     app.state.posts = posts
     gateway = coach_provider.Gateway(settings, app.state.db)
+    app.state.coach_gateway = gateway
     with app.state.db.connect() as db:
         db.executescript(coach_threads.SCHEMA)
     research.install(app.state.db)
@@ -283,6 +284,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
         wait = limiter.check(request.client.host if request.client else "unknown")
         if wait:
             raise AppError(429, "rate_limited", "Too many requests. Please wait a moment and try again.", {"Retry-After": str(int(wait))})
+
+    app.state.coach_rate_limit = rate_limit
 
     def kb() -> dict:
         return app.state.knowledge.kb
@@ -462,7 +465,8 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
     # ---- analysis -------------------------------------------------------------------------------------------
     @app.post("/api/analyze")
     async def analyze(request: Request, response: Response, image: UploadFile = File(...), art_form: str = Form(""), user_note: str | None = Form(None),
-                      language: str | None = Form("English"), _rl: None = Depends(rate_limit)):
+                      language: str | None = Form("English"), share_artwork_evidence: bool = Form(False),
+                      _rl: None = Depends(rate_limit)):
         auth._check_origin(request)
         await run_in_threadpool(research.require_ai_access, request)
         art = art_form.lower().strip()
@@ -533,12 +537,14 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                 swatches = [] if photo.limited_visibility else palette(im)[0]
                 return {"quality": {"guidance": photo.guidance}, "palette": [swatch.model_dump() for swatch in swatches]}
             result["photo_observations"] = await run_in_threadpool(local_photo)
-        result["hybrid_report"] = (await run_in_threadpool(structured_analysis, result, request)).model_dump()
+        result["hybrid_report"] = (await run_in_threadpool(
+            structured_analysis, result, request, automatic=True, include_observations=share_artwork_evidence
+        )).model_dump()
         analyses.put(file_id, {"owner": visitor(request, response), "report": result | {"created_at_epoch": time.time()}})
         response.headers["Cache-Control"] = "private, no-store"
         return result
 
-    def structured_analysis(record: dict, request: Request):
+    def structured_analysis(record: dict, request: Request, *, automatic: bool = False, include_observations: bool = False):
         user = auth.current_user(request)
         progress = {}
         if user:
@@ -546,8 +552,17 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                 progress = {row["lesson_id"]: dict(row) for row in db.execute(
                     "SELECT lesson_id, completed FROM lesson_progress WHERE user_id=?", (user["id"],)
                 )}
-        return hybrid.local_report(record, research.refresh_knowledge(app),
-                                   settings.analysis_enhancement and coach_provider.status(settings) == "available", progress)
+        index = research.refresh_knowledge(app)
+        external = settings.analysis_enhancement and coach_provider.status(settings) == "available"
+        report = hybrid.local_report(record, index, external, progress)
+        if automatic and settings.analysis_enhancement and settings.coach_provider != "local":
+            if include_observations:
+                report.enhancement = hybrid.enhance(report, gateway, include_observations=True)
+            else:
+                # Build a separate public template so the provider receives no artwork, observations or account progress.
+                public = hybrid.local_report({"target_art_form": record["target_art_form"]}, index, external)
+                report.enhancement = hybrid.enhance(public, gateway, include_observations=False)
+        return report
 
     @app.post("/api/analysis/{analysis_id}/explanation")
     def enhance_analysis(analysis_id: str, consent: hybrid.EnhancementRequest, request: Request, response: Response,
@@ -696,17 +711,27 @@ def create_app(settings: Settings | None = None, service: ModelService | None = 
                         lesson=LESSON_BY_ID.get(lesson_id), analysis=analysis, previous=previous,
                         missing_context=bool((analysis_id and not analysis) or (previous_id and not previous)),
                         last_question=last_question, preferences=preferences, progress=progress)
-        if (req.allow_external and not analysis_id and not previous_id and result.intent == "explain"
-                and result.language == "en" and result.evidence and not re.search(r"\b(my|mine|our)\b", message, re.I)):
-            if coach_provider.status(settings) == "available":
-                ids = {item["document_id"] for item in result.evidence}
-                rewritten = gateway.rewrite(clean_text(message, chat_module.MAX_MESSAGE_CHARS),
-                                            result.response, ids, consent=req.allow_external)
-                if rewritten:
-                    result.response, result.provider = rewritten, "external"
-                else:
-                    result.provider = "local_fallback"
-            elif settings.coach_provider != "local":
+        if (settings.coach_provider != "local" and not analysis_id and not previous_id
+                and result.intent in {"explain", "practice", "plan"} and result.evidence):
+            # Retrieval uses the learner's text locally. Only the selected public teaching notes cross the provider boundary.
+            ids = {item["document_id"] for item in result.evidence}
+            notes_parts = [f"{item['title']}: {item['relevant_content'][:650]}" for item in result.evidence]
+            if result.practice_exercises:
+                ex = result.practice_exercises[0]
+                notes_parts.append(f"Suggested exercise ({ex.title}): {ex.activity} Self-check: {ex.self_check}")
+            notes = "\n".join(notes_parts)
+            focus_title = result.evidence[0]["title"]
+            topic = result.topic or ("practice planning" if result.intent == "plan" else "practice")
+            prompt = f"Explain {topic} ({focus_title}) for {result.art_name}."
+            if result.intent == "practice":
+                prompt = f"Give concise step-by-step beginner practice guidance for {focus_title} in {result.art_name}."
+            elif result.intent == "plan":
+                prompt = f"Summarize a practical beginner study plan for {focus_title} in {result.art_name}."
+            rewritten = gateway.rewrite(prompt, notes, ids, consent=True, language=result.language)
+            if rewritten:
+                result.response = rewritten if result.intent == "explain" else f"{result.response}\n\n{rewritten}"
+                result.provider = "external"
+            else:
                 result.provider = "local_fallback"
         if thread:
             ids = (analysis_id if analysis else None, previous_id if previous else None)
