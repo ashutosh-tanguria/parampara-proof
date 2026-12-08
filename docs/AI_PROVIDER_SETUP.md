@@ -24,3 +24,5 @@ Groq documents Chat Completions, Bearer auth, JSON Object and JSON Schema output
 [OpenRouter API reference](https://openrouter.ai/docs/api_reference/overview)
 
 The server rejects redirects, limits retries to designated upstream failures, and records estimated token reservations and response status without logging messages or keys. Daily attempt, monthly estimated token and per-process concurrency caps are in `.env.example`. A successful provider response does not guarantee it passed application validation. No live credential was exercised.
+
+Before learner activation, record the provider model, response time, fallback result and whether the response passed structure and evidence validation. Keep the test synthetic and use explicitly authorized quota. The Studio step Coach and course passage lookup always use local authored guidance.

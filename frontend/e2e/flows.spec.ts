@@ -6,6 +6,8 @@ test.beforeEach(async ({ page }) => {
   await skipSplash(page)
 })
 
+const advanced = process.env.VISION_ADVANCED_FEEDBACK_ENABLED === '1'
+
 for (const [sample, name] of [
   ['warli', 'Warli'],
   ['madhubani', 'Madhubani'],
@@ -15,10 +17,23 @@ for (const [sample, name] of [
     const problems = collectProblems(page)
     await analyseSample(page, sample, name)
     await expect(page.getByRole('heading', { name: 'Analysis Results' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Style similarity' })).toBeVisible()
-    await expect(page.getByText(/style-similarity estimate from a small model/i)).toBeVisible()
-    await expect(page.getByRole('list', { name: 'Model probabilities for the four supported styles' })).toBeVisible()
-    await expect(page.getByText('Feature checks')).toBeVisible()
+    if (advanced) {
+      const estimate = page.getByRole('heading', { name: 'Style similarity' })
+      const uncertain = page.getByRole('heading', { name: 'Style is uncertain' })
+      await expect(sample === 'madhubani' ? estimate.or(uncertain) : estimate).toBeVisible()
+      if (await uncertain.isVisible()) {
+        await expect(page.getByText(/The checker compares four styles/)).toBeVisible()
+      } else {
+        await expect(page.getByText(/Closest of four styles:/)).toBeVisible()
+        await expect(page.getByText(/Mixed, unfamiliar and unfinished work/)).toBeVisible()
+      }
+      await expect(page.getByRole('heading', { name: 'Photo visibility' })).toBeVisible()
+    } else {
+      await expect(page.getByRole('heading', { name: 'Style similarity' })).toBeVisible()
+      await expect(page.getByText(/style-similarity estimate from a small model/i)).toBeVisible()
+      await expect(page.getByRole('list', { name: 'Model probabilities for the four supported styles' })).toBeVisible()
+      await expect(page.getByText('Feature checks')).toBeVisible()
+    }
     await expectNoHorizontalOverflow(page)
     const text = await page.locator('main').innerText()
     expect(text).not.toMatch(/\/100|overall score/i)
@@ -42,8 +57,13 @@ for (const [sample, name] of [
 ] as const) {
   test(`${name} takes the guidance-only path with no probabilities`, async ({ page }) => {
     await analyseSample(page, sample, name)
-    await expect(page.getByText('Guidance only').first()).toBeVisible()
-    await expect(page.getByText(/no trained classifier/i)).toBeVisible()
+    if (advanced) {
+      await expect(page.getByRole('heading', { name: 'Guided self-review' })).toBeVisible()
+      await expect(page.getByText(/Use the lesson and your practice objective/)).toBeVisible()
+    } else {
+      await expect(page.getByText('Guidance only').first()).toBeVisible()
+      await expect(page.getByText(/no trained classifier/i)).toBeVisible()
+    }
     await expect(page.getByText('Looks most like')).toHaveCount(0)
     await expect(page.getByRole('list', { name: 'Model probabilities for the four supported styles' })).toHaveCount(0)
   })
@@ -51,7 +71,8 @@ for (const [sample, name] of [
 
 test('wrong style: a Warli image submitted as Madhubani says it looks more like another style', async ({ page }) => {
   await analyseSample(page, 'warli', 'Madhubani')
-  await expect(page.getByText(/more similar to/i)).toBeVisible()
+  if (advanced) await expect(page.getByRole('heading', { name: 'Style is uncertain' })).toBeVisible()
+  else await expect(page.getByText(/more similar to/i)).toBeVisible()
 })
 
 test('junk image: no misleading style estimate', async ({ page }) => {
@@ -61,7 +82,8 @@ test('junk image: no misleading style estimate', async ({ page }) => {
   await page.getByRole('button', { name: /Warli/ }).first().click()
   await page.getByRole('button', { name: 'Analyse artwork' }).click()
   await page.waitForURL(/\/analysis\//)
-  await expect(page.getByText(/does not look like a painting/i).first()).toBeVisible()
+  if (advanced) await expect(page.getByRole('heading', { name: /Artwork could not be confirmed|Retake the artwork photo/ })).toBeVisible()
+  else await expect(page.getByText(/does not look like a painting/i).first()).toBeVisible()
   await expect(page.getByText('Looks most like')).toHaveCount(0)
 })
 

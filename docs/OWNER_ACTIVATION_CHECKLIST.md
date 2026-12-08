@@ -1,0 +1,7 @@
+# Owner activation checklist
+
+- **AI provider** — Supply the backend-only key, confirm supported model and policy, authorize a synthetic test, review structured output, latency, limits and multilingual quality, and verify the local fallback before enabling learner requests. [Provider setup](AI_PROVIDER_SETUP.md)
+- **Payments** — Complete merchant verification, establish refund and reconciliation ownership, configure and exercise Test Mode, and obtain separate approval before adding any live mode. Review settlement eligibility, pricing disclosures, invoicing and applicable tax.
+- **Artisan and content operations** — Recruit and verify real instructors. Agree teaching rights and commercial terms, review original project content with practitioners and test course authoring. Schedule and host the first real session through a reviewed process.
+- **Research and education** — Obtain institutional determination, then recruit consenting adult participants and practitioners. Validate educational outcomes and classroom safeguards independently. Keep classroom membership separate from research consent.
+- **Release** — Test physical devices, a physical stylus and actual screen readers. Validate translated content with fluent speakers. Review security in the built deployment image, configure domain and TLS, exercise monitoring and backup restoration in staging, assign support coverage and obtain appropriate legal approval. [Production readiness](PRODUCTION_READINESS.md)

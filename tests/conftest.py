@@ -1,6 +1,8 @@
 import io
+import os
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,6 +10,11 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+# Importing the ASGI module creates its default app. Keep that app isolated as well as per-test apps.
+_IMPORT_DATA = TemporaryDirectory(prefix="parampara-test-app-")
+os.environ.setdefault("DATA_DIR", str(Path(_IMPORT_DATA.name) / "data"))
+os.environ.setdefault("UPLOAD_DIR", str(Path(_IMPORT_DATA.name) / "uploads"))
 
 from backend.config import load_settings  # noqa: E402
 from backend.main import create_app  # noqa: E402

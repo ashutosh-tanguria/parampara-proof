@@ -124,7 +124,7 @@ test('creator publishes illustrated paid course and reviews sandbox learner assi
   await skipSplash(page)
   await signup(page, 'Studio test learner')
   await page.goto('/courses')
-  await expect(page.getByRole('link', { name: /Warli geometric figure workshop/ })).toBeVisible()
+  await expect(page.locator(`a[href='/courses/${cid}']`).filter({ hasText: 'Warli geometric figure workshop' })).toBeVisible()
   await capture(page, info, 'course-catalogue')
   await page.goto(`/courses/${cid}`)
   await expect(page.getByRole('link', { name: 'Shape study' })).toHaveCount(0)
@@ -153,6 +153,9 @@ test('creator publishes illustrated paid course and reviews sandbox learner assi
   await expect(page.getByText(/Lesson completed/)).toBeVisible()
   await page.getByRole('button', { name: 'Message instructor' }).click()
   await expect(page).toHaveURL(/\/messages\/\d+/)
+  await page.getByPlaceholder('Type your message').fill('Could we compare the width of the second triangle?')
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText('Could we compare the width of the second triangle?')).toBeVisible()
   await capture(page, info, 'human-messaging')
   await expectNoHorizontalOverflow(page)
   await creator.close()
@@ -161,7 +164,7 @@ test('creator publishes illustrated paid course and reviews sandbox learner assi
 test('adult invitation and institutional completion report', async ({ page, browser }, info) => {
   test.skip(!database, 'Requires an isolated classroom database.')
   const baseURL = new URL(String(info.project.use.baseURL)).origin
-  const instructor = await browser.newContext({ baseURL })
+  const instructor = await browser.newContext({ baseURL, viewport: page.viewportSize() ?? undefined })
   const teacher = await instructor.newPage()
   const coordinatorId = await signup(teacher, 'Studio classroom coordinator', 'craftsperson')
   const setupProfile = await teacher.request.put('/api/studio/profile', { data: {

@@ -45,7 +45,7 @@ test.describe('every route at every breakpoint', () => {
         await scrollThrough(page)
         await expectNoHorizontalOverflow(page)
         await expectImagesLoaded(page)
-        if (SHOT_WIDTHS.has(width)) {
+        if (process.env.PP_LEGACY_ROUTE_EVIDENCE === '1' && SHOT_WIDTHS.has(width)) {
           fs.mkdirSync(OUT, { recursive: true })
           await page.screenshot({ path: path.join(OUT, `${name}-${width}.png`), fullPage: true })
         }

@@ -187,3 +187,24 @@ def test_deletion_request_can_be_withdrawn(settings):
         assert learner.get(path).json()["requested_at"] == original
         assert learner.delete(path).status_code == 204
         assert learner.get(path).json()["requested_at"] is None
+
+
+def test_staging_configuration_and_trusted_hosts(settings, monkeypatch):
+    import pytest
+
+    from backend.config import load_settings
+
+    monkeypatch.setenv("APP_ENV", "staging")
+    monkeypatch.setenv("ALLOWED_ORIGINS", "http://staging.example.invalid")
+    monkeypatch.setenv("COOKIE_SECURE", "1")
+    monkeypatch.setenv("SESSION_SECRET", "isolated-staging-fixture-secret-00000")
+    with pytest.raises(RuntimeError, match="explicit HTTPS"):
+        load_settings()
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://staging.example.invalid")
+    monkeypatch.setenv("AI_COACH_ALLOW_LOOPBACK", "1")
+    staging = load_settings()
+    assert staging.strict_model_check and not staging.coach_allow_loopback
+    settings.trusted_hosts = staging.trusted_hosts
+    with TestClient(create_app(settings, load_model=False), base_url="https://staging.example.invalid") as client:
+        assert client.get("/api/health").status_code == 200
+        assert client.get("/api/health", headers={"host": "outside.example.invalid"}).status_code == 400

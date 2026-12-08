@@ -56,6 +56,8 @@ The [Phase 3 Art Coach](docs/PHASE_3_PROGRESS.md) supports private conversations
 
 **Prerequisites:** Git; Python 3.12 (3.10 to 3.12 should work; tested on 3.12); Node.js 20 or newer (tested on 22 and 24); about 3 GB free disk (PyTorch and the CLIP weights); 2 GB RAM minimum. Internet is needed **once**, to download the CLIP weights (about 600 MB).
 
+[Phase 9 implementation and verification](docs/PHASE_9_FINAL_REPORT.md)
+
 ### 1. Backend (all platforms)
 
 Phase 1 was verified with Python 3.12 and Node 22.22.1. The current frontend test tools require Node 22.12 or newer in the Node 22 release line.
@@ -69,12 +71,12 @@ py -3.12 -m venv .venv
 python3 -m venv .venv && source .venv/bin/activate
 
 # CPU-only PyTorch first (much smaller than the default), then the rest
-pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt            # add: -r requirements-dev.txt for tests and lint
 ```
 `scikit-learn` is pinned to **1.6.1** because the saved model was created with it; the API refuses to analyse with a different version.
 
-Optional but recommended: download the model once now so the first start is quick and later runs can be offline.
+Use an approved CLIP cache for inference. Provision a missing cache separately using the pinned-revision setup command. The application itself loads only local files.
 ```bash
 python scripts/download_model.py
 # afterwards, run without network access:
@@ -89,7 +91,7 @@ npm ci
 ```
 
 ### 3. Run
-**Production mode (one port, what Docker does):**
+**Built app (one port, also used in Docker):**
 ```bash
 cd frontend && npm run build && cd ..
 uvicorn backend.main:app --port 8000        # from the repository root
@@ -158,7 +160,7 @@ Copy `.env.example` to `.env` (optional). Real environment variables win over `.
 | `FRAME_ANCESTORS` | `'none'` | CSP `frame-ancestors` (set to `https://huggingface.co` for a Space) |
 
 ## Deployment notes
-- **Hugging Face Space (Docker) or Render:** use the `Dockerfile`; expose port 8000 (`PORT`). Allow **at least 2 GB RAM**. If you do not bake the weights into the image, the first start downloads about 600 MB and takes longer; the Docker build in this repository does bake them in. For a Space set `FRAME_ANCESTORS=https://huggingface.co`.
+- **Hugging Face Space (Docker) or Render:** use the `Dockerfile`; expose port 8000 (`PORT`). Allow **at least 2 GB RAM**. Mount the approved Hugging Face cache read-only. The Docker build and startup use no checkpoint downloads. For a Space set `FRAME_ANCESTORS=https://huggingface.co`.
 - Analysis results and community state are held in memory. Private uploads expire by default after 24 hours and the authenticated lesson state is persisted in SQLite. Configure a durable `DATA_DIR` for account data.
 - Behind a proxy the per-IP rate limit sees the proxy's address; put rate limiting at the proxy for real deployments.
 
