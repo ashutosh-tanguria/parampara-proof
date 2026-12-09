@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn'
 
 const danceLinks = [
   { to: '/dance/bharatanatyam', label: 'Bharatanatyam', end: true },
+  { to: '/dance/bharatanatyam/hasta-studio', label: 'Hasta Studio', end: false },
   { to: '/dance/bharatanatyam/learn', label: 'Learn', end: false },
   { to: '/dance/bharatanatyam/mudras', label: 'Mudra Encyclopedia', end: false },
   { to: '/dance/bharatanatyam/studio', label: 'Mudra Studio', end: false },

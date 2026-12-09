@@ -12,6 +12,7 @@ from .coach_knowledge import Document, KnowledgeIndex, Source
 from .db import like_pattern
 from .ecosystem import LANGUAGES, Body, audit, require_published
 from .errors import AppError
+from .mudra.catalog import MUDRA_BY_SLUG
 from .research import store as research
 from .studio_learning import Question
 from .studio_projects import PROJECT_BY_ID
@@ -226,8 +227,13 @@ def save_lesson(cid: str, req: Lesson, request: Request, user=Depends(auth.requi
         authorizes(conn, course, user["id"])
         draft_only(course)
         youtube_id = videos.parse_youtube(req.youtube_url) if req.youtube_url else None
-        if req.project_id and PROJECT_BY_ID.get(req.project_id, {}).get("art_form") != course["art_form"]:
-            raise AppError(400, "project_mismatch", "Choose a public project from the course's art form.")
+        if req.project_id:
+            if course["art_form"] == "bharatanatyam" and req.project_id.startswith("hasta:"):
+                hasta_slug = req.project_id.split(":", 1)[1]
+                if hasta_slug not in MUDRA_BY_SLUG:
+                    raise AppError(400, "project_mismatch", "Choose a valid Bharatanatyam Hasta Studio demonstration.")
+            elif PROJECT_BY_ID.get(req.project_id, {}).get("art_form") != course["art_form"]:
+                raise AppError(400, "project_mismatch", "Choose a public project from the course's art form.")
         if (youtube_id and not req.video_credit) or (not youtube_id and (req.video_start is not None or req.video_end is not None)):
             raise AppError(400, "video_metadata", "Provide video attribution and use timestamps only with a YouTube link.")
         if req.video_end is not None and req.video_end <= (req.video_start or 0):

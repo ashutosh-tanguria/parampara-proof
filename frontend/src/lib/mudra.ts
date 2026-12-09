@@ -247,6 +247,21 @@ export interface DanceProgressSummary {
     created_at: string
   }[]
   next_lesson: { id: string; title: string; module_title: string }
+  hasta_studio?: {
+    demos_completed: number
+    animated_total: number
+    recent_gestures: {
+      slug: string
+      display_name: string
+      model_label: string
+      last_step_index: number
+      completed_steps_count: number
+      demo_completed: boolean
+      follow_along_completed: boolean
+      updated_at: string
+    }[]
+    recommended_next: string
+  }
 }
 
 export interface DanceCoachResponse {
@@ -342,13 +357,40 @@ export async function saveMudraState(slug: string, payload: { saved?: boolean; s
 export async function saveDancePractice(payload: {
   attempt_id?: string
   reflection?: string
-  activity_type?: 'reflection' | 'flashcard' | 'identify_quiz' | 'recall' | 'compare' | 'knowledge_quiz'
+  activity_type?:
+    | 'reflection'
+    | 'flashcard'
+    | 'identify_quiz'
+    | 'recall'
+    | 'compare'
+    | 'knowledge_quiz'
+    | 'hasta_demo'
+    | 'hasta_follow_along'
+    | 'hasta_test'
   gesture_slug?: string
   lesson_id?: string
   score?: number
   total?: number
 }) {
   return apiFetch<{ ok: boolean; id: string }>('/api/mudra/practice', jsonInit('POST', payload))
+}
+
+export async function updateHastaProgress(payload: {
+  gesture_slug: string
+  step_index?: number
+  completed_step_index?: number
+  demo_completed?: boolean
+  follow_along_completed?: boolean
+  opened?: boolean
+}) {
+  return apiFetch<{
+    gesture_slug: string
+    last_step_index: number
+    completed_steps: number[]
+    demo_completed: boolean
+    follow_along_completed: boolean
+    animated: boolean
+  }>('/api/mudra/hasta-studio/progress', jsonInit('POST', payload))
 }
 
 export async function deleteDanceAttempt(attemptId: string) {
@@ -361,6 +403,13 @@ export async function askDanceCoach(payload: {
   lesson_id?: string
   attempt_id?: string
   allow_external?: boolean
+  feature?: string
+  current_step_index?: number
+  current_step_id?: string
+  current_step_title?: string
+  current_instruction?: string
+  highlighted_fingers?: string[]
+  landmark_observations?: string[]
 }): Promise<DanceCoachResponse> {
   return apiFetch<DanceCoachResponse>('/api/mudra/coach', jsonInit('POST', payload), 45000)
 }

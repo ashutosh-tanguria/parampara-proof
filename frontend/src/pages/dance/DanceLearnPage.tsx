@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, BookOpen, Camera, CheckCircle2, ExternalLink } from 'lucide-react'
+import { ArrowRight, BookOpen, Camera, CheckCircle2, ExternalLink, Hand } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DanceSubnav } from '../../components/dance/DanceSubnav'
 import { DanceCoachWidget } from '../../components/dance/DanceCoachWidget'
@@ -162,8 +162,14 @@ export default function DanceLearnPage() {
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link
-                      to={`/dance/bharatanatyam/studio?gesture=${activeLesson.practice_exercise.target_mudras[0] ?? 'pathaka'}`}
+                      to={`/dance/bharatanatyam/hasta-studio/${activeLesson.practice_exercise.target_mudras[0] ?? 'pathaka'}`}
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control bg-burgundy px-4 text-xs font-semibold text-white hover:bg-burgundy-dark"
+                    >
+                      <Hand className="h-4 w-4" aria-hidden="true" /> Build in Hasta Studio (3D)
+                    </Link>
+                    <Link
+                      to={`/dance/bharatanatyam/studio?gesture=${activeLesson.practice_exercise.target_mudras[0] ?? 'pathaka'}`}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control border border-burgundy/35 bg-white px-4 text-xs font-semibold text-burgundy-dark hover:bg-burgundy-50"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" /> Practise in Mudra Studio
                     </Link>

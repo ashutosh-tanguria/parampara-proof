@@ -51,9 +51,13 @@ export default function DanceProgressPage() {
 
         {progress && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
               {[
                 { label: 'Lessons Completed', value: `${progress.lessons_completed} / ${progress.lessons_total}` },
+                {
+                  label: '3D Hasta Demos',
+                  value: `${progress.hasta_studio?.demos_completed ?? 0} / ${progress.hasta_studio?.animated_total ?? 14}`,
+                },
                 { label: 'Mudras Studied', value: `${progress.gestures_studied} / ${progress.gestures_total}` },
                 { label: 'Studio Attempts', value: String(progress.practice_attempts) },
                 { label: 'Target Matches', value: String(progress.recognition_matches) },
@@ -65,6 +69,47 @@ export default function DanceProgressPage() {
                 </div>
               ))}
             </div>
+
+            {/* Hasta Studio Recent & Resume */}
+            {progress.hasta_studio && (
+              <section className="rounded-card border border-ochre/70 bg-parchment-50 p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-serif text-2xl font-semibold text-burgundy-dark">Hasta Studio Progress</h2>
+                    <p className="text-xs text-muted">
+                      Resume interactive 3D construction steps where you left off. Guided demonstration progress is kept
+                      separate from recognition outcomes.
+                    </p>
+                  </div>
+                  <Link
+                    to={`/dance/bharatanatyam/hasta-studio/${progress.hasta_studio.recommended_next}`}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control bg-burgundy px-4 text-xs font-semibold text-white hover:bg-burgundy-dark"
+                  >
+                    Open Recommended 3D Mudra <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+                {progress.hasta_studio.recent_gestures.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {progress.hasta_studio.recent_gestures.map((g) => (
+                      <Link
+                        key={g.slug}
+                        to={`/dance/bharatanatyam/hasta-studio/${g.slug}`}
+                        className="inline-flex items-center gap-2 rounded-control border border-burgundy/25 bg-white px-3.5 py-2 text-xs font-semibold text-burgundy-dark hover:bg-burgundy-50"
+                      >
+                        <span>{g.display_name}</span>
+                        <span className="text-muted font-normal">
+                          {g.demo_completed ? 'Demo completed' : `Step ${g.last_step_index + 1}`}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted">
+                    No Hasta Studio demonstrations recorded yet. Start with Pataka, Mayura, or Anjali in 3D.
+                  </p>
+                )}
+              </section>
+            )}
 
             {/* Saved Mudras */}
             <section className="space-y-3">

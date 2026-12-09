@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Arts, Languages, ProductAccount, ProductData, ProductPage } from '../components/ProductUI'
 import { Button, LinkButton } from '../components/ui/basic'
 import type { Project } from '../components/studio/art'
+import { ANIMATED_HASTA_DEFINITIONS } from '../lib/hasta/gestures'
 import { useAuth } from '../lib/auth'
 import { COURSE_API, levels, type Course, type CourseDetails, type CourseLesson } from '../lib/courses'
 import { useApi } from '../lib/hooks'
@@ -43,7 +44,21 @@ function CourseForm({ course, saved }: { course?: Course; saved: (id: string) =>
   </form>
 }
 
-function LessonForm({ id, lesson, maxPosition, projects, saved }: { id: string; lesson: CourseLesson | null; maxPosition: number; projects: Project[]; saved: () => void }) {
+function LessonForm({
+  id,
+  artForm,
+  lesson,
+  maxPosition,
+  projects,
+  saved,
+}: {
+  id: string
+  artForm: string
+  lesson: CourseLesson | null
+  maxPosition: number
+  projects: Project[]
+  saved: () => void
+}) {
   const action = useProductAction()
   const [source, setSource] = useState(lesson?.youtube_id ? `https://www.youtube.com/watch?v=${lesson.youtube_id}` : '')
   return <form className={`${panel} grid gap-3 sm:grid-cols-2`} onSubmit={async (event) => {
@@ -61,9 +76,23 @@ function LessonForm({ id, lesson, maxPosition, projects, saved }: { id: string; 
     <label className="sm:col-span-2">Lesson title<input className={field} name="title" required minLength={3} maxLength={120} defaultValue={lesson?.title} /></label>
     <label className="sm:col-span-2">Lesson instructions<textarea className={field} name="instructions" minLength={5} maxLength={3600} required rows={3} defaultValue={lesson?.instructions} /></label>
     <label className="sm:col-span-2">Tutorial steps (one per line)<textarea className={field} name="steps" maxLength={2400} rows={3} defaultValue={lesson?.steps.join('\n')} /></label>
-    <label>Guided visual project<select className={field} name="project_id" defaultValue={lesson?.project_id ?? ''}>
-      <option value="">Choose a project</option>{projects.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-    </select></label>
+    <label>
+      {artForm === 'bharatanatyam' ? 'Hasta Studio 3D Demonstration' : 'Guided visual project'}
+      <select className={field} name="project_id" defaultValue={lesson?.project_id ?? ''}>
+        <option value="">{artForm === 'bharatanatyam' ? 'Choose a Hasta Studio mudra' : 'Choose a project'}</option>
+        {artForm === 'bharatanatyam'
+          ? ANIMATED_HASTA_DEFINITIONS.map((h) => (
+              <option key={h.slug} value={`hasta:${h.slug}`}>
+                {h.displayName} ({h.modelLabel}) · {h.gestureType === 'double_hand' ? 'Double-Hand' : 'Single-Hand'}
+              </option>
+            ))
+          : projects.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title}
+              </option>
+            ))}
+      </select>
+    </label>
     <label className="flex items-center gap-2"><input type="checkbox" name="preview" defaultChecked={lesson?.preview} /> Publish this as a free preview</label>
     <label>YouTube link<input className={field} name="youtube_url" type="url" value={source} maxLength={500} onChange={(event) => setSource(event.target.value)} /></label>
     {source && <>
@@ -173,6 +202,7 @@ function Builder({ id }: { id: string }) {
           {course.state === 'draft' && edit && <Button className="mt-2" variant="outline" onClick={() => setEdit('')}>Add a new lesson</Button>}
         </section>
         {course.state === 'draft' && <LessonForm key={edit || `new-${lessons.length}`} id={id}
+          artForm={course.art_form}
           lesson={lessons.find((item) => item.id === edit) ?? null}
           maxPosition={lessons.at(-1)?.position ?? 0}
           projects={(projects.data?.projects ?? []).filter((item) => item.art_form === course.art_form)}

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft, Bookmark, BookmarkCheck, Camera, CheckCircle2, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookmarkCheck, Camera, CheckCircle2, ExternalLink, Hand } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { DanceSubnav } from '../../components/dance/DanceSubnav'
 import { DanceCoachWidget } from '../../components/dance/DanceCoachWidget'
 import { Skeleton } from '../../components/ui/basic'
 import { useApi, usePageTitle } from '../../lib/hooks'
 import { saveMudraState, type MudraRecord } from '../../lib/mudra'
+import { ANIMATED_SLUGS } from '../../lib/hasta/gestures'
 
 export default function MudraDetailPage() {
   const { slug = '' } = useParams()
@@ -69,10 +70,17 @@ export default function MudraDetailPage() {
 
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   <Link
-                    to={`/dance/bharatanatyam/studio?gesture=${mudra.slug}`}
+                    to={`/dance/bharatanatyam/hasta-studio/${mudra.slug}`}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-control bg-burgundy px-5 text-sm font-semibold text-white hover:bg-burgundy-dark"
                   >
-                    <Camera className="h-4 w-4" aria-hidden="true" /> Start Practice in Mudra Studio
+                    <Hand className="h-4 w-4" aria-hidden="true" />
+                    {ANIMATED_SLUGS.has(mudra.slug) ? 'Build Step-by-Step in Hasta Studio (3D)' : 'Study in Hasta Studio'}
+                  </Link>
+                  <Link
+                    to={`/dance/bharatanatyam/studio?gesture=${mudra.slug}`}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-control border border-ochre bg-ochre-50 px-5 text-sm font-semibold text-ink hover:bg-ochre/20"
+                  >
+                    <Camera className="h-4 w-4 text-burgundy" aria-hidden="true" /> Verify in Mudra Studio
                   </Link>
                   <button
                     type="button"

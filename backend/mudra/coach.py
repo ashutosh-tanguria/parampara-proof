@@ -15,6 +15,7 @@ from .. import coach_provider
 from ..config import Settings
 from .catalog import MUDRA_BY_SLUG, MUDRA_CATALOG, resolve_mudra
 from .curriculum import DANCE_LESSON_BY_ID
+from .hasta_studio import ANIMATED_GESTURE_SLUGS, get_hasta_step
 from .knowledge import DanceKnowledgeIndex, get_dance_index
 
 DISALLOWED_DANCE = re.compile(
@@ -64,6 +65,7 @@ def _build_local_answer(
     attempt: dict | None,
     hits: list,
     studied_slugs: list[str],
+    hasta_context: dict | None = None,
 ) -> tuple[str, list[str]]:
     q_low = question.lower()
     suggestions: list[str] = []
@@ -73,6 +75,71 @@ def _build_local_answer(
             "I can help with Bharatanatyam mudras, gesture comparisons, practice routines, and understanding your studio results.",
             ["How do I form Pathaka?", "Compare Pathaka and Tripathaka", "Give me a 5-minute practice routine"],
         )
+
+    # Hasta Studio step-aware coaching (active gesture + current construction step)
+    if hasta_context and mentioned:
+        m = mentioned[0]
+        step_num = hasta_context.get("step_number")
+        step_total = hasta_context.get("total_steps")
+        step_title = hasta_context.get("step_title") or ""
+        instruction = hasta_context.get("instruction") or ""
+        fingers = hasta_context.get("highlighted_fingers") or []
+        self_checks = hasta_context.get("self_checks") or []
+        fingers_label = ", ".join(f.replace("_", " ") for f in fingers) if fingers else "the primary highlighted fingers"
+
+        if re.search(r"\b(which finger|move now|this step|current step|simpler|simply|explain this|why is my thumb|touching this finger)\b", q_low):
+            step_prefix = f"Step {step_num}" + (f" of {step_total}" if step_total else "") if step_num else "This construction step"
+            lines = [
+                f"{m['display_name']} — {step_prefix}" + (f": {step_title}" if step_title else ""),
+                f"Focus area: {fingers_label}.",
+            ]
+            if instruction:
+                lines.append(f"What to do: {instruction}")
+            if self_checks:
+                lines.append(f"Self-check: {self_checks[0]}")
+            if "thumb" in q_low and "thumb" in fingers:
+                lines.append(
+                    f"In {m['display_name']} ({m['traditional_meaning']}), this thumb placement establishes the classical "
+                    "silhouette described in Abhinaya Darpana so it stays visually distinct from neighboring mudras."
+                )
+            rel_name = (
+                MUDRA_BY_SLUG[m["related_slugs"][0]]["display_name"]
+                if m["related_slugs"] and m["related_slugs"][0] in MUDRA_BY_SLUG
+                else "Pathaka"
+            )
+            return "\n".join(lines), [
+                f"What is the difference between {m['display_name']} and {rel_name}?",
+                f"How can I remember {m['display_name']}?",
+                f"What should I practise after {m['display_name']}?",
+            ]
+
+        if re.search(r"\b(remember|memorize|memory|mnemonic)\b", q_low):
+            uses_preview = ", ".join(m["cultural_uses"][:2])
+            text = (
+                f"To remember {m['display_name']} ({m['sanskrit_term']} — '{m['traditional_meaning']}'):\n"
+                f"• Connect the hand shape to its image: {m['description']}\n"
+                f"• Recall its traditional uses (viniyoga): {uses_preview}.\n"
+                f"• Key structural anchor: {m['self_check_guidance'][0]}"
+            )
+            return text, [
+                "Which finger should I move now?",
+                f"What should I practise after {m['display_name']}?",
+                "How can I improve my photograph?",
+            ]
+
+        if re.search(r"\b(practise after|practice after|after this|next mudra|next gesture)\b", q_low):
+            related = [MUDRA_BY_SLUG[s] for s in m["related_slugs"] if s in MUDRA_BY_SLUG]
+            next_recs = [r for r in related if r["slug"] in ANIMATED_GESTURE_SLUGS] or related
+            names = ", ".join(f"{r['display_name']} ({r['traditional_meaning']})" for r in next_recs[:3])
+            text = (
+                f"After practising {m['display_name']}, strong next gestures in Hasta Studio are: {names}.\n"
+                "Comparing related mudras back-to-back sharpens finger independence and helps you spot single-finger distinctions."
+            )
+            return text, [
+                f"Compare {m['display_name']} and {next_recs[0]['display_name']}" if next_recs else "Give me a 5-minute practice routine",
+                "Give me a 5-minute practice routine",
+                "How can I improve my photograph?",
+            ]
 
     # Routine / study plan
     if re.search(r"\b(routine|plan|5-minute|five-minute|five minute|schedule|practice next|what next)\b", q_low):
@@ -201,6 +268,13 @@ def answer_dance_coach(
     studied_slugs: list[str] | None = None,
     index: DanceKnowledgeIndex | None = None,
     allow_external: bool = True,
+    feature: str | None = None,
+    current_step_index: int | None = None,
+    current_step_id: str | None = None,
+    current_step_title: str | None = None,
+    current_instruction: str | None = None,
+    highlighted_fingers: list[str] | None = None,
+    landmark_observations: list[str] | None = None,
 ) -> dict:
     """Answer a Bharatanatyam coaching question using domain RAG + default eligible OpenRouter generation + local fallback."""
     clean_q = " ".join((question or "").split())[:1000]
@@ -209,7 +283,28 @@ def answer_dance_coach(
     lesson = DANCE_LESSON_BY_ID.get(lesson_id or "")
     mentioned = _extract_mentioned_mudras(clean_q, gesture_slug=gesture_slug, attempt=attempt)
     search_slugs = [m["slug"] for m in mentioned]
-    hits = idx.search(clean_q, gesture_slugs=search_slugs, lesson_id=lesson_id, limit=4)
+
+    # Resolve Hasta Studio step context from authoritative registry + request
+    hasta_context: dict | None = None
+    resolved_step_id = current_step_id
+    if feature == "hasta_studio" or current_step_id or current_step_index is not None:
+        primary_slug = mentioned[0]["slug"] if mentioned else gesture_slug
+        step_rec = get_hasta_step(primary_slug, step_index=current_step_index, step_id=current_step_id)
+        if step_rec:
+            resolved_step_id = step_rec["id"]
+        hasta_context = {
+            "feature": "hasta_studio",
+            "step_id": resolved_step_id,
+            "step_number": (step_rec["step_index"] + 1) if step_rec else (current_step_index + 1 if current_step_index is not None else None),
+            "total_steps": step_rec["total_steps"] if step_rec else None,
+            "step_title": current_step_title or (step_rec["title"] if step_rec else None),
+            "instruction": current_instruction or (step_rec["instruction"] if step_rec else None),
+            "highlighted_fingers": highlighted_fingers or (step_rec["highlighted_fingers"] if step_rec else []),
+            "self_checks": step_rec["self_checks"] if step_rec else [],
+            "landmark_observations": landmark_observations or [],
+        }
+
+    hits = idx.search(clean_q, gesture_slugs=search_slugs, lesson_id=lesson_id, step_id=resolved_step_id, limit=4)
 
     # Always ensure model-limitations chunk is available when discussing an attempt or uncertainty
     if (attempt or re.search(r"\b(predict|model|uncertain|score|confidence)\b", clean_q, re.I)) and "bharatanatyam-model-limitations" in idx.chunks:
@@ -224,6 +319,7 @@ def answer_dance_coach(
         attempt=attempt,
         hits=hits,
         studied_slugs=studied,
+        hasta_context=hasta_context,
     )
 
     evidence = [h.to_evidence() for h in hits]
@@ -240,22 +336,29 @@ def answer_dance_coach(
         and coach_provider.status(settings) == "available"
         and evidence
     ):
+        obs = list(landmark_observations or [])
+        if attempt:
+            obs.append(f"{attempt.get('hands_detected', 0)} hand(s) localized")
         structured_evidence = {
             "domain": "dance",
             "tradition": "bharatanatyam",
+            "feature": feature or "dance_coach",
             "question": clean_q,
+            "gesture": (mentioned[0]["model_label"] if mentioned else None),
             "target_gesture": (attempt.get("target_gesture") if attempt else None) or (mentioned[0]["model_label"] if mentioned else None),
             "predicted_gesture": attempt.get("predicted_gesture") if attempt else None,
             "predictions": [
                 {"model_label": p.get("model_label"), "raw_score": p.get("raw_score")}
                 for p in (attempt.get("predictions", [])[:3] if attempt else [])
             ],
+            "current_step": hasta_context.get("step_number") if hasta_context else None,
+            "current_step_title": hasta_context.get("step_title") if hasta_context else None,
+            "current_instruction": hasta_context.get("instruction") if hasta_context else None,
+            "highlighted_fingers": hasta_context.get("highlighted_fingers", []) if hasta_context else [],
             "input_mode": attempt.get("input_mode") if attempt else None,
             "image_quality": attempt.get("quality_status") if attempt else None,
             "current_lesson": lesson["id"] if lesson else None,
-            "available_landmark_observations": (
-                [f"{attempt.get('hands_detected', 0)} hand(s) localized"] if attempt else []
-            ),
+            "available_landmark_observations": obs,
             "retrieved_knowledge": [
                 {"id": e["id"], "title": e["title"], "text": e["text"][:550]} for e in evidence
             ],
@@ -264,6 +367,7 @@ def answer_dance_coach(
                 "Static gesture recognition across 50 dataset labels only",
                 "No validated finger-level mistake detection or angle scoring",
                 "Classifier probabilities must not be modified or called a dance correctness grade",
+                "Do not output or modify 3D bone rotations; explain only the defined instructional steps",
             ],
         }
         instructions = (

@@ -73,9 +73,13 @@ export default function PortfolioPage() {
 
   const bharatanatyamPanel = (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {[
           { label: 'Dance Lessons', value: `${danceProgress?.lessons_completed ?? 0} / ${danceProgress?.lessons_total ?? 12}` },
+          {
+            label: '3D Hasta Demos',
+            value: `${danceProgress?.hasta_studio?.demos_completed ?? 0} / ${danceProgress?.hasta_studio?.animated_total ?? 14}`,
+          },
           { label: 'Mudras Studied', value: `${danceProgress?.gestures_studied ?? 0} / ${danceProgress?.gestures_total ?? 50}` },
           { label: 'Studio Attempts', value: String(danceProgress?.practice_attempts ?? 0) },
           { label: 'Target Matches', value: String(danceProgress?.recognition_matches ?? 0) },
@@ -90,16 +94,22 @@ export default function PortfolioPage() {
 
       <div className="flex flex-wrap gap-3">
         <Link
-          to={danceProgress?.next_lesson ? `/dance/bharatanatyam/learn?lesson=${danceProgress.next_lesson.id}` : '/dance/bharatanatyam/learn'}
+          to={`/dance/bharatanatyam/hasta-studio/${danceProgress?.hasta_studio?.recommended_next ?? 'mayura'}`}
           className="inline-flex min-h-[42px] items-center gap-1.5 rounded-control bg-burgundy px-4 text-sm font-semibold text-white hover:bg-burgundy-dark"
+        >
+          <Hand className="h-4 w-4" aria-hidden="true" /> Open Hasta Studio (3D)
+        </Link>
+        <Link
+          to={danceProgress?.next_lesson ? `/dance/bharatanatyam/learn?lesson=${danceProgress.next_lesson.id}` : '/dance/bharatanatyam/learn'}
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-control border border-burgundy/35 bg-parchment-50 px-4 text-sm font-semibold text-burgundy-dark hover:bg-burgundy-50"
         >
           <BookOpen className="h-4 w-4" aria-hidden="true" /> Continue Dance Curriculum
         </Link>
         <Link
           to="/dance/bharatanatyam/studio"
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-control border border-burgundy/35 bg-parchment-50 px-4 text-sm font-semibold text-burgundy-dark hover:bg-burgundy-50"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-control border border-ochre bg-ochre-50 px-4 text-sm font-semibold text-ink hover:bg-ochre/20"
         >
-          <Camera className="h-4 w-4" aria-hidden="true" /> Open Mudra Studio
+          <Camera className="h-4 w-4 text-burgundy" aria-hidden="true" /> Open Mudra Studio
         </Link>
         <Link
           to="/dance/bharatanatyam/progress"

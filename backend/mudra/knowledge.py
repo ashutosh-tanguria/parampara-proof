@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .catalog import MUDRA_CATALOG, SHARED_REFERENCES
 from .curriculum import DANCE_LESSONS
+from .hasta_studio import build_hasta_rag_chunks
 
 CORPUS_PATH = Path(__file__).resolve().parent.parent / "data" / "knowledge" / "dance" / "bharatanatyam" / "corpus.json"
 
@@ -247,13 +248,18 @@ def build_default_corpus() -> list[dict]:
             "review_status": "team-curated",
         })
 
+    # Hasta Studio step-aware instructional chunks
+    chunks.extend(build_hasta_rag_chunks())
+
     return chunks
 
 
 def ensure_corpus_file() -> list[dict]:
-    """Ensure backend/data/knowledge/dance/bharatanatyam/corpus.json exists and return its chunks."""
+    """Ensure backend/data/knowledge/dance/bharatanatyam/corpus.json exists and includes Hasta Studio chunks."""
     if CORPUS_PATH.is_file():
-        return json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
+        existing = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
+        if any(c.get("id") == "hasta-studio-guide" for c in existing):
+            return existing
     chunks = build_default_corpus()
     CORPUS_PATH.parent.mkdir(parents=True, exist_ok=True)
     CORPUS_PATH.write_text(json.dumps(chunks, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -302,6 +308,7 @@ class DanceKnowledgeIndex:
         *,
         gesture_slugs: list[str] | None = None,
         lesson_id: str | None = None,
+        step_id: str | None = None,
         limit: int = 4,
     ) -> list[DanceHit]:
         keys = list(self.chunks.keys())
@@ -330,8 +337,25 @@ class DanceKnowledgeIndex:
             norm_base = 1.4 * (0.25 + 0.75 * sizes[k] / max(1.0, avg_len))
             score = sum(val * vec[w] * 2.4 / (vec[w] + norm_base) for w, val in idf.items() if vec[w])
             boost = 0.0
+            is_step_chunk = bool(chunk.get("step_id"))
+            if step_id and chunk.get("step_id") == step_id:
+                boost += 8.0
+            elif is_step_chunk and not step_id:
+                # Keep general mudra overview queries anchored on canonical mudra-* entries
+                # unless the user is inside a specific Hasta Studio step or asking about a step/finger
+                if not (query & {"step", "finger", "thumb", "ring", "index", "middle", "little", "bend", "curl", "hasta"}):
+                    score *= 0.55
             if gesture_set and gesture_set.intersection(chunk.get("gesture_ids", [])):
-                boost += 1.2 if k.startswith("mudra-") else 0.45
+                if k.startswith("mudra-"):
+                    boost += 1.4
+                elif is_step_chunk and step_id:
+                    boost += 0.9
+                elif k.startswith("hasta-") and not is_step_chunk:
+                    boost += 0.5
+                else:
+                    boost += 0.35
+            elif k.startswith("mudra-") and (self.headings[k] & query):
+                boost += 0.55
             if lesson_id and lesson_id in chunk.get("lesson_ids", []):
                 boost += 0.65
             heading_hits = self.headings[k] & query

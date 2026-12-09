@@ -236,13 +236,23 @@ export default function MudraStudioPage() {
                   : 'Mudra Studio'}
             </h1>
           </div>
-          {progress && (
-            <div className="flex flex-wrap gap-3 rounded-control border border-parchment-300 bg-parchment-50 px-3.5 py-2 text-xs text-muted">
-              <span><strong className="text-ink">{progress.gestures_studied}</strong>/50 studied</span>
-              <span><strong className="text-ink">{progress.practice_attempts}</strong> attempts</span>
-              <span><strong className="text-ink">{progress.recognition_matches}</strong> matches</span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {currentGesture && (
+              <Link
+                to={`/dance/bharatanatyam/hasta-studio/${currentGesture.slug}`}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-control border border-ochre bg-ochre-50 px-3 text-xs font-semibold text-burgundy-dark hover:bg-ochre/20"
+              >
+                Learn in Hasta Studio (3D) <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            )}
+            {progress && (
+              <div className="flex flex-wrap gap-3 rounded-control border border-parchment-300 bg-parchment-50 px-3.5 py-2 text-xs text-muted">
+                <span><strong className="text-ink">{progress.gestures_studied}</strong>/50 studied</span>
+                <span><strong className="text-ink">{progress.practice_attempts}</strong> attempts</span>
+                <span><strong className="text-ink">{progress.recognition_matches}</strong> matches</span>
+              </div>
+            )}
+          </div>
         </header>
 
         {/* Honest Model Unavailable Notice if disabled */}

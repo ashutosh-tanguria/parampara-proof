@@ -22,10 +22,11 @@ from .coach import answer_dance_coach
 from .curriculum import DANCE_LESSON_BY_ID, DANCE_LESSONS, DANCE_MODULES
 from .evidence import build_assessment
 from .hand_detection import HandLocalizer, LocalizationResult
+from .hasta_studio import ANIMATED_GESTURE_SET, ANIMATED_GESTURE_SLUGS, HASTA_PATHWAYS
 from .knowledge import get_dance_index
 from .model_service import MudraModelService, load_static_metadata
 from .preprocessing import CropBox, apply_crop
-from .schemas import DanceCoachRequest, DanceLessonProgressRequest, SaveMudraRequest, SavePracticeRequest
+from .schemas import DanceCoachRequest, DanceLessonProgressRequest, HastaProgressRequest, SaveMudraRequest, SavePracticeRequest
 
 log = logging.getLogger("parampara.mudra.routes")
 
@@ -713,6 +714,129 @@ def create_mudra_router() -> APIRouter:
             (_crop_dir(request) / crop_file).unlink(missing_ok=True)
         return Response(status_code=204, headers=PRIVATE_HEADERS)
 
+    @router.get("/api/mudra/hasta-studio/overview")
+    def hasta_studio_overview(request: Request, response: Response):
+        owner, _ = _owner_info(request)
+        progress_map: dict[str, dict] = {}
+        recent_gestures: list[dict] = []
+        if owner:
+            with request.app.state.db.connect() as conn:
+                rows = conn.execute(
+                    """SELECT gesture_slug, last_step_index, completed_steps_json, demo_completed,
+                              follow_along_completed, opened_count, last_opened_at, updated_at
+                       FROM hasta_studio_progress WHERE owner=? ORDER BY updated_at DESC""",
+                    (owner,),
+                ).fetchall()
+                for r in rows:
+                    slug = r["gesture_slug"]
+                    entry = {
+                        "gesture_slug": slug,
+                        "last_step_index": int(r["last_step_index"]),
+                        "completed_steps": json.loads(r["completed_steps_json"] or "[]"),
+                        "demo_completed": bool(r["demo_completed"]),
+                        "follow_along_completed": bool(r["follow_along_completed"]),
+                        "opened_count": int(r["opened_count"]),
+                        "last_opened_at": r["last_opened_at"],
+                        "updated_at": r["updated_at"],
+                    }
+                    progress_map[slug] = entry
+                    if slug in MUDRA_BY_SLUG:
+                        m = MUDRA_BY_SLUG[slug]
+                        recent_gestures.append({
+                            **entry,
+                            "display_name": m["display_name"],
+                            "model_label": m["model_label"],
+                            "gesture_type": m["gesture_type"],
+                        })
+        completed_demos = [s for s, p in progress_map.items() if p["demo_completed"]]
+        recommended_next = next((s for s in ANIMATED_GESTURE_SLUGS if s not in set(completed_demos)), ANIMATED_GESTURE_SLUGS[0])
+        response.headers.update(PRIVATE_HEADERS)
+        return {
+            "animated_slugs": list(ANIMATED_GESTURE_SLUGS),
+            "animated_total": len(ANIMATED_GESTURE_SLUGS),
+            "catalog_total": len(MUDRA_CATALOG),
+            "pathways": HASTA_PATHWAYS,
+            "progress": progress_map,
+            "recent": recent_gestures[:8],
+            "completed_demos": completed_demos,
+            "recommended_next": recommended_next,
+        }
+
+    @router.post("/api/mudra/hasta-studio/progress")
+    def update_hasta_progress(body: HastaProgressRequest, request: Request, response: Response):
+        auth._check_origin(request)
+        m = resolve_mudra(body.gesture_slug)
+        if not m:
+            raise AppError(404, "gesture_not_found", "Gesture not found.")
+        slug = m["slug"]
+        owner, user_id = _owner_info(request, response)
+        assert owner is not None
+        with request.app.state.db.connect() as conn:
+            existing = conn.execute(
+                """SELECT last_step_index, completed_steps_json, demo_completed, follow_along_completed, opened_count
+                   FROM hasta_studio_progress WHERE owner=? AND gesture_slug=?""",
+                (owner, slug),
+            ).fetchone()
+            completed_steps = set(json.loads(existing["completed_steps_json"] or "[]")) if existing else set()
+            if body.completed_step_index is not None:
+                completed_steps.add(int(body.completed_step_index))
+            completed_list = sorted(completed_steps)
+            demo_done = int(body.demo_completed) if body.demo_completed is not None else (int(existing["demo_completed"]) if existing else 0)
+            follow_done = int(body.follow_along_completed) if body.follow_along_completed is not None else (int(existing["follow_along_completed"]) if existing else 0)
+            opened_count = (int(existing["opened_count"]) if existing else 0) + (1 if body.opened else 0)
+            if opened_count == 0:
+                opened_count = 1
+            conn.execute(
+                """INSERT INTO hasta_studio_progress (
+                     owner, user_id, gesture_slug, last_step_index, completed_steps_json,
+                     demo_completed, follow_along_completed, opened_count, last_opened_at, updated_at
+                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+                   ON CONFLICT(owner, gesture_slug) DO UPDATE SET
+                     user_id = COALESCE(excluded.user_id, hasta_studio_progress.user_id),
+                     last_step_index = excluded.last_step_index,
+                     completed_steps_json = excluded.completed_steps_json,
+                     demo_completed = excluded.demo_completed,
+                     follow_along_completed = excluded.follow_along_completed,
+                     opened_count = excluded.opened_count,
+                     last_opened_at = CASE WHEN ? THEN datetime('now') ELSE hasta_studio_progress.last_opened_at END,
+                     updated_at = datetime('now')""",
+                (
+                    owner, user_id, slug, body.step_index, json.dumps(completed_list),
+                    demo_done, follow_done, opened_count, int(body.opened),
+                ),
+            )
+            if demo_done or follow_done:
+                conn.execute(
+                    """INSERT INTO dance_saved_mudras (owner, user_id, gesture_slug, saved, studied)
+                       VALUES (?, ?, ?, 0, 1)
+                       ON CONFLICT(owner, gesture_slug) DO UPDATE SET
+                         user_id = COALESCE(excluded.user_id, dance_saved_mudras.user_id),
+                         studied = 1,
+                         updated_at = datetime('now')""",
+                    (owner, user_id, slug),
+                )
+            if body.demo_completed:
+                conn.execute(
+                    """INSERT INTO dance_activity_events (id, owner, user_id, activity_type, gesture_slug, metadata_json)
+                       VALUES (?, ?, ?, 'hasta_demo', ?, ?)""",
+                    (uuid.uuid4().hex, owner, user_id, slug, json.dumps({"steps_completed": len(completed_list)})),
+                )
+            if body.follow_along_completed:
+                conn.execute(
+                    """INSERT INTO dance_activity_events (id, owner, user_id, activity_type, gesture_slug, metadata_json)
+                       VALUES (?, ?, ?, 'hasta_follow_along', ?, ?)""",
+                    (uuid.uuid4().hex, owner, user_id, slug, json.dumps({"steps_completed": len(completed_list)})),
+                )
+        response.headers.update(PRIVATE_HEADERS)
+        return {
+            "gesture_slug": slug,
+            "last_step_index": body.step_index,
+            "completed_steps": completed_list,
+            "demo_completed": bool(demo_done),
+            "follow_along_completed": bool(follow_done),
+            "animated": slug in ANIMATED_GESTURE_SET,
+        }
+
     @router.get("/api/mudra/progress")
     def dance_progress(request: Request, response: Response):
         owner, _ = _owner_info(request)
@@ -730,6 +854,12 @@ def create_mudra_router() -> APIRouter:
                 "recent_attempts": [],
                 "completed_lesson_ids": [],
                 "next_lesson": DANCE_LESSONS[0],
+                "hasta_studio": {
+                    "demos_completed": 0,
+                    "animated_total": len(ANIMATED_GESTURE_SLUGS),
+                    "recent_gestures": [],
+                    "recommended_next": ANIMATED_GESTURE_SLUGS[0],
+                },
             }
         with request.app.state.db.connect() as conn:
             lesson_rows = conn.execute(
@@ -753,6 +883,11 @@ def create_mudra_router() -> APIRouter:
                 "SELECT COUNT(*) FROM dance_activity_events WHERE owner=? AND activity_type IN ('lesson_quiz', 'identify_quiz', 'knowledge_quiz')",
                 (owner,),
             ).fetchone()[0]
+            hasta_rows = conn.execute(
+                """SELECT gesture_slug, last_step_index, completed_steps_json, demo_completed, follow_along_completed, updated_at
+                   FROM hasta_studio_progress WHERE owner=? ORDER BY updated_at DESC""",
+                (owner,),
+            ).fetchall()
 
         completed_ids = [r["lesson_id"] for r in lesson_rows if r["completed"]]
         studied_slugs = [r["gesture_slug"] for r in saved_rows if r["studied"]]
@@ -766,6 +901,22 @@ def create_mudra_router() -> APIRouter:
             for r in saved_rows
             if r["saved"] and r["gesture_slug"] in MUDRA_BY_SLUG
         ]
+        hasta_completed = [r["gesture_slug"] for r in hasta_rows if r["demo_completed"]]
+        hasta_recent = [
+            {
+                "slug": r["gesture_slug"],
+                "display_name": MUDRA_BY_SLUG[r["gesture_slug"]]["display_name"],
+                "model_label": MUDRA_BY_SLUG[r["gesture_slug"]]["model_label"],
+                "last_step_index": int(r["last_step_index"]),
+                "completed_steps_count": len(json.loads(r["completed_steps_json"] or "[]")),
+                "demo_completed": bool(r["demo_completed"]),
+                "follow_along_completed": bool(r["follow_along_completed"]),
+                "updated_at": r["updated_at"],
+            }
+            for r in hasta_rows[:6]
+            if r["gesture_slug"] in MUDRA_BY_SLUG
+        ]
+        recommended_hasta = next((s for s in ANIMATED_GESTURE_SLUGS if s not in set(hasta_completed)), ANIMATED_GESTURE_SLUGS[0])
         next_lesson = next((lsn for lsn in DANCE_LESSONS if lsn["id"] not in set(completed_ids)), DANCE_LESSONS[-1])
         response.headers.update(PRIVATE_HEADERS)
         return {
@@ -781,6 +932,12 @@ def create_mudra_router() -> APIRouter:
             "completed_lesson_ids": completed_ids,
             "recent_attempts": [dict(r) | {"matched_target": bool(r["matched_target"]), "abstained": bool(r["abstained"])} for r in recent_rows],
             "next_lesson": {"id": next_lesson["id"], "title": next_lesson["title"], "module_title": next_lesson["module_title"]},
+            "hasta_studio": {
+                "demos_completed": len(hasta_completed),
+                "animated_total": len(ANIMATED_GESTURE_SLUGS),
+                "recent_gestures": hasta_recent,
+                "recommended_next": recommended_hasta,
+            },
         }
 
     @router.get("/api/mudra/coach/history")
@@ -850,6 +1007,13 @@ def create_mudra_router() -> APIRouter:
             studied_slugs=studied_slugs,
             index=get_dance_index(),
             allow_external=body.allow_external,
+            feature=body.feature,
+            current_step_index=body.current_step_index,
+            current_step_id=body.current_step_id,
+            current_step_title=body.current_step_title,
+            current_instruction=body.current_instruction,
+            highlighted_fingers=body.highlighted_fingers,
+            landmark_observations=body.landmark_observations,
         )
         if owner:
             turn_id = uuid.uuid4().hex

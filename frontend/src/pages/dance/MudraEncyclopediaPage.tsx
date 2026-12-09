@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Bookmark, BookmarkCheck, Camera, CheckCircle2, Search } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Camera, CheckCircle2, Hand, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DanceSubnav } from '../../components/dance/DanceSubnav'
 import { Skeleton } from '../../components/ui/basic'
 import { useApi, usePageTitle } from '../../lib/hooks'
 import { saveMudraState, type GesturesPayload, type MudraRecord } from '../../lib/mudra'
+import { ANIMATED_SLUGS } from '../../lib/hasta/gestures'
 import { cn } from '../../lib/cn'
 
 export default function MudraEncyclopediaPage() {
@@ -94,6 +95,12 @@ export default function MudraEncyclopediaPage() {
               >
                 {studyMode ? 'Study Mode: Construction Expanded' : 'Enable Study Mode'}
               </button>
+              <Link
+                to="/dance/bharatanatyam/hasta-studio"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-control bg-burgundy px-4 text-sm font-semibold text-white hover:bg-burgundy-dark"
+              >
+                <Hand className="h-4 w-4" aria-hidden="true" /> Open Hasta Studio (3D)
+              </Link>
               <Link
                 to="/dance/bharatanatyam/studio"
                 className="inline-flex min-h-[42px] items-center gap-1.5 rounded-control bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-900"
@@ -264,6 +271,12 @@ export default function MudraEncyclopediaPage() {
                         className="text-xs font-bold text-burgundy hover:underline"
                       >
                         Details
+                      </Link>
+                      <Link
+                        to={`/dance/bharatanatyam/hasta-studio/${m.slug}`}
+                        className="rounded-control border border-ochre bg-ochre-50 px-2.5 py-1.5 text-xs font-semibold text-burgundy-dark hover:bg-ochre/20"
+                      >
+                        {ANIMATED_SLUGS.has(m.slug) ? '3D Build' : 'Hasta Studio'}
                       </Link>
                       <Link
                         to={`/dance/bharatanatyam/studio?gesture=${m.slug}`}

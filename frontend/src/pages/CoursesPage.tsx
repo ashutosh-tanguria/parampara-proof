@@ -135,7 +135,20 @@ function CoursePlayer({ id, lid }: { id: string; lid: string }) {
         {!!lesson.steps.length && <ol className="space-y-3">
           {lesson.steps.map((step, index) => <li className={panel} key={index}><strong className="text-forest">Step {index + 1}</strong><p className="mt-1">{step}</p></li>)}
         </ol>}
-        {lesson.project_id && <LinkButton to={`/interactive-studio/${lesson.project_id}`}>Open guided visual project</LinkButton>}
+        {lesson.project_id && (
+          lesson.project_id.startsWith('hasta:') ? (
+            <div className="flex flex-wrap gap-2">
+              <LinkButton to={`/dance/bharatanatyam/hasta-studio/${lesson.project_id.slice(6)}`}>
+                Open Hasta Studio 3D Demonstration
+              </LinkButton>
+              <LinkButton variant="outline" to={`/dance/bharatanatyam/studio?gesture=${lesson.project_id.slice(6)}`}>
+                Verify in Mudra Studio
+              </LinkButton>
+            </div>
+          ) : (
+            <LinkButton to={`/interactive-studio/${lesson.project_id}`}>Open guided visual project</LinkButton>
+          )
+        )}
         {enrolled && <MessageButton toUserId={course.creator_id} contextType="teacher" label="Message instructor" />}
       </section>
       <aside className={`${panel} self-start space-y-3`}>

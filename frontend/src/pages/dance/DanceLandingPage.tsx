@@ -36,22 +36,28 @@ export default function DanceLandingPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                to="/dance/bharatanatyam/learn"
+                to="/dance/bharatanatyam/hasta-studio"
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-control bg-burgundy px-5 text-sm font-semibold text-white transition-colors hover:bg-burgundy-dark"
               >
-                Start Learning <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <Hand className="h-4 w-4" aria-hidden="true" /> Open Hasta Studio (3D) <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                to="/dance/bharatanatyam/mudras"
+                to="/dance/bharatanatyam/learn"
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-control border border-burgundy/35 bg-parchment-50 px-5 text-sm font-semibold text-burgundy-dark transition-colors hover:bg-burgundy-50"
               >
-                Explore All Mudras
+                Start Learning
               </Link>
               <Link
                 to="/dance/bharatanatyam/studio"
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-control border border-ochre bg-ochre-50 px-5 text-sm font-semibold text-ink transition-colors hover:bg-ochre/20"
               >
                 <Camera className="h-4 w-4 text-burgundy" aria-hidden="true" /> Open Mudra Studio
+              </Link>
+              <Link
+                to="/dance/bharatanatyam/mudras"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-control border border-parchment-400 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-parchment-200"
+              >
+                Explore All 50 Mudras
               </Link>
             </div>
             <p className="mt-5 rounded-control border border-ochre/60 bg-parchment-50 px-3.5 py-2.5 text-xs leading-relaxed text-muted">
@@ -218,13 +224,25 @@ export default function DanceLandingPage() {
           Practice with hand localization, camera & recall
         </h2>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-3">
+        <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-card border border-ochre bg-burgundy-50/50 p-5 shadow-warm">
+            <Sparkles className="h-6 w-6 text-burgundy" aria-hidden="true" />
+            <h3 className="mt-3 font-serif text-xl font-semibold text-burgundy-dark">Hasta Studio (3D)</h3>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Learn how to form a gesture one movement at a time with an interactive articulated 3D hand, gold finger
+              highlights, Follow Along camera, and step-aware AI Coach.
+            </p>
+            <Link to="/dance/bharatanatyam/hasta-studio" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-burgundy hover:underline">
+              Launch Hasta Studio <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
           <div className="rounded-card border border-parchment-300 bg-parchment-50 p-5">
             <Hand className="h-6 w-6 text-burgundy" aria-hidden="true" />
             <h3 className="mt-3 font-serif text-xl font-semibold text-ink">Mudra Studio</h3>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Upload close-up hand photos or full-body dance photos, or capture from your webcam. Automatic hand
-              localization and interactive manual cropping prepare the exact region sent to the V2 ensemble.
+              Practise and recognize a performed gesture via webcam or photo upload with MediaPipe hand localization,
+              manual cropping, and the 50-class V2 ensemble.
             </p>
             <Link to="/dance/bharatanatyam/studio" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-burgundy hover:underline">
               Launch Mudra Studio <ArrowRight className="h-4 w-4" aria-hidden="true" />

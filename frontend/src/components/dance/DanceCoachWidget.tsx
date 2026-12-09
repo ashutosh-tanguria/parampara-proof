@@ -18,11 +18,21 @@ interface StoredTurn {
   reply: DanceCoachResponse
 }
 
+export interface HastaCoachContext {
+  stepIndex: number
+  stepId: string
+  stepTitle: string
+  instruction: string
+  highlightedFingers: string[]
+  landmarkObservations?: string[]
+}
+
 export function DanceCoachWidget({
   gestureSlug,
   gestureName,
   lessonId,
   attemptId,
+  hastaContext,
   compact = false,
   persistHistory = false,
   className,
@@ -31,6 +41,7 @@ export function DanceCoachWidget({
   gestureName?: string
   lessonId?: string
   attemptId?: string
+  hastaContext?: HastaCoachContext
   compact?: boolean
   persistHistory?: boolean
   className?: string
@@ -59,17 +70,24 @@ export function DanceCoachWidget({
     }
   }, [persistHistory])
 
-  const starters = gestureName
+  const starters = hastaContext && gestureName
     ? [
-        `How do I perform ${gestureName}?`,
-        `What does ${gestureName} traditionally represent?`,
-        attemptId ? 'Why did the model give this prediction?' : `What should I compare when practising ${gestureName}?`,
+        'Which finger should I move now?',
+        'Can you explain this step more simply?',
+        `How can I remember ${gestureName}?`,
+        `What should I practise after ${gestureName}?`,
       ]
-    : [
-        'What is the difference between Pathaka and Tripathaka?',
-        'Give me a five-minute practice routine',
-        'How can I improve my mudra photograph?',
-      ]
+    : gestureName
+      ? [
+          `How do I perform ${gestureName}?`,
+          `What does ${gestureName} traditionally represent?`,
+          attemptId ? 'Why did the model give this prediction?' : `What should I compare when practising ${gestureName}?`,
+        ]
+      : [
+          'What is the difference between Pathaka and Tripathaka?',
+          'Give me a five-minute practice routine',
+          'How can I improve my mudra photograph?',
+        ]
 
   async function sendQuestion(question: string) {
     const q = question.trim()
@@ -86,6 +104,17 @@ export function DanceCoachWidget({
         lesson_id: lessonId,
         attempt_id: attemptId,
         allow_external: true,
+        ...(hastaContext
+          ? {
+              feature: 'hasta_studio',
+              current_step_index: hastaContext.stepIndex,
+              current_step_id: hastaContext.stepId,
+              current_step_title: hastaContext.stepTitle,
+              current_instruction: hastaContext.instruction,
+              highlighted_fingers: hastaContext.highlightedFingers,
+              landmark_observations: hastaContext.landmarkObservations ?? [],
+            }
+          : {}),
       })
       setMessages((prev) => [...prev, { id: uid + 'r', role: 'assistant', text: reply.response, data: reply }])
     } catch (e) {

@@ -52,6 +52,7 @@ const DanceLearnPage = lazy(() => import('./pages/dance/DanceLearnPage'))
 const MudraEncyclopediaPage = lazy(() => import('./pages/dance/MudraEncyclopediaPage'))
 const MudraDetailPage = lazy(() => import('./pages/dance/MudraDetailPage'))
 const MudraStudioPage = lazy(() => import('./pages/dance/MudraStudioPage'))
+const HastaStudioPage = lazy(() => import('./pages/dance/HastaStudioPage'))
 const DancePracticePage = lazy(() => import('./pages/dance/DancePracticePage'))
 const DanceProgressPage = lazy(() => import('./pages/dance/DanceProgressPage'))
 const DanceCoursesPage = lazy(() => import('./pages/dance/DanceCoursesPage'))
@@ -140,6 +141,8 @@ export function App() {
                 <Route path="/dance/bharatanatyam/learn" element={<DanceLearnPage />} />
                 <Route path="/dance/bharatanatyam/mudras" element={<MudraEncyclopediaPage />} />
                 <Route path="/dance/bharatanatyam/mudras/:slug" element={<MudraDetailPage />} />
+                <Route path="/dance/bharatanatyam/hasta-studio" element={<HastaStudioPage />} />
+                <Route path="/dance/bharatanatyam/hasta-studio/:gestureSlug" element={<HastaStudioPage />} />
                 <Route path="/dance/bharatanatyam/studio" element={<MudraStudioPage />} />
                 <Route path="/dance/bharatanatyam/practice" element={<DancePracticePage />} />
                 <Route path="/dance/bharatanatyam/progress" element={<DanceProgressPage />} />

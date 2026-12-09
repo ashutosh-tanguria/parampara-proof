@@ -1,0 +1,1606 @@
+import type { MudraRecord } from '../mudra'
+import type {
+  CameraPresetId,
+  FingerJointAngles,
+  HandPoseDefinition,
+  HastaDefinition,
+  SingleHandPose,
+  SourceReference,
+} from './types'
+import { createNeutralSingleHand } from './schema'
+
+export const HASTA_REFERENCES: SourceReference[] = [
+  {
+    id: 'abhinaya-darpana',
+    title: 'Nandikeshvara · Abhinaya Darpana (trans. Coomaraswamy & Duggirala, 1917)',
+    url: 'https://archive.org/details/mirrorofgestureb00nandrich',
+    attribution: 'Public-domain classical treatise translation on Internet Archive',
+  },
+  {
+    id: 'ccrt-bharatanatyam',
+    title: 'CCRT India · Bharatanatyam Classical Dance',
+    url: 'https://ccrtindia.gov.in/bharatanatyam/',
+    attribution: 'Centre for Cultural Resources and Training, Ministry of Culture, Government of India',
+  },
+  {
+    id: 'sangeet-natak-akademi',
+    title: 'Sangeet Natak Akademi · Classical Dance Traditions',
+    url: 'https://www.sangeetnatak.gov.in/',
+    attribution: 'Sangeet Natak Akademi, National Academy of Music, Dance and Drama, India',
+  },
+]
+
+const STRAIGHT: FingerJointAngles = { mcpFlex: 0, mcpSpread: 0, pipFlex: 0, dipFlex: 0 }
+const CURLED_FIST: FingerJointAngles = { mcpFlex: 1.48, mcpSpread: 0, pipFlex: 1.62, dipFlex: 1.15 }
+
+function patakaSingle(overrides: Partial<SingleHandPose> = {}): SingleHandPose {
+  return createNeutralSingleHand({
+    palmCup: 0.02,
+    thumb: { cmcAbduct: 0.14, cmcOpposition: 0.42, cmcFlex: 0.2, mcpFlex: 0.24, ipFlex: 0.18 },
+    index: { ...STRAIGHT, mcpSpread: -0.02 },
+    middle: { ...STRAIGHT, mcpSpread: 0.0 },
+    ring: { ...STRAIGHT, mcpSpread: 0.02 },
+    little: { ...STRAIGHT, mcpSpread: 0.05 },
+    ...overrides,
+  })
+}
+
+function ardhachandraSingle(overrides: Partial<SingleHandPose> = {}): SingleHandPose {
+  return patakaSingle({
+    thumb: { cmcAbduct: 0.92, cmcOpposition: 0.08, cmcFlex: 0.0, mcpFlex: 0.02, ipFlex: 0.0 },
+    ...overrides,
+  })
+}
+
+function mushtiSingle(overrides: Partial<SingleHandPose> = {}): SingleHandPose {
+  return createNeutralSingleHand({
+    palmCup: 0.18,
+    thumb: { cmcAbduct: 0.28, cmcOpposition: 1.18, cmcFlex: 0.62, mcpFlex: 0.62, ipFlex: 0.5 },
+    index: { ...CURLED_FIST },
+    middle: { ...CURLED_FIST },
+    ring: { ...CURLED_FIST },
+    little: { ...CURLED_FIST },
+    ...overrides,
+  })
+}
+
+function shikharaSingle(overrides: Partial<SingleHandPose> = {}): SingleHandPose {
+  return mushtiSingle({
+    thumb: { cmcAbduct: 0.24, cmcOpposition: 0.24, cmcFlex: -0.04, mcpFlex: 0.0, ipFlex: 0.0 },
+    ...overrides,
+  })
+}
+
+function singlePose(right: SingleHandPose): HandPoseDefinition {
+  return { configuration: 'single_hand', right }
+}
+
+function doublePose(right: SingleHandPose, left: SingleHandPose): HandPoseDefinition {
+  return { configuration: 'double_hand', right, left }
+}
+
+export const CAMERA_PRESETS: Record<
+  CameraPresetId,
+  { label: string; position: [number, number, number]; target: [number, number, number] }
+> = {
+  front: { label: 'Front', position: [0, 0.55, 4.15], target: [0, 0.35, 0] },
+  threeQuarter: { label: '3/4 View', position: [2.25, 0.95, 3.45], target: [0, 0.35, 0] },
+  side: { label: 'Side', position: [4.0, 0.55, 0.2], target: [0, 0.35, 0] },
+  palm: { label: 'Palm Close', position: [0, 0.45, 3.15], target: [0, 0.45, 0.1] },
+  back: { label: 'Back', position: [0, 0.6, -4.15], target: [0, 0.35, 0] },
+  doubleFront: { label: 'Two-Hand Front', position: [0, 0.65, 5.1], target: [0, 0.3, 0] },
+  doubleTop: { label: 'Angled Above', position: [1.6, 2.75, 4.2], target: [0, 0.25, 0] },
+}
+
+const DEFAULT_SOURCE_IDS = ['abhinaya-darpana', 'ccrt-bharatanatyam']
+
+/**
+ * 14 curated, sourced, data-driven interactive Bharatanatyam Hasta Studio definitions:
+ * - 10 Single-Hand (Asamyuta Hasta): Pathaka, Tripathaka, Ardhapathaka, Mayura, Mushti,
+ *   Sikharam, Suchi, Alapadmam, Hamsasyam, Ardhachandran.
+ * - 4 Double-Hand (Samyuta Hasta): Anjali, Kapotham, Karkatta, Shivalinga.
+ *
+ * All modelLabel values match backend/mudra/metadata/classes.json verbatim.
+ */
+export const ANIMATED_HASTA_DEFINITIONS: HastaDefinition[] = [
+  // 1. Pathaka (Pataka)
+  {
+    id: 'hasta-pathaka',
+    slug: 'pathaka',
+    modelLabel: 'Pathaka',
+    displayName: 'Pataka',
+    sanskritTerm: 'पताक (Pataka)',
+    traditionalMeaning: 'Flag',
+    alternativeNames: ['Pathaka', 'Patakam', 'Flag'],
+    gestureType: 'single_hand',
+    description:
+      'The primary foundational single-hand gesture of Bharatanatyam: all four fingers are held straight and closely joined, with the thumb bent snugly against the side of the palm.',
+    learningObjectives: [
+      'Extend and align all four fingers without light gaps between them.',
+      'Tuck the thumb gently against the radial base of the index finger.',
+      'Distinguish Pataka from Ardhachandra (thumb extended outward).',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(patakaSingle()),
+    steps: [
+      {
+        id: 'pathaka-step-1',
+        title: 'Start from a Relaxed Open Hand',
+        instruction: 'Hold your right hand upright with the palm facing forward and all five fingers relaxed and visible.',
+        highlightedFingers: ['palm', 'wrist'],
+        pose: singlePose(createNeutralSingleHand()),
+        animationDurationMs: 650,
+        selfChecks: ['Keep the wrist neutral without straining the forearm.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'pathaka-step-2',
+        title: 'Extend & Join the Four Fingers',
+        instruction:
+          'Straighten the index, middle, ring, and little fingers completely and press them smoothly together so no light gaps appear between them.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little'],
+        pose: singlePose(
+          patakaSingle({
+            thumb: { cmcAbduct: 0.45, cmcOpposition: 0.25, cmcFlex: 0.08, mcpFlex: 0.12, ipFlex: 0.08 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Check that all four fingers touch evenly along their sides.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'pathaka-step-3',
+        title: 'Tuck the Thumb Against the Palm',
+        instruction: 'Bend the thumb gently inward so its inner edge rests neatly beside the base of the index finger.',
+        highlightedFingers: ['thumb', 'index'],
+        pose: singlePose(patakaSingle()),
+        animationDurationMs: 800,
+        selfChecks: ['Ensure the thumb is tucked inward rather than stretched out (which forms Ardhachandra).'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'pathaka-step-4',
+        title: 'Hold Complete Pataka (Flag)',
+        instruction: 'Keep the flat flag silhouette poised and steady with supple wrist alignment.',
+        highlightedFingers: ['palm', 'thumb', 'index', 'middle', 'ring', 'little'],
+        pose: singlePose(patakaSingle()),
+        animationDurationMs: 700,
+        selfChecks: ['Palm is flat and open, four fingers joined, thumb resting neatly beside the index base.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 2. Tripathaka (Tripataka)
+  {
+    id: 'hasta-tripathaka',
+    slug: 'tripathaka',
+    modelLabel: 'Tripathaka',
+    displayName: 'Tripataka',
+    sanskritTerm: 'त्रिपताक (Tripataka)',
+    traditionalMeaning: 'Three parts of a flag',
+    alternativeNames: ['Tripathaka', 'Tripatakam', 'Three Parts of a Flag'],
+    gestureType: 'single_hand',
+    description:
+      'Formed directly from Pataka by bending only the ring finger downward while the index, middle, and little fingers stay straight and upright.',
+    learningObjectives: [
+      'Isolate the ring finger cleanly from Pataka.',
+      'Keep the little finger upright without letting it droop with the ring finger.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(
+      patakaSingle({
+        ring: { mcpFlex: 1.24, mcpSpread: 0.02, pipFlex: 1.02, dipFlex: 0.55 },
+        little: { mcpFlex: 0.0, mcpSpread: -0.03, pipFlex: 0.0, dipFlex: 0.0 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'tripathaka-step-1',
+        title: 'Begin in Clean Pataka',
+        instruction: 'Establish a crisp Pataka hand with all four fingers straight and joined and the thumb tucked beside the palm.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little', 'thumb'],
+        pose: singlePose(patakaSingle()),
+        animationDurationMs: 700,
+        selfChecks: ['Verify your starting Pataka has no gaps between fingers.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'tripathaka-step-2',
+        title: 'Isolate the Ring Finger',
+        instruction: 'Begin flexing only the ring finger forward from its base knuckle while keeping the index, middle, and little fingers steady.',
+        highlightedFingers: ['ring'],
+        pose: singlePose(
+          patakaSingle({
+            ring: { mcpFlex: 0.62, mcpSpread: 0.02, pipFlex: 0.48, dipFlex: 0.25 },
+            little: { mcpFlex: 0.0, mcpSpread: -0.02, pipFlex: 0.0, dipFlex: 0.0 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Keep the little finger lifted—avoid letting it droop along with the ring finger.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'tripathaka-step-3',
+        title: 'Bend Only the Ring Finger Downward',
+        instruction: 'Fold the ring finger cleanly downward toward the palm from the base knuckle while the other three fingers remain straight.',
+        highlightedFingers: ['ring', 'little'],
+        pose: singlePose(
+          patakaSingle({
+            ring: { mcpFlex: 1.24, mcpSpread: 0.02, pipFlex: 1.02, dipFlex: 0.55 },
+            little: { mcpFlex: 0.0, mcpSpread: -0.03, pipFlex: 0.0, dipFlex: 0.0 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Only the ring finger is bent; index, middle, and little fingers stay straight and upright.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'tripathaka-step-4',
+        title: 'Hold Complete Tripataka',
+        instruction: 'Hold the three-part flag silhouette cleanly and compare with Pataka and Ardhapataka.',
+        highlightedFingers: ['ring', 'index', 'middle', 'little'],
+        pose: singlePose(
+          patakaSingle({
+            ring: { mcpFlex: 1.24, mcpSpread: 0.02, pipFlex: 1.02, dipFlex: 0.55 },
+            little: { mcpFlex: 0.0, mcpSpread: -0.03, pipFlex: 0.0, dipFlex: 0.0 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Little finger stays upright (bending it too would shift into Ardhapataka).'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 3. Ardhapathaka (Ardhapataka)
+  {
+    id: 'hasta-ardhapathaka',
+    slug: 'ardhapathaka',
+    modelLabel: 'Ardhapathaka',
+    displayName: 'Ardhapataka',
+    sanskritTerm: 'अर्धपताक (Ardhapataka)',
+    traditionalMeaning: 'Half flag',
+    alternativeNames: ['Ardhapathaka', 'Half Flag'],
+    gestureType: 'single_hand',
+    description:
+      'Formed from Tripataka by bending both the ring finger and little finger downward while keeping the index and middle fingers straight and joined.',
+    learningObjectives: [
+      'Transition smoothly from Tripataka by folding the little finger beside the ring finger.',
+      'Keep the index and middle fingers tightly joined (unlike V-shaped Kartarimukha).',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(
+      patakaSingle({
+        ring: { mcpFlex: 1.32, mcpSpread: 0.02, pipFlex: 1.18, dipFlex: 0.65 },
+        little: { mcpFlex: 1.32, mcpSpread: 0.04, pipFlex: 1.18, dipFlex: 0.65 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'ardhapathaka-step-1',
+        title: 'Start from Pataka',
+        instruction: 'Begin with an upright, joined Pataka hand with the thumb resting along the index base.',
+        highlightedFingers: ['palm', 'index', 'middle', 'ring', 'little'],
+        pose: singlePose(patakaSingle()),
+        animationDurationMs: 650,
+        selfChecks: ['Palm faces clearly forward with aligned wrist.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'ardhapathaka-step-2',
+        title: 'Bend the Ring Finger (Tripataka Transition)',
+        instruction: 'Fold the ring finger neatly downward from the knuckle just as in Tripataka.',
+        highlightedFingers: ['ring'],
+        pose: singlePose(
+          patakaSingle({
+            ring: { mcpFlex: 1.24, mcpSpread: 0.02, pipFlex: 1.04, dipFlex: 0.56 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Index and middle fingers remain straight and pressed together.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'ardhapathaka-step-3',
+        title: 'Bend the Little Finger Alongside the Ring Finger',
+        instruction: 'Fold the little finger downward next to the bent ring finger while keeping index and middle fingers tightly joined.',
+        highlightedFingers: ['little', 'ring'],
+        pose: singlePose(
+          patakaSingle({
+            ring: { mcpFlex: 1.32, mcpSpread: 0.02, pipFlex: 1.18, dipFlex: 0.65 },
+            little: { mcpFlex: 1.32, mcpSpread: 0.04, pipFlex: 1.18, dipFlex: 0.65 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Both ring and little fingers are bent; index and middle fingers stay joined (not V-shaped like Kartarimukha).'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'ardhapathaka-step-4',
+        title: 'Hold Complete Ardhapataka (Half Flag)',
+        instruction: 'Maintain the upright pair of joined index and middle fingers with the thumb resting cleanly against the palm.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little'],
+        pose: singlePose(
+          patakaSingle({
+            ring: { mcpFlex: 1.32, mcpSpread: 0.02, pipFlex: 1.18, dipFlex: 0.65 },
+            little: { mcpFlex: 1.32, mcpSpread: 0.04, pipFlex: 1.18, dipFlex: 0.65 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Distinguished from Tripataka by the bent little finger, and from Kartarimukha by joined index and middle fingers.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 4. Mayura (Peacock)
+  {
+    id: 'hasta-mayura',
+    slug: 'mayura',
+    modelLabel: 'Mayura',
+    displayName: 'Mayura',
+    sanskritTerm: 'मयूर (Mayura)',
+    traditionalMeaning: 'Peacock',
+    alternativeNames: ['Mayuram', 'Peacock'],
+    gestureType: 'single_hand',
+    description:
+      'The tip of the ring finger joins the tip of the thumb while the index, middle, and little fingers extend straight and slightly separated like a peacock’s crest.',
+    learningObjectives: [
+      'Bring the ring fingertip and thumb tip into clean contact.',
+      'Extend index, middle, and little fingers upward with graceful poise.',
+      'Distinguish Mayura (ring + thumb) from Hamsasya (index + thumb) and Bhramara (middle + thumb).',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(
+      createNeutralSingleHand({
+        palmCup: 0.2,
+        thumb: { cmcAbduct: 0.34, cmcOpposition: 1.24, cmcFlex: 0.38, mcpFlex: 0.34, ipFlex: 0.28 },
+        index: { mcpFlex: 0.04, mcpSpread: 0.08, pipFlex: 0.04, dipFlex: 0.02 },
+        middle: { mcpFlex: 0.03, mcpSpread: 0.0, pipFlex: 0.03, dipFlex: 0.02 },
+        ring: { mcpFlex: 1.06, mcpSpread: 0.18, pipFlex: 0.88, dipFlex: 0.46 },
+        little: { mcpFlex: 0.05, mcpSpread: -0.14, pipFlex: 0.04, dipFlex: 0.02 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'mayura-step-1',
+        title: 'Open Hand Starting Position',
+        instruction: 'Begin with a relaxed upright hand, palm facing forward and all fingers clearly extended.',
+        highlightedFingers: ['palm'],
+        pose: singlePose(createNeutralSingleHand()),
+        animationDurationMs: 650,
+        selfChecks: ['Keep the wrist lifted and relaxed.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mayura-step-2',
+        title: 'Bring the Ring Finger Forward',
+        instruction: 'Curve the ring finger smoothly forward toward the center of the palm while keeping the index, middle, and little fingers lifted.',
+        highlightedFingers: ['ring'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.12,
+            ring: { mcpFlex: 0.72, mcpSpread: 0.12, pipFlex: 0.58, dipFlex: 0.3 },
+            index: { mcpFlex: 0.04, mcpSpread: 0.06, pipFlex: 0.04, dipFlex: 0.02 },
+            middle: { mcpFlex: 0.03, mcpSpread: 0.0, pipFlex: 0.03, dipFlex: 0.02 },
+            little: { mcpFlex: 0.05, mcpSpread: -0.1, pipFlex: 0.04, dipFlex: 0.02 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Only the ring finger moves inward toward the thumb.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mayura-step-3',
+        title: 'Join Ring Fingertip and Thumb Tip',
+        instruction: 'Bring the tip of the thumb across to meet the tip of the ring finger gently, forming the graceful beak of a peacock.',
+        highlightedFingers: ['ring', 'thumb'],
+        contactIndicator: { hand: 'right', fingers: ['ring', 'thumb'] },
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.2,
+            thumb: { cmcAbduct: 0.34, cmcOpposition: 1.24, cmcFlex: 0.38, mcpFlex: 0.34, ipFlex: 0.28 },
+            index: { mcpFlex: 0.06, mcpSpread: 0.07, pipFlex: 0.05, dipFlex: 0.03 },
+            middle: { mcpFlex: 0.05, mcpSpread: 0.0, pipFlex: 0.04, dipFlex: 0.03 },
+            ring: { mcpFlex: 1.06, mcpSpread: 0.18, pipFlex: 0.88, dipFlex: 0.46 },
+            little: { mcpFlex: 0.08, mcpSpread: -0.1, pipFlex: 0.06, dipFlex: 0.03 },
+          }),
+        ),
+        animationDurationMs: 950,
+        selfChecks: ['Confirm the thumb touches the ring finger—not the index (Hamsasya) or middle finger (Bhramara).'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mayura-step-4',
+        title: 'Lift the Peacock Crest Fingers',
+        instruction: 'Extend the index, middle, and little fingers straight upward with light poise and slight natural separation.',
+        highlightedFingers: ['index', 'middle', 'little'],
+        contactIndicator: { hand: 'right', fingers: ['ring', 'thumb'] },
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.2,
+            thumb: { cmcAbduct: 0.34, cmcOpposition: 1.24, cmcFlex: 0.38, mcpFlex: 0.34, ipFlex: 0.28 },
+            index: { mcpFlex: 0.04, mcpSpread: 0.08, pipFlex: 0.04, dipFlex: 0.02 },
+            middle: { mcpFlex: 0.03, mcpSpread: 0.0, pipFlex: 0.03, dipFlex: 0.02 },
+            ring: { mcpFlex: 1.06, mcpSpread: 0.18, pipFlex: 0.88, dipFlex: 0.46 },
+            little: { mcpFlex: 0.05, mcpSpread: -0.14, pipFlex: 0.04, dipFlex: 0.02 },
+          }),
+        ),
+        animationDurationMs: 800,
+        selfChecks: ['Extended crest fingers stay straight rather than drooping forward.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mayura-step-5',
+        title: 'Hold Complete Mayura (Peacock)',
+        instruction: 'Poise the completed gesture cleanly, rotate the 3D view to inspect the thumb-ring contact, and compare with reference cues.',
+        highlightedFingers: ['ring', 'thumb', 'index', 'middle', 'little'],
+        contactIndicator: { hand: 'right', fingers: ['ring', 'thumb'] },
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.2,
+            thumb: { cmcAbduct: 0.34, cmcOpposition: 1.24, cmcFlex: 0.38, mcpFlex: 0.34, ipFlex: 0.28 },
+            index: { mcpFlex: 0.04, mcpSpread: 0.08, pipFlex: 0.04, dipFlex: 0.02 },
+            middle: { mcpFlex: 0.03, mcpSpread: 0.0, pipFlex: 0.03, dipFlex: 0.02 },
+            ring: { mcpFlex: 1.06, mcpSpread: 0.18, pipFlex: 0.88, dipFlex: 0.46 },
+            little: { mcpFlex: 0.05, mcpSpread: -0.14, pipFlex: 0.04, dipFlex: 0.02 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Clear ring-to-thumb contact with index, middle, and little fingers lifted like a peacock crest.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 5. Mushti (Closed Fist)
+  {
+    id: 'hasta-mushti',
+    slug: 'mushti',
+    modelLabel: 'Mushti',
+    displayName: 'Mushti',
+    sanskritTerm: 'मुष्टि (Mushti)',
+    traditionalMeaning: 'Closed fist',
+    alternativeNames: ['Mushthi', 'Fist'],
+    gestureType: 'single_hand',
+    description: 'All four fingers fold tightly into the palm with the thumb wrapped firmly across the middle of the folded fingers.',
+    learningObjectives: [
+      'Fold all four fingers evenly into the palm.',
+      'Wrap the thumb horizontally across the front of the fingers (distinguishing Mushti from Shikhara).',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(mushtiSingle()),
+    steps: [
+      {
+        id: 'mushti-step-1',
+        title: 'Begin with an Open Palm',
+        instruction: 'Start with the hand open, fingers straight and relaxed, wrist neutral.',
+        highlightedFingers: ['palm'],
+        pose: singlePose(createNeutralSingleHand()),
+        animationDurationMs: 650,
+        selfChecks: ['Relax the shoulders before closing the hand.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mushti-step-2',
+        title: 'Curl All Four Fingers Inward',
+        instruction: 'Fold the index, middle, ring, and little fingers evenly into the center of the palm.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little'],
+        pose: singlePose(
+          mushtiSingle({
+            thumb: { cmcAbduct: 0.5, cmcOpposition: 0.35, cmcFlex: 0.1, mcpFlex: 0.12, ipFlex: 0.08 },
+          }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['All four fingers fold together neatly with no gaps.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mushti-step-3',
+        title: 'Wrap the Thumb Across the Fingers',
+        instruction: 'Bring the thumb horizontally across the front of the curled middle and index fingers to secure the fist.',
+        highlightedFingers: ['thumb'],
+        pose: singlePose(mushtiSingle()),
+        animationDurationMs: 850,
+        selfChecks: ['Thumb wraps across the fingers rather than pointing up (which forms Shikhara).'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'mushti-step-4',
+        title: 'Hold Complete Mushti (Fist)',
+        instruction: 'Hold the compact, steady closed fist with an aligned wrist.',
+        highlightedFingers: ['thumb', 'index', 'middle', 'ring', 'little'],
+        pose: singlePose(mushtiSingle()),
+        animationDurationMs: 650,
+        selfChecks: ['Compact closed silhouette with thumb resting firmly over the folded fingers.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 6. Sikharam (Shikhara)
+  {
+    id: 'hasta-sikharam',
+    slug: 'sikharam',
+    modelLabel: 'Sikharam',
+    displayName: 'Shikhara',
+    sanskritTerm: 'शिखर (Shikhara)',
+    traditionalMeaning: 'Peak or summit',
+    alternativeNames: ['Sikharam', 'Shikharam', 'Peak / Spire'],
+    gestureType: 'single_hand',
+    description: 'Formed from Mushti by raising the thumb straight upward while the four fingers remain firmly closed into the palm.',
+    learningObjectives: [
+      'Lift the thumb cleanly vertical from a closed Mushti fist.',
+      'Keep the index finger tucked down (unlike Kapittha where it arches over the thumb tip).',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(shikharaSingle()),
+    steps: [
+      {
+        id: 'sikharam-step-1',
+        title: 'Begin in Mushti (Closed Fist)',
+        instruction: 'Fold the index, middle, ring, and little fingers neatly into the palm.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little'],
+        pose: singlePose(mushtiSingle()),
+        animationDurationMs: 750,
+        selfChecks: ['All four fingers are closed evenly into the palm.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'sikharam-step-2',
+        title: 'Release the Thumb from the Fingers',
+        instruction: 'Unwrap the thumb away from the front of the folded fingers while keeping the four fingers firmly curled.',
+        highlightedFingers: ['thumb'],
+        pose: singlePose(
+          mushtiSingle({
+            thumb: { cmcAbduct: 0.45, cmcOpposition: 0.55, cmcFlex: 0.15, mcpFlex: 0.15, ipFlex: 0.1 },
+          }),
+        ),
+        animationDurationMs: 800,
+        selfChecks: ['Keep the index finger tucked down rather than lifting it.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'sikharam-step-3',
+        title: 'Raise the Thumb Straight Upward',
+        instruction: 'Extend the thumb straight upward like a temple spire or mountain peak beside the closed fist.',
+        highlightedFingers: ['thumb'],
+        pose: singlePose(shikharaSingle()),
+        animationDurationMs: 850,
+        selfChecks: ['Thumb points cleanly upward; index stays closed (unlike Kapittha where index arches over the thumb).'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'sikharam-step-4',
+        title: 'Hold Complete Shikhara (Peak)',
+        instruction: 'Maintain steady vertical alignment from wrist through the upright thumb.',
+        highlightedFingers: ['thumb', 'wrist'],
+        pose: singlePose(shikharaSingle()),
+        animationDurationMs: 650,
+        selfChecks: ['Upright thumb spire clearly separated above the four folded fingers.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 7. Suchi (Needle)
+  {
+    id: 'hasta-suchi',
+    slug: 'suchi',
+    modelLabel: 'Suchi',
+    displayName: 'Suchi',
+    sanskritTerm: 'सूचि (Suchi)',
+    traditionalMeaning: 'Needle',
+    alternativeNames: ['Soochi', 'Needle'],
+    gestureType: 'single_hand',
+    description: 'The index finger points straight upward while the middle, ring, and little fingers fold into the palm and are held down by the thumb.',
+    learningObjectives: [
+      'Extend only the index finger cleanly upward.',
+      'Hold the curled middle, ring, and little fingers neatly under the thumb.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(
+      createNeutralSingleHand({
+        palmCup: 0.15,
+        thumb: { cmcAbduct: 0.32, cmcOpposition: 1.12, cmcFlex: 0.56, mcpFlex: 0.56, ipFlex: 0.44 },
+        index: { mcpFlex: 0.0, mcpSpread: 0.02, pipFlex: 0.0, dipFlex: 0.0 },
+        middle: { ...CURLED_FIST },
+        ring: { ...CURLED_FIST },
+        little: { ...CURLED_FIST },
+      }),
+    ),
+    steps: [
+      {
+        id: 'suchi-step-1',
+        title: 'Begin with an Open Upright Hand',
+        instruction: 'Start with all fingers open and visible, palm facing forward.',
+        highlightedFingers: ['palm'],
+        pose: singlePose(createNeutralSingleHand()),
+        animationDurationMs: 650,
+        selfChecks: ['Keep the wrist straight and relaxed.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'suchi-step-2',
+        title: 'Fold Middle, Ring & Little Fingers',
+        instruction: 'Curl the middle, ring, and little fingers cleanly into the palm while keeping the index finger straight.',
+        highlightedFingers: ['middle', 'ring', 'little'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.12,
+            index: { mcpFlex: 0.0, mcpSpread: 0.02, pipFlex: 0.0, dipFlex: 0.0 },
+            middle: { ...CURLED_FIST },
+            ring: { ...CURLED_FIST },
+            little: { ...CURLED_FIST },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Keep the index finger completely upright.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'suchi-step-3',
+        title: 'Secure Folded Fingers with the Thumb',
+        instruction: 'Bring the thumb across to rest over the folded middle finger, holding the three lower fingers closed.',
+        highlightedFingers: ['thumb', 'middle'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.15,
+            thumb: { cmcAbduct: 0.32, cmcOpposition: 1.12, cmcFlex: 0.56, mcpFlex: 0.56, ipFlex: 0.44 },
+            index: { mcpFlex: 0.0, mcpSpread: 0.02, pipFlex: 0.0, dipFlex: 0.0 },
+            middle: { ...CURLED_FIST },
+            ring: { ...CURLED_FIST },
+            little: { ...CURLED_FIST },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Thumb stays tucked over the middle finger—stretching it outward would form Chandrakala.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'suchi-step-4',
+        title: 'Extend Index Finger Straight Up (Needle)',
+        instruction: 'Point the index finger cleanly upward without curving its upper joints.',
+        highlightedFingers: ['index'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.15,
+            thumb: { cmcAbduct: 0.32, cmcOpposition: 1.12, cmcFlex: 0.56, mcpFlex: 0.56, ipFlex: 0.44 },
+            index: { mcpFlex: 0.0, mcpSpread: 0.02, pipFlex: 0.0, dipFlex: 0.0 },
+            middle: { ...CURLED_FIST },
+            ring: { ...CURLED_FIST },
+            little: { ...CURLED_FIST },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Straight vertical index finger (curving it into a hook forms Tamrachuda).'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 8. Alapadmam (Alapadma)
+  {
+    id: 'hasta-alapadmam',
+    slug: 'alapadmam',
+    modelLabel: 'Alapadmam',
+    displayName: 'Alapadma',
+    sanskritTerm: 'अलपद्म (Alapadma)',
+    traditionalMeaning: 'Full-bloomed lotus',
+    alternativeNames: ['Alapadmam', 'Alapallava', 'Blooming Lotus'],
+    gestureType: 'single_hand',
+    description:
+      'An open, gently fanned single-hand gesture evoking a blooming lotus, with fingers spread and subtly curved from the little finger toward the thumb.',
+    learningObjectives: [
+      'Spread all five fingers evenly without tension.',
+      'Articulate the graded lotus-petal curve from little finger to thumb.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(
+      createNeutralSingleHand({
+        rotation: [-0.22, 0.08, 0],
+        palmCup: 0.54,
+        thumb: { cmcAbduct: 0.72, cmcOpposition: 0.42, cmcFlex: 0.12, mcpFlex: 0.14, ipFlex: 0.12 },
+        index: { mcpFlex: 0.16, mcpSpread: 0.2, pipFlex: 0.14, dipFlex: 0.1 },
+        middle: { mcpFlex: 0.3, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.18 },
+        ring: { mcpFlex: 0.46, mcpSpread: -0.16, pipFlex: 0.42, dipFlex: 0.28 },
+        little: { mcpFlex: 0.64, mcpSpread: -0.34, pipFlex: 0.58, dipFlex: 0.38 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'alapadmam-step-1',
+        title: 'Start from a Relaxed Open Palm',
+        instruction: 'Hold the hand open with the palm facing slightly upward and forward.',
+        highlightedFingers: ['palm'],
+        pose: singlePose(createNeutralSingleHand()),
+        animationDurationMs: 650,
+        selfChecks: ['Keep the palm soft rather than stiffly locked.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'alapadmam-step-2',
+        title: 'Fan & Spread All Five Fingers',
+        instruction: 'Open all five fingers evenly apart into a wide radial fan without straining the joints.',
+        highlightedFingers: ['thumb', 'index', 'middle', 'ring', 'little'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.24,
+            thumb: { cmcAbduct: 0.76, cmcOpposition: 0.28, cmcFlex: 0.06, mcpFlex: 0.06, ipFlex: 0.05 },
+            index: { mcpFlex: 0.08, mcpSpread: 0.22, pipFlex: 0.06, dipFlex: 0.04 },
+            middle: { mcpFlex: 0.08, mcpSpread: 0.02, pipFlex: 0.06, dipFlex: 0.04 },
+            ring: { mcpFlex: 0.1, mcpSpread: -0.16, pipFlex: 0.08, dipFlex: 0.05 },
+            little: { mcpFlex: 0.12, mcpSpread: -0.34, pipFlex: 0.1, dipFlex: 0.06 },
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Every finger is clearly separated from its neighbors.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'alapadmam-step-3',
+        title: 'Create the Graded Lotus Curve',
+        instruction:
+          'Curl the little finger slightly inward first, followed by a gentle progressive curve across the ring, middle, and index fingers, cupping the palm softly.',
+        highlightedFingers: ['little', 'ring', 'middle', 'index'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            rotation: [-0.22, 0.08, 0],
+            palmCup: 0.54,
+            thumb: { cmcAbduct: 0.72, cmcOpposition: 0.42, cmcFlex: 0.12, mcpFlex: 0.14, ipFlex: 0.12 },
+            index: { mcpFlex: 0.16, mcpSpread: 0.2, pipFlex: 0.14, dipFlex: 0.1 },
+            middle: { mcpFlex: 0.3, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.18 },
+            ring: { mcpFlex: 0.46, mcpSpread: -0.16, pipFlex: 0.42, dipFlex: 0.28 },
+            little: { mcpFlex: 0.64, mcpSpread: -0.34, pipFlex: 0.58, dipFlex: 0.38 },
+          }),
+        ),
+        animationDurationMs: 950,
+        selfChecks: ['Notice the graceful stepped petal curve from little finger toward thumb.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'alapadmam-step-4',
+        title: 'Hold Complete Alapadma (Blooming Lotus)',
+        instruction: 'Poise the wrist gently so the fanned, subtly cupped hand evokes a full-bloomed lotus.',
+        highlightedFingers: ['palm', 'thumb', 'index', 'middle', 'ring', 'little'],
+        pose: singlePose(
+          createNeutralSingleHand({
+            rotation: [-0.22, 0.08, 0],
+            palmCup: 0.54,
+            thumb: { cmcAbduct: 0.72, cmcOpposition: 0.42, cmcFlex: 0.12, mcpFlex: 0.14, ipFlex: 0.12 },
+            index: { mcpFlex: 0.16, mcpSpread: 0.2, pipFlex: 0.14, dipFlex: 0.1 },
+            middle: { mcpFlex: 0.3, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.18 },
+            ring: { mcpFlex: 0.46, mcpSpread: -0.16, pipFlex: 0.42, dipFlex: 0.28 },
+            little: { mcpFlex: 0.64, mcpSpread: -0.34, pipFlex: 0.58, dipFlex: 0.38 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Fingers remain spread and curved rather than pinched together as in Mukula.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 9. Hamsasyam (Hamsasya)
+  {
+    id: 'hasta-hamsasyam',
+    slug: 'hamsasyam',
+    modelLabel: 'Hamsasyam',
+    displayName: 'Hamsasya',
+    sanskritTerm: 'हंसास्य (Hamsasya)',
+    traditionalMeaning: 'Beak of a swan',
+    alternativeNames: ['Hamsasyam', 'Swan Beak'],
+    gestureType: 'single_hand',
+    description:
+      'The tips of the thumb and index finger meet delicately while the middle, ring, and little fingers extend gracefully upward and slightly fanned.',
+    learningObjectives: [
+      'Form a delicate rounded contact between thumb tip and index fingertip.',
+      'Keep middle, ring, and little fingers straight and lightly fanned.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(
+      createNeutralSingleHand({
+        palmCup: 0.14,
+        thumb: { cmcAbduct: 0.44, cmcOpposition: 0.96, cmcFlex: 0.28, mcpFlex: 0.38, ipFlex: 0.42 },
+        index: { mcpFlex: 0.86, mcpSpread: 0.06, pipFlex: 0.92, dipFlex: 0.52 },
+        middle: { mcpFlex: 0.04, mcpSpread: 0.04, pipFlex: 0.04, dipFlex: 0.02 },
+        ring: { mcpFlex: 0.08, mcpSpread: -0.08, pipFlex: 0.06, dipFlex: 0.03 },
+        little: { mcpFlex: 0.12, mcpSpread: -0.22, pipFlex: 0.08, dipFlex: 0.04 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'hamsasyam-step-1',
+        title: 'Start from a Relaxed Open Hand',
+        instruction: 'Hold the hand upright with fingers extended and wrist poised.',
+        highlightedFingers: ['palm'],
+        pose: singlePose(createNeutralSingleHand()),
+        animationDurationMs: 650,
+        selfChecks: ['Keep fingers supple.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'hamsasyam-step-2',
+        title: 'Curve Index & Thumb Toward Each Other',
+        instruction: 'Bring the tip of the index finger and the tip of the thumb gently toward each other to form a soft rounded ring.',
+        highlightedFingers: ['index', 'thumb'],
+        contactIndicator: { hand: 'right', fingers: ['index', 'thumb'] },
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.14,
+            thumb: { cmcAbduct: 0.44, cmcOpposition: 0.96, cmcFlex: 0.28, mcpFlex: 0.38, ipFlex: 0.42 },
+            index: { mcpFlex: 0.86, mcpSpread: 0.06, pipFlex: 0.92, dipFlex: 0.52 },
+          }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Keep the touch delicate and open rather than pinched flat.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'hamsasyam-step-3',
+        title: 'Fan Middle, Ring & Little Fingers',
+        instruction: 'Extend the middle, ring, and little fingers upward with a graceful, slight fan.',
+        highlightedFingers: ['middle', 'ring', 'little'],
+        contactIndicator: { hand: 'right', fingers: ['index', 'thumb'] },
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.14,
+            thumb: { cmcAbduct: 0.44, cmcOpposition: 0.96, cmcFlex: 0.28, mcpFlex: 0.38, ipFlex: 0.42 },
+            index: { mcpFlex: 0.86, mcpSpread: 0.06, pipFlex: 0.92, dipFlex: 0.52 },
+            middle: { mcpFlex: 0.04, mcpSpread: 0.04, pipFlex: 0.04, dipFlex: 0.02 },
+            ring: { mcpFlex: 0.08, mcpSpread: -0.08, pipFlex: 0.06, dipFlex: 0.03 },
+            little: { mcpFlex: 0.12, mcpSpread: -0.22, pipFlex: 0.08, dipFlex: 0.04 },
+          }),
+        ),
+        animationDurationMs: 800,
+        selfChecks: ['Ensure index and thumb touch clearly (leaving them apart resembles Arala).'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'hamsasyam-step-4',
+        title: 'Hold Complete Hamsasya (Swan Beak)',
+        instruction: 'Hold the poised swan-beak shape cleanly and compare against Mayura and Arala.',
+        highlightedFingers: ['index', 'thumb', 'middle', 'ring', 'little'],
+        contactIndicator: { hand: 'right', fingers: ['index', 'thumb'] },
+        pose: singlePose(
+          createNeutralSingleHand({
+            palmCup: 0.14,
+            thumb: { cmcAbduct: 0.44, cmcOpposition: 0.96, cmcFlex: 0.28, mcpFlex: 0.38, ipFlex: 0.42 },
+            index: { mcpFlex: 0.86, mcpSpread: 0.06, pipFlex: 0.92, dipFlex: 0.52 },
+            middle: { mcpFlex: 0.04, mcpSpread: 0.04, pipFlex: 0.04, dipFlex: 0.02 },
+            ring: { mcpFlex: 0.08, mcpSpread: -0.08, pipFlex: 0.06, dipFlex: 0.03 },
+            little: { mcpFlex: 0.12, mcpSpread: -0.22, pipFlex: 0.08, dipFlex: 0.04 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Thumb touches index tip (not ring tip as in Mayura), and remaining three fingers stay extended.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 10. Ardhachandran (Ardhachandra)
+  {
+    id: 'hasta-ardhachandran',
+    slug: 'ardhachandran',
+    modelLabel: 'Ardhachandran',
+    displayName: 'Ardhachandra',
+    sanskritTerm: 'अर्धचन्द्र (Ardhachandra)',
+    traditionalMeaning: 'Half moon',
+    alternativeNames: ['Ardhachandran', 'Half Moon'],
+    gestureType: 'single_hand',
+    description:
+      'Formed from Pataka by extending the thumb straight outward away from the joined four fingers, creating a clean crescent-like angle.',
+    learningObjectives: [
+      'Maintain four joined upright fingers while stretching the thumb outward.',
+      'Recognize the crisp silhouette difference between Pataka and Ardhachandra.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: singlePose(ardhachandraSingle()),
+    steps: [
+      {
+        id: 'ardhachandran-step-1',
+        title: 'Begin in Clean Pataka',
+        instruction: 'Hold the index, middle, ring, and little fingers completely straight and joined together.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little'],
+        pose: singlePose(patakaSingle()),
+        animationDurationMs: 700,
+        selfChecks: ['All four fingers are pressed evenly together.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'ardhachandran-step-2',
+        title: 'Release the Thumb Outward',
+        instruction: 'Move the thumb cleanly away from the side of the index finger so it stretches straight out at an open angle.',
+        highlightedFingers: ['thumb'],
+        pose: singlePose(ardhachandraSingle()),
+        animationDurationMs: 850,
+        selfChecks: ['Do not let the four joined fingers splay apart when moving the thumb.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'ardhachandran-step-3',
+        title: 'Hold Complete Ardhachandra (Half Moon)',
+        instruction: 'Frame the crisp crescent angle between the outstretched thumb and the four tightly joined upright fingers.',
+        highlightedFingers: ['thumb', 'index', 'middle', 'ring', 'little'],
+        pose: singlePose(ardhachandraSingle()),
+        animationDurationMs: 650,
+        selfChecks: ['Clear open thumb angle distinguishes Ardhachandra from tucked-thumb Pataka.'],
+        cameraPreset: 'front',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // ==================== DOUBLE-HAND (SAMYUTA HASTA) ====================
+
+  // 11. Anjali (Salutation)
+  {
+    id: 'hasta-anjali',
+    slug: 'anjali',
+    modelLabel: 'Anjali',
+    displayName: 'Anjali',
+    sanskritTerm: 'अञ्जलि (Anjali)',
+    traditionalMeaning: 'Salutation and reverence',
+    alternativeNames: ['Namaskara', 'Namaste Hasta'],
+    gestureType: 'double_hand',
+    description:
+      'Two Pataka palms brought softly together at the palms and fingers—the foundational double-hand gesture of salutation in Bharatanatyam.',
+    learningObjectives: [
+      'Form clean Pataka in both right and left hands.',
+      'Bring both flat palms together evenly along the centerline.',
+      'Contrast flat Anjali palms with hollowed Kapota palms.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: doublePose(
+      patakaSingle({ position: [0.16, -0.35, 0], rotation: [0, -Math.PI / 2, 0] }),
+      patakaSingle({ position: [-0.16, -0.35, 0], rotation: [0, Math.PI / 2, 0] }),
+    ),
+    steps: [
+      {
+        id: 'anjali-step-1',
+        title: 'Form Pataka in Both Hands',
+        instruction:
+          'Hold both left and right hands in crisp Pataka—four fingers straight and joined, thumbs tucked softly beside each index base.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little', 'thumb'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({ position: [0.95, -0.35, 0], rotation: [0, -0.18, 0] }),
+          patakaSingle({ position: [-0.95, -0.35, 0], rotation: [0, 0.18, 0] }),
+        ),
+        animationDurationMs: 750,
+        selfChecks: ['Both hands are symmetrical with relaxed wrists.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'anjali-step-2',
+        title: 'Turn Palms Toward Each Other',
+        instruction: 'Rotate both forearms smoothly inward so the two flat palms face each other across the centerline.',
+        highlightedFingers: ['palm', 'wrist'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({ position: [0.58, -0.35, 0], rotation: [0, -Math.PI / 2, 0] }),
+          patakaSingle({ position: [-0.58, -0.35, 0], rotation: [0, Math.PI / 2, 0] }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Keep fingertips pointing straight upward at the same height.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'anjali-step-3',
+        title: 'Bring Both Flat Palms Together',
+        instruction: 'Draw both hands smoothly inward until the palms and joined fingers rest flat against one another.',
+        highlightedFingers: ['palm', 'index', 'middle', 'ring', 'little'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({ position: [0.16, -0.35, 0], rotation: [0, -Math.PI / 2, 0] }),
+          patakaSingle({ position: [-0.16, -0.35, 0], rotation: [0, Math.PI / 2, 0] }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Palms sit flat together—unlike Kapota where the palm centers hollow apart.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'anjali-step-4',
+        title: 'Hold Complete Anjali (Salutation)',
+        instruction: 'Hold both hands evenly aligned at the centerline with poised reverence and inspect from side and front views.',
+        highlightedFingers: ['palm', 'wrist', 'thumb'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({ position: [0.16, -0.35, 0], rotation: [0, -Math.PI / 2, 0] }),
+          patakaSingle({ position: [-0.16, -0.35, 0], rotation: [0, Math.PI / 2, 0] }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Both palms meet evenly from base to fingertips.'],
+        cameraPreset: 'threeQuarter',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 12. Kapotham (Kapota — Dove / Hollowed Palms)
+  {
+    id: 'hasta-kapotham',
+    slug: 'kapotham',
+    modelLabel: 'Kapotham',
+    displayName: 'Kapota',
+    sanskritTerm: 'कपोत (Kapota)',
+    traditionalMeaning: 'Dove or respectful bowing',
+    alternativeNames: ['Kapotham', 'Kapota Hasta', 'Pigeon / Dove'],
+    gestureType: 'double_hand',
+    description:
+      'A double-hand gesture where the sides, bases, and fingertips of both palms meet while the centers of the palms stay gently hollowed like a dove’s body.',
+    learningObjectives: [
+      'Start from Anjali and gently arch both palm centers outward.',
+      'Keep fingertips and outer borders touching around a visible hollow interior.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: doublePose(
+      patakaSingle({
+        position: [0.34, -0.35, 0],
+        rotation: [0, -Math.PI / 2, 0.08],
+        palmCup: 0.88,
+        thumb: { cmcAbduct: 0.22, cmcOpposition: 0.56, cmcFlex: 0.28, mcpFlex: 0.28, ipFlex: 0.22 },
+        index: { mcpFlex: 0.3, mcpSpread: -0.02, pipFlex: 0.26, dipFlex: 0.14 },
+        middle: { mcpFlex: 0.32, mcpSpread: 0.0, pipFlex: 0.28, dipFlex: 0.14 },
+        ring: { mcpFlex: 0.32, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.14 },
+        little: { mcpFlex: 0.3, mcpSpread: 0.04, pipFlex: 0.26, dipFlex: 0.14 },
+      }),
+      patakaSingle({
+        position: [-0.34, -0.35, 0],
+        rotation: [0, Math.PI / 2, -0.08],
+        palmCup: 0.88,
+        thumb: { cmcAbduct: 0.22, cmcOpposition: 0.56, cmcFlex: 0.28, mcpFlex: 0.28, ipFlex: 0.22 },
+        index: { mcpFlex: 0.3, mcpSpread: -0.02, pipFlex: 0.26, dipFlex: 0.14 },
+        middle: { mcpFlex: 0.32, mcpSpread: 0.0, pipFlex: 0.28, dipFlex: 0.14 },
+        ring: { mcpFlex: 0.32, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.14 },
+        little: { mcpFlex: 0.3, mcpSpread: 0.04, pipFlex: 0.26, dipFlex: 0.14 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'kapotham-step-1',
+        title: 'Start from Joined Anjali Hands',
+        instruction: 'Bring both hands together at the centerline with palms facing each other and fingertips aligned.',
+        highlightedFingers: ['palm', 'wrist'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({ position: [0.16, -0.35, 0], rotation: [0, -Math.PI / 2, 0] }),
+          patakaSingle({ position: [-0.16, -0.35, 0], rotation: [0, Math.PI / 2, 0] }),
+        ),
+        animationDurationMs: 750,
+        selfChecks: ['Fingertips and heel edges of both hands align evenly.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'kapotham-step-2',
+        title: 'Cup & Arch Both Palm Centers',
+        instruction: 'Gently curve both palms outward from their centers while keeping the outer borders, wrists, and fingertips touching.',
+        highlightedFingers: ['palm', 'index', 'middle', 'ring', 'little'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({
+            position: [0.28, -0.35, 0],
+            rotation: [0, -Math.PI / 2, 0.06],
+            palmCup: 0.65,
+            index: { mcpFlex: 0.22, mcpSpread: -0.02, pipFlex: 0.18, dipFlex: 0.1 },
+            middle: { mcpFlex: 0.24, mcpSpread: 0.0, pipFlex: 0.2, dipFlex: 0.1 },
+            ring: { mcpFlex: 0.24, mcpSpread: 0.02, pipFlex: 0.2, dipFlex: 0.1 },
+            little: { mcpFlex: 0.22, mcpSpread: 0.04, pipFlex: 0.18, dipFlex: 0.1 },
+          }),
+          patakaSingle({
+            position: [-0.28, -0.35, 0],
+            rotation: [0, Math.PI / 2, -0.06],
+            palmCup: 0.65,
+            index: { mcpFlex: 0.22, mcpSpread: -0.02, pipFlex: 0.18, dipFlex: 0.1 },
+            middle: { mcpFlex: 0.24, mcpSpread: 0.0, pipFlex: 0.2, dipFlex: 0.1 },
+            ring: { mcpFlex: 0.24, mcpSpread: 0.02, pipFlex: 0.2, dipFlex: 0.1 },
+            little: { mcpFlex: 0.22, mcpSpread: 0.04, pipFlex: 0.18, dipFlex: 0.1 },
+          }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Notice the rounded hollow opening between the centers of the two palms.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'kapotham-step-3',
+        title: 'Align Fingertips & Soften the Arch',
+        instruction: 'Keep the fingertips and outer thumb/little-finger borders meeting softly around the hollow space like a dove’s body.',
+        highlightedFingers: ['thumb', 'little', 'palm'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({
+            position: [0.34, -0.35, 0],
+            rotation: [0, -Math.PI / 2, 0.08],
+            palmCup: 0.88,
+            thumb: { cmcAbduct: 0.22, cmcOpposition: 0.56, cmcFlex: 0.28, mcpFlex: 0.28, ipFlex: 0.22 },
+            index: { mcpFlex: 0.3, mcpSpread: -0.02, pipFlex: 0.26, dipFlex: 0.14 },
+            middle: { mcpFlex: 0.32, mcpSpread: 0.0, pipFlex: 0.28, dipFlex: 0.14 },
+            ring: { mcpFlex: 0.32, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.14 },
+            little: { mcpFlex: 0.3, mcpSpread: 0.04, pipFlex: 0.26, dipFlex: 0.14 },
+          }),
+          patakaSingle({
+            position: [-0.34, -0.35, 0],
+            rotation: [0, Math.PI / 2, -0.08],
+            palmCup: 0.88,
+            thumb: { cmcAbduct: 0.22, cmcOpposition: 0.56, cmcFlex: 0.28, mcpFlex: 0.28, ipFlex: 0.22 },
+            index: { mcpFlex: 0.3, mcpSpread: -0.02, pipFlex: 0.26, dipFlex: 0.14 },
+            middle: { mcpFlex: 0.32, mcpSpread: 0.0, pipFlex: 0.28, dipFlex: 0.14 },
+            ring: { mcpFlex: 0.32, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.14 },
+            little: { mcpFlex: 0.3, mcpSpread: 0.04, pipFlex: 0.26, dipFlex: 0.14 },
+          }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Rotate to the front/top view to verify the distinct hollow chamber compared to flat Anjali.'],
+        cameraPreset: 'doubleTop',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'kapotham-step-4',
+        title: 'Hold Complete Kapota (Dove)',
+        instruction: 'Maintain calm symmetry and balanced curvature in both hands.',
+        highlightedFingers: ['palm', 'wrist'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          patakaSingle({
+            position: [0.34, -0.35, 0],
+            rotation: [0, -Math.PI / 2, 0.08],
+            palmCup: 0.88,
+            thumb: { cmcAbduct: 0.22, cmcOpposition: 0.56, cmcFlex: 0.28, mcpFlex: 0.28, ipFlex: 0.22 },
+            index: { mcpFlex: 0.3, mcpSpread: -0.02, pipFlex: 0.26, dipFlex: 0.14 },
+            middle: { mcpFlex: 0.32, mcpSpread: 0.0, pipFlex: 0.28, dipFlex: 0.14 },
+            ring: { mcpFlex: 0.32, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.14 },
+            little: { mcpFlex: 0.3, mcpSpread: 0.04, pipFlex: 0.26, dipFlex: 0.14 },
+          }),
+          patakaSingle({
+            position: [-0.34, -0.35, 0],
+            rotation: [0, Math.PI / 2, -0.08],
+            palmCup: 0.88,
+            thumb: { cmcAbduct: 0.22, cmcOpposition: 0.56, cmcFlex: 0.28, mcpFlex: 0.28, ipFlex: 0.22 },
+            index: { mcpFlex: 0.3, mcpSpread: -0.02, pipFlex: 0.26, dipFlex: 0.14 },
+            middle: { mcpFlex: 0.32, mcpSpread: 0.0, pipFlex: 0.28, dipFlex: 0.14 },
+            ring: { mcpFlex: 0.32, mcpSpread: 0.02, pipFlex: 0.28, dipFlex: 0.14 },
+            little: { mcpFlex: 0.3, mcpSpread: 0.04, pipFlex: 0.26, dipFlex: 0.14 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Edges and tips meet cleanly while the palm centers remain visibly hollowed.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 13. Karkatta (Karkata — Crab / Interlocked Fingers)
+  {
+    id: 'hasta-karkatta',
+    slug: 'karkatta',
+    modelLabel: 'Karkatta',
+    displayName: 'Karkata',
+    sanskritTerm: 'कर्कट (Karkata)',
+    traditionalMeaning: 'Crab',
+    alternativeNames: ['Karkatta', 'Crab'],
+    gestureType: 'double_hand',
+    description: 'The fingers of both hands are interlocked and turned inward or outward depending on the expressive movement.',
+    learningObjectives: [
+      'Spread both hands with slight vertical offset so fingers align cleanly with opposite gaps.',
+      'Weave and gently curl the fingers of both hands together smoothly.',
+    ],
+    difficulty: 'intermediate',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: doublePose(
+      createNeutralSingleHand({
+        position: [0.44, -0.32, 0.1],
+        rotation: [0.18, -1.16, 0.26],
+        palmCup: 0.3,
+        thumb: { cmcAbduct: 0.42, cmcOpposition: 0.52, cmcFlex: 0.22, mcpFlex: 0.24, ipFlex: 0.18 },
+        index: { mcpFlex: 0.62, mcpSpread: 0.24, pipFlex: 0.58, dipFlex: 0.36 },
+        middle: { mcpFlex: 0.64, mcpSpread: 0.06, pipFlex: 0.6, dipFlex: 0.36 },
+        ring: { mcpFlex: 0.64, mcpSpread: -0.1, pipFlex: 0.6, dipFlex: 0.36 },
+        little: { mcpFlex: 0.62, mcpSpread: -0.26, pipFlex: 0.56, dipFlex: 0.34 },
+      }),
+      createNeutralSingleHand({
+        position: [-0.44, -0.32, -0.1],
+        rotation: [0.18, 1.16, -0.26],
+        palmCup: 0.3,
+        thumb: { cmcAbduct: 0.42, cmcOpposition: 0.52, cmcFlex: 0.22, mcpFlex: 0.24, ipFlex: 0.18 },
+        index: { mcpFlex: 0.62, mcpSpread: 0.24, pipFlex: 0.58, dipFlex: 0.36 },
+        middle: { mcpFlex: 0.64, mcpSpread: 0.06, pipFlex: 0.6, dipFlex: 0.36 },
+        ring: { mcpFlex: 0.64, mcpSpread: -0.1, pipFlex: 0.6, dipFlex: 0.36 },
+        little: { mcpFlex: 0.62, mcpSpread: -0.26, pipFlex: 0.56, dipFlex: 0.34 },
+      }),
+    ),
+    steps: [
+      {
+        id: 'karkatta-step-1',
+        title: 'Open & Spread Both Hands',
+        instruction: 'Hold both hands facing each other with all fingers gently spread apart so spaces open between them.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little', 'thumb'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          createNeutralSingleHand({
+            position: [1.0, -0.32, 0.06],
+            rotation: [0.1, -0.95, 0.15],
+            index: { mcpFlex: 0.1, mcpSpread: 0.24, pipFlex: 0.08, dipFlex: 0.04 },
+            middle: { mcpFlex: 0.1, mcpSpread: 0.06, pipFlex: 0.08, dipFlex: 0.04 },
+            ring: { mcpFlex: 0.1, mcpSpread: -0.1, pipFlex: 0.08, dipFlex: 0.04 },
+            little: { mcpFlex: 0.1, mcpSpread: -0.26, pipFlex: 0.08, dipFlex: 0.04 },
+          }),
+          createNeutralSingleHand({
+            position: [-1.0, -0.32, -0.06],
+            rotation: [0.1, 0.95, -0.15],
+            index: { mcpFlex: 0.1, mcpSpread: 0.24, pipFlex: 0.08, dipFlex: 0.04 },
+            middle: { mcpFlex: 0.1, mcpSpread: 0.06, pipFlex: 0.08, dipFlex: 0.04 },
+            ring: { mcpFlex: 0.1, mcpSpread: -0.1, pipFlex: 0.08, dipFlex: 0.04 },
+            little: { mcpFlex: 0.1, mcpSpread: -0.26, pipFlex: 0.08, dipFlex: 0.04 },
+          }),
+        ),
+        animationDurationMs: 750,
+        selfChecks: ['Fingers are spaced evenly on both hands.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'karkatta-step-2',
+        title: 'Align & Approach for Interlocking',
+        instruction: 'Bring both hands closer with the fingers offset slightly so each finger aligns with the gap between the opposite hand’s fingers.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          createNeutralSingleHand({
+            position: [0.64, -0.32, 0.09],
+            rotation: [0.16, -1.12, 0.24],
+            palmCup: 0.18,
+            index: { mcpFlex: 0.28, mcpSpread: 0.24, pipFlex: 0.22, dipFlex: 0.14 },
+            middle: { mcpFlex: 0.28, mcpSpread: 0.06, pipFlex: 0.22, dipFlex: 0.14 },
+            ring: { mcpFlex: 0.28, mcpSpread: -0.1, pipFlex: 0.22, dipFlex: 0.14 },
+            little: { mcpFlex: 0.28, mcpSpread: -0.26, pipFlex: 0.22, dipFlex: 0.14 },
+          }),
+          createNeutralSingleHand({
+            position: [-0.64, -0.32, -0.09],
+            rotation: [0.16, 1.12, -0.24],
+            palmCup: 0.18,
+            index: { mcpFlex: 0.28, mcpSpread: 0.24, pipFlex: 0.22, dipFlex: 0.14 },
+            middle: { mcpFlex: 0.28, mcpSpread: 0.06, pipFlex: 0.22, dipFlex: 0.14 },
+            ring: { mcpFlex: 0.28, mcpSpread: -0.1, pipFlex: 0.22, dipFlex: 0.14 },
+            little: { mcpFlex: 0.28, mcpSpread: -0.26, pipFlex: 0.22, dipFlex: 0.14 },
+          }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Offset finger alignment prevents colliding tips.'],
+        cameraPreset: 'doubleTop',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'karkatta-step-3',
+        title: 'Interlock Fingers Between Both Hands',
+        instruction: 'Weave the fingers of both hands smoothly between one another and gently curve the tips around the opposite backs of the hands.',
+        highlightedFingers: ['index', 'middle', 'ring', 'little', 'thumb'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          createNeutralSingleHand({
+            position: [0.44, -0.32, 0.1],
+            rotation: [0.18, -1.16, 0.26],
+            palmCup: 0.3,
+            thumb: { cmcAbduct: 0.42, cmcOpposition: 0.52, cmcFlex: 0.22, mcpFlex: 0.24, ipFlex: 0.18 },
+            index: { mcpFlex: 0.62, mcpSpread: 0.24, pipFlex: 0.58, dipFlex: 0.36 },
+            middle: { mcpFlex: 0.64, mcpSpread: 0.06, pipFlex: 0.6, dipFlex: 0.36 },
+            ring: { mcpFlex: 0.64, mcpSpread: -0.1, pipFlex: 0.6, dipFlex: 0.36 },
+            little: { mcpFlex: 0.62, mcpSpread: -0.26, pipFlex: 0.56, dipFlex: 0.34 },
+          }),
+          createNeutralSingleHand({
+            position: [-0.44, -0.32, -0.1],
+            rotation: [0.18, 1.16, -0.26],
+            palmCup: 0.3,
+            thumb: { cmcAbduct: 0.42, cmcOpposition: 0.52, cmcFlex: 0.22, mcpFlex: 0.24, ipFlex: 0.18 },
+            index: { mcpFlex: 0.62, mcpSpread: 0.24, pipFlex: 0.58, dipFlex: 0.36 },
+            middle: { mcpFlex: 0.64, mcpSpread: 0.06, pipFlex: 0.6, dipFlex: 0.36 },
+            ring: { mcpFlex: 0.64, mcpSpread: -0.1, pipFlex: 0.6, dipFlex: 0.36 },
+            little: { mcpFlex: 0.62, mcpSpread: -0.26, pipFlex: 0.56, dipFlex: 0.34 },
+          }),
+        ),
+        animationDurationMs: 950,
+        selfChecks: ['Fingers are visibly interwoven across both hands.'],
+        cameraPreset: 'doubleTop',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'karkatta-step-4',
+        title: 'Hold Complete Karkata (Crab)',
+        instruction: 'Settle both joined palms steadily and inspect from front and angled views to observe the woven silhouette.',
+        highlightedFingers: ['palm', 'index', 'middle', 'ring', 'little'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          createNeutralSingleHand({
+            position: [0.44, -0.32, 0.1],
+            rotation: [0.18, -1.16, 0.26],
+            palmCup: 0.3,
+            thumb: { cmcAbduct: 0.42, cmcOpposition: 0.52, cmcFlex: 0.22, mcpFlex: 0.24, ipFlex: 0.18 },
+            index: { mcpFlex: 0.62, mcpSpread: 0.24, pipFlex: 0.58, dipFlex: 0.36 },
+            middle: { mcpFlex: 0.64, mcpSpread: 0.06, pipFlex: 0.6, dipFlex: 0.36 },
+            ring: { mcpFlex: 0.64, mcpSpread: -0.1, pipFlex: 0.6, dipFlex: 0.36 },
+            little: { mcpFlex: 0.62, mcpSpread: -0.26, pipFlex: 0.56, dipFlex: 0.34 },
+          }),
+          createNeutralSingleHand({
+            position: [-0.44, -0.32, -0.1],
+            rotation: [0.18, 1.16, -0.26],
+            palmCup: 0.3,
+            thumb: { cmcAbduct: 0.42, cmcOpposition: 0.52, cmcFlex: 0.22, mcpFlex: 0.24, ipFlex: 0.18 },
+            index: { mcpFlex: 0.62, mcpSpread: 0.24, pipFlex: 0.58, dipFlex: 0.36 },
+            middle: { mcpFlex: 0.64, mcpSpread: 0.06, pipFlex: 0.6, dipFlex: 0.36 },
+            ring: { mcpFlex: 0.64, mcpSpread: -0.1, pipFlex: 0.6, dipFlex: 0.36 },
+            little: { mcpFlex: 0.62, mcpSpread: -0.26, pipFlex: 0.56, dipFlex: 0.34 },
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Keep both interwoven hands inside a single frame when practising with camera.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+
+  // 14. Shivalinga (Double-hand — Left Ardhachandra base + Right Shikhara upright)
+  {
+    id: 'hasta-shivalinga',
+    slug: 'shivalinga',
+    modelLabel: 'Shivalinga',
+    displayName: 'Shivalinga',
+    sanskritTerm: 'शिवलिङ्ग (Shivalinga)',
+    traditionalMeaning: 'Sacred emblem of Shiva',
+    alternativeNames: ['Shivalingam', 'Lingam'],
+    gestureType: 'double_hand',
+    description:
+      'The left hand forms an upward-facing Ardhachandra palm (the pedestal) while the right hand rests on it in Shikhara with the thumb pointing upright.',
+    learningObjectives: [
+      'Form two distinct asymmetric hand shapes simultaneously (left Ardhachandra + right Shikhara).',
+      'Balance the right Shikhara hand steadily upon the open upward-facing left palm.',
+    ],
+    difficulty: 'beginner',
+    references: HASTA_REFERENCES,
+    animationStatus: 'available',
+    visualizationType: 'procedural_articulated',
+    visualReviewStatus: 'reviewed_procedural',
+    reviewStatus: 'team_curated_pending_practitioner_review',
+    finalPose: doublePose(
+      shikharaSingle({
+        position: [0.04, 0.24, 0.38],
+        rotation: [0.06, -0.32, -0.1],
+      }),
+      ardhachandraSingle({
+        position: [-0.08, -0.34, -0.1],
+        rotation: [-Math.PI / 2, 0, Math.PI * 0.78],
+      }),
+    ),
+    steps: [
+      {
+        id: 'shivalinga-step-1',
+        title: 'Form Left Hand in Open Ardhachandra',
+        instruction:
+          'Hold the left hand horizontally with the palm facing upward—four fingers straight and joined, thumb extended cleanly to the side as the pedestal.',
+        highlightedFingers: ['palm', 'thumb', 'index', 'middle', 'ring', 'little'],
+        activeHands: ['left'],
+        pose: doublePose(
+          createNeutralSingleHand({ position: [1.05, 0.25, 0.15], rotation: [0, -0.2, 0] }),
+          ardhachandraSingle({
+            position: [-0.08, -0.34, -0.1],
+            rotation: [-Math.PI / 2, 0, Math.PI * 0.78],
+          }),
+        ),
+        animationDurationMs: 850,
+        selfChecks: ['Left palm faces steadily upward and flat.'],
+        cameraPreset: 'doubleTop',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'shivalinga-step-2',
+        title: 'Form Right Hand in Shikhara',
+        instruction: 'Close the four fingers of the right hand into a neat fist and raise the right thumb straight upward.',
+        highlightedFingers: ['thumb', 'index', 'middle', 'ring', 'little'],
+        activeHands: ['right'],
+        pose: doublePose(
+          shikharaSingle({
+            position: [0.9, 0.42, 0.25],
+            rotation: [0.06, -0.32, -0.1],
+          }),
+          ardhachandraSingle({
+            position: [-0.08, -0.34, -0.1],
+            rotation: [-Math.PI / 2, 0, Math.PI * 0.78],
+          }),
+        ),
+        animationDurationMs: 900,
+        selfChecks: ['Right thumb points vertically up; four fingers stay neatly closed.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'shivalinga-step-3',
+        title: 'Rest Right Shikhara Upon Left Palm',
+        instruction: 'Lower the base of the right Shikhara hand gently onto the center of the upward-facing left Ardhachandra palm.',
+        highlightedFingers: ['wrist', 'palm', 'thumb'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          shikharaSingle({
+            position: [0.04, 0.24, 0.38],
+            rotation: [0.06, -0.32, -0.1],
+          }),
+          ardhachandraSingle({
+            position: [-0.08, -0.34, -0.1],
+            rotation: [-Math.PI / 2, 0, Math.PI * 0.78],
+          }),
+        ),
+        animationDurationMs: 950,
+        selfChecks: ['Right hand rests centered on the left palm without collapsing the left hand.'],
+        cameraPreset: 'doubleTop',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+      {
+        id: 'shivalinga-step-4',
+        title: 'Hold Complete Shivalinga',
+        instruction: 'Keep the left pedestal level and the right thumb upright, inspecting both hands from multiple camera angles.',
+        highlightedFingers: ['thumb', 'palm', 'wrist'],
+        activeHands: ['right', 'left'],
+        pose: doublePose(
+          shikharaSingle({
+            position: [0.04, 0.24, 0.38],
+            rotation: [0.06, -0.32, -0.1],
+          }),
+          ardhachandraSingle({
+            position: [-0.08, -0.34, -0.1],
+            rotation: [-Math.PI / 2, 0, Math.PI * 0.78],
+          }),
+        ),
+        animationDurationMs: 650,
+        selfChecks: ['Distinct two-hand composition: horizontal left Ardhachandra supporting vertical right Shikhara.'],
+        cameraPreset: 'doubleFront',
+        sourceIds: DEFAULT_SOURCE_IDS,
+      },
+    ],
+  },
+]
+
+export const HASTA_BY_SLUG: Record<string, HastaDefinition> = Object.fromEntries(
+  ANIMATED_HASTA_DEFINITIONS.map((d) => [d.slug, d]),
+)
+
+export const ANIMATED_SLUGS = new Set(ANIMATED_HASTA_DEFINITIONS.map((d) => d.slug))
+
+/**
+ * Returns the animated HastaDefinition when authored, or constructs an honest
+ * text-and-reference-only definition from the 50-class catalog record so all 50
+ * gestures stay accessible inside Hasta Studio without fabricated poses.
+ */
+export function resolveHastaDefinition(mudra: MudraRecord | null | undefined): HastaDefinition | null {
+  if (!mudra) return null
+  const authored = HASTA_BY_SLUG[mudra.slug]
+  if (authored) return authored
+  return {
+    id: `hasta-ref-${mudra.slug}`,
+    slug: mudra.slug,
+    modelLabel: mudra.model_label,
+    displayName: mudra.display_name,
+    sanskritTerm: mudra.sanskrit_term,
+    traditionalMeaning: mudra.traditional_meaning,
+    alternativeNames: mudra.alternative_names,
+    gestureType: mudra.gesture_type,
+    description: mudra.description,
+    learningObjectives: mudra.self_check_guidance,
+    difficulty: (mudra.difficulty === 'intermediate' ? 'intermediate' : 'beginner'),
+    steps: [],
+    finalPose: singlePose(createNeutralSingleHand()),
+    references: HASTA_REFERENCES,
+    animationStatus: 'pending_review',
+    visualizationType: 'text_reference_only',
+    visualReviewStatus: 'pending_visual_review',
+    reviewStatus: mudra.review_status,
+  }
+}
